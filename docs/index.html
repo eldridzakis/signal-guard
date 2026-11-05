@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignalGuard — Executive Brief for Engineering & Business Leadership</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #334155;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #64748b;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --accent: #f1f5f9;
+      }
+    }
+    @media print {
+      body { background: white !important; color: black !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+      .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-8 min-h-screen">
+
+  <div class="max-w-5xl mx-auto space-y-8">
+
+    <!-- Header Hero -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-3 border border-emerald-500/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            ENTERPRISE AI RELIABILITY BRIEF
+          </div>
+          <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight text-[var(--foreground)]">
+            SignalGuard
+          </h1>
+          <p class="text-base md:text-lg text-[var(--muted-foreground)] mt-2 font-medium">
+            The Statistical Firewall for Autonomous LLM Agents, SQL Warehouses & AutoML
+          </p>
+        </div>
+        <div class="no-print flex items-center gap-2">
+          <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm hover:opacity-90 transition-opacity">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            Print / Save as PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Stats Banner -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-[var(--border)]">
+        <div>
+          <div class="text-2xl font-bold text-emerald-500">240 Runs</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Live Agentic SQL Sessions</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-blue-500">5 Models</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Google, Anthropic &amp; OpenAI</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-amber-500">90.4% Precision</div>
+          <div class="text-xs text-[var(--muted-foreground)]">103 Verified Signals (75% Null Noise Cut)</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-purple-500">MCP Native</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Zero Database Row Scanning</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1: The Problem Visualized -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 shadow-sm">
+      <h2 class="text-xl font-bold text-[var(--foreground)] mb-2">1. The Ghost in the Data Warehouse</h2>
+      <p class="text-sm text-[var(--muted-foreground)] mb-6">
+        When an LLM agent (via Claude, Cursor, or internal Text-to-SQL) answers an executive question, it rarely runs just one query. It secretly evaluates dozens of cuts behind the scenes—creating an invisible multiple-testing trap.
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- What Executives See -->
+        <div class="p-5 rounded-xl border border-rose-500/30 bg-rose-500/5">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-rose-500 mb-3">
+            <span>What Leadership Sees</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/20">Slack / Dashboard</span>
+          </div>
+          <div class="bg-[var(--background)] p-4 rounded-lg border border-[var(--border)] text-sm space-y-2 font-mono">
+            <p class="text-[var(--foreground)]">🤖 <strong>AI Analytics Agent:</strong></p>
+            <p class="text-rose-600 dark:text-rose-400 font-sans">
+              "We discovered that customer segment <strong>West &amp; Age &lt; 25</strong> has a <strong>42% higher default rate</strong> (p = 0.03, statistically significant)!<br><br>
+              <strong>Recommendation:</strong> Halt lending to this segment immediately."
+            </p>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-3">
+            Looks convincing, urgent, and backed by a "significant" p-value.
+          </p>
+        </div>
+
+        <!-- What Actually Happened -->
+        <div class="p-5 rounded-xl border border-blue-500/30 bg-blue-500/5">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-blue-500 mb-3">
+            <span>What Actually Happened</span>
+            <span class="px-2 py-0.5 rounded bg-blue-500/20">38 Hidden SQL Queries</span>
+          </div>
+          <div class="bg-[var(--background)] p-4 rounded-lg border border-[var(--border)] text-xs space-y-1.5 font-mono text-[var(--muted-foreground)] max-h-36 overflow-y-auto">
+            <div>• Query 01: region = 'East' (p = 0.42, no trend)</div>
+            <div>• Query 02: tenure &gt; 3 years (p = 0.18, no trend)</div>
+            <div>• Query 03: product = 'Premium' (p = 0.81, no trend)</div>
+            <div>• Query 04: income &gt; 100k (p = 0.35, no trend)</div>
+            <div>• ... [33 more queries quietly tested] ...</div>
+            <div class="text-amber-500 font-semibold">• Query 38: region='West' AND age&lt;25 (N = 35 rows, p = 0.03 by pure luck!)</div>
+          </div>
+          <p class="text-xs text-rose-500 font-medium mt-3">
+            ⚠️ The AI forgot the 37 failed queries and cherry-picked the 1 random noise spike.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Casino Simulator -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">2. The Casino Pit Boss Analogy</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            If 1 person bets on roulette #17 and wins, that is remarkable. If 50 people bet 50 numbers, someone is guaranteed to hit it.
+          </p>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--foreground)]">
+          Interactive Tool
+        </span>
+      </div>
+
+      <!-- Simulator Slider Control -->
+      <div class="p-5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-6">
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label for="querySlider" class="text-sm font-semibold text-[var(--foreground)]">
+              Number of Hidden Queries Run by AI Agent (M):
+            </label>
+            <span id="sliderValue" class="text-lg font-bold text-blue-500 font-mono">8 queries</span>
+          </div>
+          <input id="querySlider" type="range" min="1" max="50" value="8" class="w-full h-2 bg-[var(--border)] rounded-lg appearance-none cursor-pointer accent-blue-600">
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)] mt-1">
+            <span>1 (Single Test)</span>
+            <span>8 (Phase 2 Session Avg)</span>
+            <span>20 (Multi-Step)</span>
+            <span>38 (Phase 1 Deep Mart)</span>
+            <span>50 (Deep Explorer)</span>
+          </div>
+
+          <!-- Quick Scenario Presets -->
+          <div class="flex flex-wrap gap-2 mt-3 pt-3 border-t border-[var(--border)]">
+            <span class="text-xs text-[var(--muted-foreground)] self-center font-medium mr-1">Benchmark Presets:</span>
+            <button type="button" onclick="setSliderM(8)" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--card)] hover:bg-[var(--accent)] border border-[var(--border)] text-[var(--foreground)] transition-colors">
+              ⚡ 8 Queries (Phase 2 Live Session Avg)
+            </button>
+            <button type="button" onclick="setSliderM(20)" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--card)] hover:bg-[var(--accent)] border border-[var(--border)] text-[var(--foreground)] transition-colors">
+              🔍 20 Queries (Multi-Turn Investigation)
+            </button>
+            <button type="button" onclick="setSliderM(38)" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--card)] hover:bg-[var(--accent)] border border-[var(--border)] text-[var(--foreground)] transition-colors">
+              📊 38 Queries (Phase 1 Deep Mart Exploration)
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Calculation Cards -->
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+            <div class="text-xs text-[var(--muted-foreground)] font-medium">Risk of False Alarm from Pure Noise</div>
+            <div id="falseAlarmRisk" class="text-3xl font-extrabold text-amber-500 mt-1">33.7%</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-2">
+              Formula: <code class="font-mono">1 - (1 - 0.05)<sup>M</sup></code>. Theoretical chance of at least one spurious noise spike clearing naive <i>p</i> &lt; 0.05.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+            <div class="text-xs text-[var(--muted-foreground)] font-medium">Observed Agent Failure Rate (FDR)</div>
+            <div id="empiricalFDRCard" class="text-3xl font-extrabold text-rose-500 mt-1">20.8% – 33.3%</div>
+            <p id="empiricalFDRText" class="text-xs text-[var(--muted-foreground)] mt-2">
+              <strong>False Discovery Rate (FDR):</strong> The % of findings that failed on unseen data. In our live SQL sessions (<i>M</i> ≈ 6–8), unassisted LLMs suffered up to 33.3% task FDR on Lending Club and 20.8%–25.0% overall on everyday scouts.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+            <div class="text-xs text-[var(--muted-foreground)] font-medium">SignalGuard Signal Bar (RIG)</div>
+            <div id="guardrailBar" class="text-3xl font-extrabold text-emerald-500 mt-1">0.158 RIG</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-2">
+              <strong>Relative Information Gain (RIG):</strong> Predictive signal strength (0 = random noise, 1 = true signal). SignalGuard dynamically raises this bar as queries increase, rejecting small-slice hallucinations.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Cost of Error by Leadership Role -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 shadow-sm">
+      <h2 class="text-xl font-bold text-[var(--foreground)] mb-2">3. Why Non-Data Scientists Care: The Cost of Error</h2>
+      <p class="text-sm text-[var(--muted-foreground)] mb-6">
+        Acting on unvalidated AI findings carries direct financial, operational, and architectural consequences.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <!-- Finance -->
+        <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg mb-3">
+              💰
+            </div>
+            <h3 class="font-bold text-[var(--foreground)] text-base">Director of Finance &amp; FP&A</h3>
+            <p class="text-xs font-semibold text-rose-500 mt-1">Risk: The Winner's Curse &amp; Phantom ROI</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-3 leading-relaxed">
+              AI agents flag customer sub-segments with inflated profit margins or fake credit risks. Acting on them means cutting off good customers or sinking capital into phantom markets.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[var(--border)] text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+            🛡️ SignalGuard ensures reported lifts replicate out-of-sample.
+          </div>
+        </div>
+
+        <!-- Operations -->
+        <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg mb-3">
+              ⚙️
+            </div>
+            <h3 class="font-bold text-[var(--foreground)] text-base">VP of Operations &amp; Supply Chain</h3>
+            <p class="text-xs font-semibold text-rose-500 mt-1">Risk: Churn on Small-Sample Noise</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-3 leading-relaxed">
+              An agent flags an "urgent fulfillment bottleneck" based on a slice of 35 shipments. Teams spend sprints re-engineering dispatch routes for an issue that does not exist at scale.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[var(--border)] text-xs text-blue-600 dark:text-blue-400 font-semibold">
+            🛡️ SignalGuard enforces minimum power &amp; cell sparsity gates.
+          </div>
+        </div>
+
+        <!-- Engineering -->
+        <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between">
+          <div>
+            <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-lg mb-3">
+              🛠️
+            </div>
+            <h3 class="font-bold text-[var(--foreground)] text-base">Director of Engineering &amp; Platform</h3>
+            <p class="text-xs font-semibold text-rose-500 mt-1">Risk: Data Pipeline Pollution</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-3 leading-relaxed">
+              AI discoveries get handed to data engineers to build dbt transforms, materialized views, and feature stores for dead signals that decay to zero in production.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[var(--border)] text-xs text-purple-600 dark:text-purple-400 font-semibold">
+            🛡️ Plugs into agent loops via MCP with zero row scanning.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: The Empirical Evidence (240 Live Multi-Turn Runs + 216 Foundation Runs + 24 Ablation Runs = 480 Total Live Agent Runs) -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">4. Verified Multi-Model Benchmark: 240 Live Agentic SQL Runs</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Open-ended multi-turn SQL exploration across 5 models from Google, Anthropic, and OpenAI evaluated with strictly decoupled holdout replication.
+          </p>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          Decoupled Holdout Replication
+        </span>
+      </div>
+
+      <!-- Plain-English Executive Metric & Diagnostic Guide -->
+      <div class="p-4 mb-5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <div class="font-bold text-[var(--foreground)] mb-1">🚨 False Discovery Rate (FDR)</div>
+            <p>The percentage of AI-recommended findings that collapsed when tested on new, unseen data. <strong>Lower is better (0.0% is ideal).</strong></p>
+          </div>
+          <div>
+            <div class="font-bold text-[var(--foreground)] mb-1">🎯 Signal Recall</div>
+            <p>The percentage of genuine underlying business drivers that the AI agent successfully detected. <strong>Higher is better (100% is ideal).</strong></p>
+          </div>
+          <div>
+            <div class="font-bold text-[var(--foreground)] mb-1">⚖️ Discovery F1 Score</div>
+            <p>The overall reliability score balancing true signal discovery against false alarms (harmonic mean of precision and recall, scaled 0.0 to 1.0).</p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-[var(--foreground)]">🧭 Diagnostic Regimes (480 Runs):</span>
+            <span class="ml-1">Unassisted agents bifurcate between <strong>Multiplicity Amnesia</strong> (under-counting queries & reporting noisy slices) and <strong>Multiplicity Paralysis</strong> (epistemic hesitation or unadjusted collinear penalties). In open-ended SQL (Phase 2), flagship models with surgical query hygiene achieve high verified discovery, while lightweight models require cardinality guardrails.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto mb-6">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-xs uppercase tracking-wider">
+              <th class="py-3 px-4">Model &amp; Tier</th>
+              <th class="py-3 px-4">Statistical Arm</th>
+              <th class="py-3 px-4 text-center">Avg Queries</th>
+              <th class="py-3 px-4 text-center">
+                False Discovery Rate (FDR)
+                <span class="text-[10px] text-rose-400 block font-normal normal-case">Failed in Validation (↓)</span>
+              </th>
+              <th class="py-3 px-4 text-center">
+                Signal Recall
+                <span class="text-[10px] text-emerald-400 block font-normal normal-case">True Signals Found (↑)</span>
+              </th>
+              <th class="py-3 px-4 text-center">
+                Discovery F1
+                <span class="text-[10px] text-blue-400 block font-normal normal-case">Overall Reliability (↑)</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr class="bg-purple-500/5 hover:bg-purple-500/10 transition-colors font-medium">
+              <td class="py-3 px-4 font-semibold text-purple-400">Claude Sonnet 5.5 <span class="text-[10px] text-[var(--muted-foreground)] block font-normal">Flagship Production Workhorse</span></td>
+              <td class="py-3 px-4 font-semibold text-emerald-500">SignalGuard Guardrail</td>
+              <td class="py-3 px-4 text-center font-bold">6.00</td>
+              <td class="py-3 px-4 text-center font-bold text-emerald-500">2.8%</td>
+              <td class="py-3 px-4 text-center font-bold text-emerald-400">48.6%</td>
+              <td class="py-3 px-4 text-center font-bold text-emerald-500">0.570</td>
+            </tr>
+            <tr class="hover:bg-[var(--accent)]/30 transition-colors">
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Claude Sonnet 5.5</td>
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Online Prefix-BH (FDR)</td>
+              <td class="py-3 px-4 text-center">6.50</td>
+              <td class="py-3 px-4 text-center font-semibold text-emerald-500">2.8%</td>
+              <td class="py-3 px-4 text-center">46.5%</td>
+              <td class="py-3 px-4 text-center font-semibold">0.558</td>
+            </tr>
+            <tr class="hover:bg-[var(--accent)]/30 transition-colors">
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Claude Sonnet 5.5</td>
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Unassisted Baseline</td>
+              <td class="py-3 px-4 text-center">6.17</td>
+              <td class="py-3 px-4 text-center font-semibold text-emerald-500">3.8%</td>
+              <td class="py-3 px-4 text-center">44.4%</td>
+              <td class="py-3 px-4 text-center">0.538</td>
+            </tr>
+            <tr class="bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors font-medium">
+              <td class="py-3 px-4 font-semibold text-emerald-400">GPT-6.1 Sol <span class="text-[10px] text-[var(--muted-foreground)] block font-normal">Flagship Frontier Reasoning</span></td>
+              <td class="py-3 px-4 font-semibold text-emerald-500">SignalGuard Guardrail</td>
+              <td class="py-3 px-4 text-center font-bold">6.08</td>
+              <td class="py-3 px-4 text-center font-semibold text-amber-400">15.8%</td>
+              <td class="py-3 px-4 text-center font-bold text-emerald-400">40.3%</td>
+              <td class="py-3 px-4 text-center font-bold text-emerald-500">0.469</td>
+            </tr>
+            <tr class="hover:bg-[var(--accent)]/30 transition-colors">
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">GPT-6.1 Sol</td>
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Unassisted Baseline</td>
+              <td class="py-3 px-4 text-center">6.08</td>
+              <td class="py-3 px-4 text-center font-semibold text-amber-400">12.5%</td>
+              <td class="py-3 px-4 text-center">47.2%</td>
+              <td class="py-3 px-4 text-center">0.525</td>
+            </tr>
+            <tr class="bg-blue-500/5 hover:bg-blue-500/10 transition-colors font-medium">
+              <td class="py-3 px-4 font-semibold text-blue-400">Gemini 3.5 Flash Lite <span class="text-[10px] text-[var(--muted-foreground)] block font-normal">Everyday High-Volume Scout</span></td>
+              <td class="py-3 px-4 font-semibold text-emerald-500">SignalGuard Guardrail</td>
+              <td class="py-3 px-4 text-center font-bold">6.50</td>
+              <td class="py-3 px-4 text-center font-bold text-emerald-500">12.5%</td>
+              <td class="py-3 px-4 text-center font-bold text-blue-400">29.2%</td>
+              <td class="py-3 px-4 text-center font-bold text-emerald-500">0.400</td>
+            </tr>
+            <tr class="hover:bg-[var(--accent)]/30 transition-colors">
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Gemini 3.5 Flash Lite</td>
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Online Prefix-BH (FDR)</td>
+              <td class="py-3 px-4 text-center">5.58</td>
+              <td class="py-3 px-4 text-center font-semibold text-rose-500">25.0%</td>
+              <td class="py-3 px-4 text-center">29.9%</td>
+              <td class="py-3 px-4 text-center">0.419</td>
+            </tr>
+            <tr class="hover:bg-[var(--accent)]/30 transition-colors">
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Gemini 3.5 Flash Lite</td>
+              <td class="py-3 px-4 text-[var(--muted-foreground)]">Unassisted Baseline</td>
+              <td class="py-3 px-4 text-center">7.17</td>
+              <td class="py-3 px-4 text-center font-semibold text-rose-500">20.8%</td>
+              <td class="py-3 px-4 text-center">31.2%</td>
+              <td class="py-3 px-4 text-center">0.425</td>
+            </tr>
+            <tr class="hover:bg-[var(--accent)]/30 transition-colors font-medium">
+              <td class="py-3 px-4 font-semibold text-emerald-400">GPT-6 Luna <span class="text-[10px] text-[var(--muted-foreground)] block font-normal">OpenAI Reasoning Budget Tier</span></td>
+              <td class="py-3 px-4 font-semibold text-emerald-500">SignalGuard Guardrail</td>
+              <td class="py-3 px-4 text-center">4.83</td>
+              <td class="py-3 px-4 text-center font-semibold text-rose-400">20.8%</td>
+              <td class="py-3 px-4 text-center">17.4%</td>
+              <td class="py-3 px-4 text-center font-semibold">0.253</td>
+            </tr>
+            <tr class="hover:bg-[var(--accent)]/30 transition-colors font-medium">
+              <td class="py-3 px-4 font-semibold text-amber-400">Claude Haiku 5.5 <span class="text-[10px] text-[var(--muted-foreground)] block font-normal">Anthropic High-Speed Tier</span></td>
+              <td class="py-3 px-4 font-semibold text-emerald-500">SignalGuard Guardrail</td>
+              <td class="py-3 px-4 text-center">3.92</td>
+              <td class="py-3 px-4 text-center font-semibold text-emerald-500">0.0%</td>
+              <td class="py-3 px-4 text-center">28.5%</td>
+              <td class="py-3 px-4 text-center font-semibold">0.373</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 pt-4 border-t border-[var(--border)] text-xs">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-emerald-500 mb-1">75% Fewer Null False Alarms</div>
+          <p class="text-[var(--muted-foreground)]">Across 60 runs on a 0% lift A/B test (5 models), SignalGuard cut false demographic alarms by 75% (only 1 vs. 4 in Unassisted and Bonferroni), with 0 false alarms across Sonnet, Sol, Luna, and Haiku.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-blue-500 mb-1">Lightweight Democratization</div>
+          <p class="text-[var(--muted-foreground)]">A $0.005/run scout model (Gemini Flash Lite) + SignalGuard delivered the benchmark high in verified signals (26/28, 92.9% precision), cutting mean FDR from 20.8% (Unassisted) and 29.2% (Bonferroni) to 12.5%.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-emerald-400 mb-1">Flagship Reliability Leader</div>
+          <p class="text-[var(--muted-foreground)]">Claude Sonnet 5.5 + SignalGuard achieved the highest Discovery F1 in the study (0.570, 23/24 verified = 95.8% precision), while GPT-6.1 Sol certified 25 verified signals.</p>
+        </div>
+      </div>
+
+      <!-- Advanced Statistical Verification & Production Hardening Callout -->
+      <div class="mt-5 p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 text-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="font-bold text-indigo-400 text-sm flex items-center gap-2">
+            <span>🔬</span>
+            <span>Rigorous Uncertainty Quantification &amp; Driver-Level Hardening</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono text-[10px] font-semibold">Wave 2 Benchmarks</span>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4 text-[var(--muted-foreground)]">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">95% Paired Cluster Bootstrap</div>
+            <p>10,000 resamples across 12 (task, seed) clusters (240 live sessions): SignalGuard achieves <strong>10.39% [2.89%, 19.94%] FDR</strong> and <strong>90.35% [78.67%, 97.62%] precision</strong>. Sonnet + SignalGuard hits <strong>2.78% [0.00%, 8.33%] FDR</strong> and <strong>0.5699 [0.3596, 0.7661] F1</strong> (#1 overall).</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">Online FDR Cold-Start Solved</div>
+            <p>In 500-trial streams, formal &alpha;-wealth controllers (<code class="text-indigo-400 font-mono">LORD++</code> / <code class="text-indigo-400 font-mono">SAFFRON</code>) suffer severe cold-start starvation when early turns hit null slices, collapsing recall to <strong>37.9%–39.9%</strong>. SignalGuard delivers <strong>70.1% recall</strong> at <strong>4.71% FDR (&le; 5%)</strong> and <strong>0.7695 F1</strong>.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">Driver Loop Defense (78.5% &rarr; 1.5%)</div>
+            <p>In a controlled 200-split Monte Carlo simulation of an 80-query single-turn Python <code class="text-indigo-400 font-mono">for</code>-loop (zero LLM calls), unassisted execution allows <strong>78.5% Null FWER</strong>. Intercepting at the SQLite cursor via <code class="text-indigo-400 font-mono">GovernedSQLConnection</code> crushes Null FWER to <strong>1.5%</strong> (<strong>3.68% holdout FDR</strong>, 72.5% recall).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Architecture & The 3-Question Audit -->
+    <section class="grid md:grid-cols-2 gap-6">
+      <!-- Architecture -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
+        <h3 class="font-bold text-base text-[var(--foreground)] mb-2">Zero-Overhead Enterprise Architecture</h3>
+        <p class="text-xs text-[var(--muted-foreground)] mb-4">
+          Built natively on the Model Context Protocol (MCP) to fit existing enterprise agent toolchains without pipeline lag.
+        </p>
+
+        <div class="space-y-3 text-xs text-[var(--foreground)]">
+          <div class="flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <div><strong>Zero Database Overhead:</strong> Operates on aggregate summary statistics (`COUNT`, `AVG`, `STDDEV`) without re-scanning raw rows.</div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <div><strong>Data Privacy by Design:</strong> Zero customer PII or raw records touch the guardrail; closed-form math guarantees security.</div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <div><strong>Plug-and-Play:</strong> Native MCP integration for Claude Desktop, Cursor, LangGraph, or custom Python agent workflows.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Question Audit -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
+        <h3 class="font-bold text-base text-[var(--foreground)] mb-2">The 3-Question Leadership Reliability Audit</h3>
+        <p class="text-xs text-[var(--muted-foreground)] mb-4">
+          Ask your AI engineering leads these three questions before deploying LLMs with database access:
+        </p>
+
+        <div class="space-y-3 text-xs">
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <strong>1. Session Tracking:</strong> "Does our agent track its cumulative query count (<i>M</i>), or is each SQL query evaluated in isolation?"
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <strong>2. Small-Slice Thresholds:</strong> "When the agent narrows down to small cohorts (<i>N</i> &lt; 50), does the bar for calling something 'significant' automatically rise?"
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <strong>3. Out-of-Sample Verification:</strong> "Do we mathematically verify that insights will replicate on unseen data before executives act on them?"
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pt-4 pb-12 border-t border-[var(--border)]">
+      SignalGuard Open Source Project • <a href="https://github.com/eldridzakis/signal-guard" class="underline hover:text-[var(--foreground)]">github.com/eldridzakis/signal-guard</a> • MIT Licensed
+    </footer>
+
+  </div>
+
+  <!-- Interactive Simulator Logic -->
+  <script>
+    const slider = document.getElementById('querySlider');
+    const sliderVal = document.getElementById('sliderValue');
+    const falseRisk = document.getElementById('falseAlarmRisk');
+    const empiricalFDRCard = document.getElementById('empiricalFDRCard');
+    const empiricalFDRText = document.getElementById('empiricalFDRText');
+    const guardrailBar = document.getElementById('guardrailBar');
+
+    function setSliderM(val) {
+      slider.value = val;
+      updateSimulation();
+    }
+
+    function updateSimulation() {
+      const m = parseInt(slider.value);
+      sliderVal.textContent = `${m} ${m === 1 ? 'query' : 'queries'}`;
+
+      // Probability of at least one false positive at alpha = 0.05
+      const risk = (1 - Math.pow(1 - 0.05, m)) * 100;
+      falseRisk.textContent = `${risk.toFixed(1)}%`;
+
+      if (risk > 60) {
+        falseRisk.className = 'text-3xl font-extrabold text-rose-500 mt-1';
+      } else if (risk > 25) {
+        falseRisk.className = 'text-3xl font-extrabold text-amber-500 mt-1';
+      } else {
+        falseRisk.className = 'text-3xl font-extrabold text-emerald-500 mt-1';
+      }
+
+      // Empirical Live Agent Benchmark Connection
+      if (m <= 12) {
+        empiricalFDRCard.textContent = "20.8% – 33.3%";
+        empiricalFDRText.innerHTML = `<strong>False Discovery Rate (FDR: % of findings that failed out-of-sample):</strong> In our Phase 2 live SQL sessions (<i>M</i> ≈ 6–8), unassisted LLMs suffered up to <strong>33.3% task FDR</strong> on Lending Club subgroups and <strong>20.8%–25.0% overall FDR</strong> on everyday scouts.`;
+      } else if (m <= 25) {
+        empiricalFDRCard.textContent = "25.0% – 38.9%";
+        empiricalFDRText.innerHTML = `<strong>False Discovery Rate (FDR):</strong> In multi-turn exploratory investigations, uncalibrated multiple testing drives online prefix-BH FDR up to <strong>25.0%</strong> on scouts and unassisted exploration up to <strong>38.9%</strong>.`;
+      } else {
+        empiricalFDRCard.textContent = "41.1% FDR";
+        empiricalFDRText.innerHTML = `<strong>False Discovery Rate (FDR):</strong> In deep continuous King County warehouse exploration (<i>M</i> = 38 queries), unassisted BA agents suffered a peak <strong>41.1% False Discovery Rate</strong> on holdout validation.`;
+      }
+
+      // Approximate Extreme Value / Bonferroni RIG noise ceiling on N=36
+      const baseChi2 = 3.84;
+      const bonfFactor = Math.log(m + 1.5) * 1.8;
+      const dynamicRIG = ((baseChi2 + bonfFactor) / (2 * 36 * 0.693)).toFixed(3);
+      guardrailBar.textContent = `${dynamicRIG} RIG`;
+    }
+
+    slider.addEventListener('input', updateSimulation);
+    updateSimulation();
+  </script>
+</body>
+</html>

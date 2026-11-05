@@ -1,0 +1,4 @@
+Dataset,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+lending_club,gpt-6.1-sol,business_analyst,100.0,0.0,0.04112916666666667,0.0383325,0.0027925,5.608333333333334,5.111111111111111,3
+lending_club,gpt-6.1-sol,statistician_signalguard,100.0,0.0,0.046268000000000004,0.041953333333333336,0.004313999999999999,7.7,1.0,3
+lending_club,gpt-6.1-sol,statistician_unassisted,100.0,0.0,0.046546666666666674,0.04252799999999999,0.004017333333333334,7.1933333333333325,5.111111111111111,3

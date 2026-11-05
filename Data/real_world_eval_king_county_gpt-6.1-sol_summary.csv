@@ -1,0 +1,4 @@
+Dataset,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+king_county,gpt-6.1-sol,business_analyst,94.44444444444446,5.5555555555555545,0.2588322222222222,0.25515944444444444,0.003671111111111111,2.2,4.777777777777778,3
+king_county,gpt-6.1-sol,statistician_signalguard,100.0,0.0,0.22208142857142857,0.2184,0.0036799999999999997,2.638095238095238,1.0,3
+king_county,gpt-6.1-sol,statistician_unassisted,100.0,0.0,0.171458,0.16759400000000002,0.0038626666666666666,3.36,4.777777777777778,3

@@ -1,0 +1,4 @@
+Dataset,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+bank_marketing,claude-sonnet-5-5,business_analyst,93.33333333333333,6.666666666666667,0.06379416666666667,0.0589665,0.004828333333333333,7.473333333333334,0.64,3
+bank_marketing,claude-sonnet-5-5,statistician_signalguard,100.0,0.0,0.05697749999999999,0.052589000000000004,0.004389333333333333,10.536666666666667,1.0,3
+bank_marketing,claude-sonnet-5-5,statistician_unassisted,100.0,0.0,0.060730000000000006,0.0561075,0.0046233333333333335,8.241666666666667,3.7155555555555555,3

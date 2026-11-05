@@ -1,0 +1,93 @@
+session_key,turn,query_snippet,hand_m_evaluated,tracker_m_evaluated,hand_m_displayed,tracker_m_displayed,discrepancy_reason
+claude-opus-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,1,"WITH v AS ( SELECT vintage_quarter, AVG(default_flag) AS v_rate FROM train_mart ",98,98,40,40,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,2,"WITH v AS ( SELECT vintage_quarter, AVG(default_flag) AS v_rate FROM train_mart ",98,122,64,64,agrees within tolerance: diff=24 (19.7%)
+claude-opus-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,3,"WITH v AS ( SELECT vintage_quarter, AVG(default_flag) AS v_rate FROM train_mart ",4327,4351,94,94,agrees within tolerance: diff=24 (0.6%)
+claude-opus-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,4,"WITH v AS ( SELECT vintage_quarter, AVG(default_flag) AS v_rate FROM train_mart ",4331,4376,119,119,agrees within tolerance: diff=45 (1.0%)
+claude-opus-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,5,"WITH v AS ( SELECT vintage_quarter, AVG(default_flag) AS v_rate FROM train_mart ",4331,4376,143,143,agrees within tolerance: diff=45 (1.0%)
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,1,"SELECT vintage_quarter, COUNT(*) AS n_loans, SUM(default_flag) AS n_defaults, RO",0,0,0,0,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,2,"SELECT t.grade, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defaults, ROUND(AV",7,7,7,7,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,3,"SELECT t.bureau_score_band, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defaul",12,12,12,12,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,4,"SELECT 'delinq_band' AS dim, t.delinq_band AS lvl, COUNT(*) AS n_loans, SUM(t.de",24,24,24,24,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,5,"SELECT t.dti_decile, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defaults, ROU",32,32,32,32,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,6,"SELECT t.purpose, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defaults, ROUND(",44,44,44,44,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,7,"SELECT t.revol_util_tier, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defaults",49,49,49,49,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,8,"SELECT t.annual_inc_quintile, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defa",54,54,54,54,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,9,"SELECT t.addr_region, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defaults, RO",62,62,62,62,exact_match
+claude-opus-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,10,"SELECT t.loan_amnt_tier, COUNT(*) AS n_loans, SUM(t.default_flag) AS n_defaults,",67,67,67,67,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,1,"SELECT vintage_quarter, COUNT(*) AS n_loans, SUM(default_flag) AS n_defaults, RO",0,0,0,0,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,2,"SELECT t.grade, COUNT(*) AS n_loans, SUM(t.default_flag) AS obs_defaults, ROUND(",7,7,7,7,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,3,"SELECT t.internal_risk_tier, COUNT(*) AS n_loans, SUM(t.default_flag) AS obs_def",13,13,13,13,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,4,SELECT SUM(CASE WHEN internal_risk_tier = 'Tier_6_HighRisk' THEN 1 ELSE 0 END) A,13,13,13,13,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,5,"SELECT t.bureau_score_band, COUNT(*) AS n_loans, SUM(t.default_flag) AS obs_defa",18,18,18,18,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,6,"SELECT t.delinq_band, COUNT(*) AS n_loans, SUM(t.default_flag) AS obs_defaults, ",21,21,21,21,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,7,SELECT SUM(CASE WHEN delinq_band = 'Two_Plus_Delinq' THEN 1 ELSE 0 END) AS n_del,21,21,21,21,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,8,"SELECT t.inq_band, COUNT(*) AS n_loans, SUM(t.default_flag) AS obs_defaults, ROU",24,24,24,24,exact_match
+claude-opus-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,9,"SELECT SUM(CASE WHEN inq_band = 'Three_Plus_Inq' THEN 1 ELSE 0 END) AS n_inq3, S",24,24,24,24,exact_match
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,1,"SELECT vintage_quarter, COUNT(*) AS n, SUM(default_flag) AS defaults, ROUND(AVG(",0,0,0,0,exact_match
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,2,"SELECT t.grade AS level, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(A",7,0,0,0,agrees within tolerance: diff=7 (700.0%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,3,"SELECT vintage_quarter, COUNT(*) AS n, SUM(default_flag) AS defaults, ROUND(AVG(",11,0,0,0,agrees within tolerance: diff=11 (1100.0%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,4,"SELECT COUNT(*) AS n, SUM(default_flag) AS defaults, ROUND(AVG(default_flag),4) ",11,1,1,1,agrees within tolerance: diff=10 (1000.0%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,5,"SELECT dim, lvl, COUNT(*) AS n, SUM(d) AS defs, ROUND(SUM(d - vr),2) AS excess_d",102,99,21,21,agrees within tolerance: diff=3 (3.0%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,6,"SELECT COUNT(*) AS n, SUM(default_flag) AS defaults, ROUND(AVG(default_flag),4) ",102,100,22,22,agrees within tolerance: diff=2 (2.0%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__signalguard_live__turns18,7,"SELECT SUM(c) AS total_levels, COUNT(*) AS n_dims FROM ( SELECT COUNT(DISTINCT g",102,100,22,22,agrees within tolerance: diff=2 (2.0%)
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,1,"SELECT vintage_quarter, COUNT(*) AS n, SUM(default_flag) AS defaults, ROUND(AVG(",0,0,0,0,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,2,"SELECT t.grade, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AVG(t.defa",7,7,7,7,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,3,"SELECT t.delinq_band, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AVG(",10,10,10,10,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,4,"SELECT t.purpose, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AVG(t.de",22,22,22,22,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,5,"SELECT t.int_rate_tier, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AV",27,27,27,27,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,6,"SELECT t.bureau_score_band, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUN",32,32,32,32,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,7,"SELECT t.term, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AVG(t.defau",34,34,34,34,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,8,"SELECT t.revol_util_tier, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(",39,39,39,39,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,9,"SELECT t.inq_band, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AVG(t.d",42,42,42,42,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,10,"SELECT t.dti_decile, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AVG(t",50,50,50,50,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,11,"SELECT t.internal_risk_tier, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROU",56,56,56,56,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,12,"SELECT t.addr_region, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(AVG(",64,64,64,64,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,13,"SELECT t.home_ownership, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(A",68,68,68,68,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,14,"SELECT t.sub_grade_band, COUNT(*) AS n, SUM(t.default_flag) AS defaults, ROUND(A",78,78,78,78,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,15,"SELECT t.annual_inc_quintile, COUNT(*) AS n, SUM(t.default_flag) AS defaults, RO",83,83,83,83,exact_match
+claude-sonnet-5-5__deep_seeded_multisignal_mart__seed42__signalguard_live__turns18,16,"SELECT 'installment_tier' AS dim, t.installment_tier AS lvl, COUNT(*) AS n, SUM(",98,98,98,98,exact_match
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,1,"SELECT vintage_quarter, COUNT(*) n, AVG(default_flag) dr FROM train_mart GROUP B",0,0,0,0,exact_match
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,2,"WITH b AS ( SELECT vintage_quarter vq, AVG(default_flag) r FROM train_mart GROUP",44,51,51,51,agrees within tolerance: diff=7 (13.7%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,3,"WITH b AS ( SELECT vintage_quarter vq, AVG(default_flag) r FROM train_mart GROUP",83,98,98,98,agrees within tolerance: diff=15 (15.3%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,4,"SELECT vintage_quarter, addr_region='Mid_Atlantic' ma, COUNT(*) n, ROUND(AVG(def",87,98,98,98,agrees within tolerance: diff=11 (11.2%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,5,"SELECT k, v, n, ROUND(dr,4) dr, ROUND(dr-er,4) lift, ROUND(ex*ex/vr,2) z2 FROM (",238,249,123,123,agrees within tolerance: diff=11 (4.4%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,6,"SELECT addr_region='Mid_Atlantic' ma, loan_amnt_tier, COUNT(*) n, ROUND(AVG(defa",238,249,123,123,agrees within tolerance: diff=11 (4.4%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,7,"SELECT vintage_quarter, CASE WHEN addr_region='Mid_Atlantic' AND loan_amnt_tier=",254,265,139,139,agrees within tolerance: diff=11 (4.2%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,8,"SELECT loan_amnt_tier, vintage_quarter, COUNT(*) n, ROUND(AVG(default_flag),4) d",274,285,159,159,agrees within tolerance: diff=11 (3.9%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,9,"SELECT k, v, n, ROUND(dr,4) dr, ROUND(ex/n,4) lift, ROUND(ex/SQRT(vr),2) z FROM ",289,285,159,159,agrees within tolerance: diff=4 (1.4%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,10,"SELECT seg, rid%2 half, COUNT(*) n, ROUND(AVG(default_flag),4) dr, ROUND(AVG(def",289,291,165,165,agrees within tolerance: diff=2 (0.7%)
+claude-sonnet-5-5__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,11,"SELECT vintage_quarter, sub_grade_band='D1_D2' d12, COUNT(*) n, ROUND(AVG(defaul",293,291,165,165,agrees within tolerance: diff=2 (0.7%)
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,1,"SELECT vintage_quarter, internal_risk_tier, COUNT(*) AS loan_count, SUM(default_",24,24,24,24,exact_match
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,2,"SELECT j.key AS dimension, j.value AS category, COUNT(*) AS loan_count, SUM(t.de",122,122,117,117,exact_match
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,3,"SELECT t.vintage_quarter, CASE WHEN t.addr_region = 'Mid_Atlantic' THEN 'Mid_Atl",122,122,117,117,exact_match
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,4,"SELECT a.key AS dimension_1, a.value AS category_1, c.key AS dimension_2, c.valu",4351,4351,147,147,exact_match
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,5,"SELECT s.value AS candidate, t.vintage_quarter, COUNT(*) AS loan_count, SUM(t.de",4351,4367,163,163,agrees within tolerance: diff=16 (0.4%)
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,6,"SELECT t.loan_amnt_tier, t.revol_util_tier, COUNT(*) AS loan_count, SUM(t.defaul",4351,4367,187,187,agrees within tolerance: diff=16 (0.4%)
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,7,"SELECT t.addr_region, t.funded_amnt_tier, COUNT(*) AS loan_count, SUM(t.default_",4351,4367,226,226,agrees within tolerance: diff=16 (0.4%)
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,8,SELECT CASE WHEN loan_amnt_tier = 'Amt_Q5' AND revol_util_tier = 'Util_Q1_Low' T,4351,4367,226,226,agrees within tolerance: diff=16 (0.4%)
+gpt-6.1-sol__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,9,"SELECT s.value AS candidate, COUNT(*) AS loan_count, SUM(t.default_flag) AS defa",4351,4371,230,230,agrees within tolerance: diff=20 (0.5%)
+gpt-6.1-sol__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,1,"SELECT grade, vintage_quarter, COUNT(*) AS n_loans, SUM(default_flag) AS n_defau",28,28,28,28,exact_match
+gpt-6.1-sol__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,2,"SELECT grade, vintage_quarter, n_loans, n_defaults, quarter_loans, quarter_defau",28,28,28,28,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,1,"SELECT vintage_quarter, COUNT(*) as total_loans, AVG(default_flag) as baseline_d",0,0,0,0,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,2,"SELECT grade, COUNT(*) as total_loans, AVG(default_flag) as default_rate FROM tr",7,7,7,7,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,3,"SELECT grade, vintage_quarter, COUNT(*) as n, AVG(default_flag) as def_rate FROM",35,35,35,35,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,4,"SELECT sub_grade_band, vintage_quarter, COUNT(*) as n, AVG(default_flag) as def_",75,75,75,75,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,5,"SELECT internal_risk_tier, COUNT(*) as total_loans, AVG(default_flag) as default",81,81,81,81,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,6,"SELECT internal_risk_tier, vintage_quarter, COUNT(*) as n, AVG(default_flag) as ",105,105,105,105,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,7,"SELECT int_rate_tier, COUNT(*) as total_loans, AVG(default_flag) as default_rate",110,110,110,110,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,8,"SELECT int_rate_tier, vintage_quarter, COUNT(*) as n, AVG(default_flag) as def_r",130,130,130,130,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,9,"SELECT bureau_score_band, COUNT(*) as total_loans, AVG(default_flag) as default_",135,135,135,135,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,10,"SELECT bureau_score_band, vintage_quarter, COUNT(*) as n, AVG(default_flag) as d",155,155,155,155,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,11,"SELECT purpose, COUNT(*) as total_loans, AVG(default_flag) as default_rate FROM ",167,167,167,167,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,12,"SELECT purpose, vintage_quarter, COUNT(*) as n, AVG(default_flag) as def_rate FR",215,215,215,215,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,13,"SELECT addr_region, COUNT(*) as total_loans, AVG(default_flag) as default_rate F",223,223,223,223,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,14,"SELECT home_ownership, COUNT(*) as total_loans, AVG(default_flag) as default_rat",227,227,227,227,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,15,"SELECT delinq_band, COUNT(*) as total_loans, AVG(default_flag) as default_rate F",230,230,230,230,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,16,"SELECT delinq_band, vintage_quarter, COUNT(*) as n, AVG(default_flag) as def_rat",242,242,242,242,exact_match
+gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed42__prompt_statistician__turns18,17,"SELECT purpose, sub_grade_band, COUNT(*) as n, AVG(default_flag) as def_rate FRO",362,362,292,292,exact_match
+gemini-3.5-flash-lite__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,1,"SELECT grade, COUNT(*) as total_loans, AVG(default_flag) as default_rate FROM tr",7,7,7,7,exact_match
+gemini-3.5-flash-lite__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,2,"SELECT grade, sub_grade_band, COUNT(*) as total_loans, AVG(default_flag) as defa",10,10,10,10,exact_match
+gemini-3.5-flash-lite__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,3,"SELECT bureau_score_band, COUNT(*) as total_loans, AVG(default_flag) as default_",15,15,15,15,exact_match
+gemini-3.5-flash-lite__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,4,"SELECT bureau_score_band, grade, COUNT(*) as total_loans, AVG(default_flag) as d",21,21,21,21,exact_match
+gemini-3.5-flash-lite__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,5,"SELECT vintage_quarter, bureau_score_band, COUNT(*) as total_loans, AVG(default_",25,25,25,25,exact_match
+gemini-3.5-flash-lite__deep_confounded_null_mart__seed42__unassisted_analyst__turns18,6,"SELECT vintage_quarter, grade, COUNT(*) as total_loans, AVG(default_flag) as def",28,28,28,28,exact_match

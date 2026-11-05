@@ -1,0 +1,4 @@
+Dataset,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+lending_club,gemini-3.5-flash-lite,business_analyst,69.84126984126983,30.158730158730155,0.10213968253968253,0.0737720634920635,0.02836706349206349,16.12777777777778,6.474074074074074,3
+lending_club,gemini-3.5-flash-lite,statistician_signalguard,100.0,0.0,0.046268000000000004,0.041953333333333336,0.004313999999999999,7.7,1.0,3
+lending_club,gemini-3.5-flash-lite,statistician_unassisted,100.0,0.0,0.019108333333333335,0.016443333333333334,0.0026641666666666667,4.766666666666667,5.111111111111111,3

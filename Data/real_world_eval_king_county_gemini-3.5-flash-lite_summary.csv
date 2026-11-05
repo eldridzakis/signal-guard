@@ -1,0 +1,4 @@
+Dataset,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+king_county,gemini-3.5-flash-lite,business_analyst,87.5,12.5,0.23896550000000003,0.21784658333333332,0.021119083333333333,1.8308333333333338,6.051851851851851,3
+king_county,gemini-3.5-flash-lite,statistician_signalguard,100.0,0.0,0.1502904761904762,0.14559999999999998,0.004689523809523809,3.0047619047619047,2.1481481481481484,3
+king_county,gemini-3.5-flash-lite,statistician_unassisted,100.0,0.0,0.161468,0.15468466666666666,0.006782666666666666,1.886666666666667,4.777777777777778,3

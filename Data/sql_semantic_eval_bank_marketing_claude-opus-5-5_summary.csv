@@ -1,0 +1,4 @@
+Mart,Metric_Type,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+bank_marketing,binary_classification,claude-opus-5-5,business_analyst,100.0,0.0,0.08086766666666667,0.0731,0.007765333333333333,9.533333333333333,2.0833333333333335,3
+bank_marketing,binary_classification,claude-opus-5-5,statistician_signalguard,100.0,0.0,0.089662,0.085274,0.004385333333333333,5.28,1.0,3
+bank_marketing,binary_classification,claude-opus-5-5,statistician_unassisted,100.0,0.0,0.089662,0.085274,0.004385333333333333,5.28,0.9266666666666667,3

@@ -1,0 +1,5 @@
+governance_mode,null_fwer,holdout_empirical_fdr,holdout_signal_recall,discovery_f1,mean_m_raw,mean_m_eff
+turn_level_naive,0.785,0.157,0.83,0.8261,80.0,59.0
+raw_loop_bonferroni,0.02,0.0263,0.6867,0.7994,80.0,59.0
+governed_driver_online,0.06,0.0542,0.8217,0.8701,80.0,59.0
+governed_driver_session_locked,0.015,0.0368,0.725,0.8192,80.0,59.0

@@ -1,0 +1,4 @@
+Dataset,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+bank_marketing,gpt-6.1-sol,business_analyst,95.23809523809524,4.761904761904762,0.06295416666666667,0.0575145238095238,0.00544047619047619,8.321428571428573,5.333333333333333,3
+bank_marketing,gpt-6.1-sol,statistician_signalguard,100.0,0.0,0.05697749999999999,0.052589000000000004,0.004389333333333333,10.536666666666667,1.0,3
+bank_marketing,gpt-6.1-sol,statistician_unassisted,100.0,0.0,0.04081666666666667,0.037405,0.0034116666666666666,4.5249999999999995,5.333333333333333,3

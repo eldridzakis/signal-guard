@@ -1,0 +1,4 @@
+Mart,Metric_Type,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+king_county_continuous,continuous,claude-opus-5-5,business_analyst,85.71333333333332,14.286666666666667,0.3448003333333333,0.319595,0.025207666666666666,3.856666666666667,2.42,3
+king_county_continuous,continuous,claude-opus-5-5,statistician_signalguard,100.0,0.0,0.23567533333333332,0.23940033333333333,-0.0037219999999999996,-1.4233333333333336,1.0,3
+king_county_continuous,continuous,claude-opus-5-5,statistician_unassisted,100.0,0.0,0.24173666666666668,0.24548466666666668,-0.0037443333333333335,-2.5966666666666667,1.4766666666666666,3

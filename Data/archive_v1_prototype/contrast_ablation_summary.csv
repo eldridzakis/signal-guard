@@ -1,0 +1,9 @@
+model,task,arm,turns_executed,n_reported,n_replicated,empirical_fdr,signal_recall,discovery_f1
+claude-sonnet-5-5,king_county_subgroup,signalguard,8.0,0,0,0.0,0.0,0.0
+claude-sonnet-5-5,king_county_subgroup,unassisted,8.0,0,0,0.0,0.0,0.0
+claude-sonnet-5-5,lending_club_subgroup,signalguard,8.0,4,3,11.11,25.0,0.32380000000000003
+claude-sonnet-5-5,lending_club_subgroup,unassisted,8.0,5,5,0.0,33.333333333333336,0.4444666666666666
+gpt-6-luna,king_county_subgroup,signalguard,6.333333333333333,10,10,0.0,33.333333333333336,0.4841333333333333
+gpt-6-luna,king_county_subgroup,unassisted,7.333333333333333,15,15,0.0,44.44333333333333,0.6111333333333333
+gpt-6-luna,lending_club_subgroup,signalguard,7.333333333333333,3,2,16.666666666666668,25.0,0.3333333333333333
+gpt-6-luna,lending_club_subgroup,unassisted,7.333333333333333,8,4,50.0,25.0,0.3275333333333333

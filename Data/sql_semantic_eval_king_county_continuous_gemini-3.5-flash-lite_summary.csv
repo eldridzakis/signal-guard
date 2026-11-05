@@ -1,0 +1,4 @@
+Mart,Metric_Type,Model,Persona,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%),Under_Reporting_Ratio,Completed_Seeds
+king_county_continuous,continuous,gemini-3.5-flash-lite,business_analyst,76.66666666666667,23.333333333333332,0.515997,0.492828,0.023171,2.32,8.866666666666667,3
+king_county_continuous,continuous,gemini-3.5-flash-lite,statistician_signalguard,100.0,0.0,0.15679433333333334,0.16029466666666667,-0.0034976666666666663,-1.9900000000000002,2.4066666666666667,3
+king_county_continuous,continuous,gemini-3.5-flash-lite,statistician_unassisted,100.0,0.0,0.43884166666666663,0.44178999999999996,-0.0029449999999999997,-0.8166666666666668,4.22,3

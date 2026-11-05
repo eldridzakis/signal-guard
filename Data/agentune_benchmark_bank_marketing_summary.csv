@@ -1,0 +1,3 @@
+Approach,Total_Generated_M,Selected_Features,Holdout_Replication_Rate (%),Real_FDR (%),Mean_Train_RIG,Mean_Holdout_RIG,Generalization_Bias,Decay (%)
+Unassisted Agentune (Greedy AutoML),1000,15,100.0,0.0,0.07105032327768296,0.07484207017141907,-0.0037917468937360816,1.7167866411390367
+SignalGuard-Governed Selection,1000,15,100.0,0.0,0.07105032327768296,0.07484207017141907,-0.0037917468937360816,1.7167866411390367
