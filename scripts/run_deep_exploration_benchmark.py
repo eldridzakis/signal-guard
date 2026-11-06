@@ -6,6 +6,7 @@ unredacted SQLite tracking, holdout verification, and matched-stream controller 
 """
 
 import argparse
+import urllib.error
 import json
 import os
 import sys
@@ -60,6 +61,27 @@ STAGE2_OUTPUT_FILENAMES = {
     "arm_summary_csv": "stage2_arm_summary.csv",
     "failure_log_path": "stage2_session_failures.jsonl",
 }
+STAGE3_OUTPUT_FILENAMES = {
+    "cache_path": "stage3_live_cache.jsonl",
+    "per_session_csv": "stage3_per_session.csv",
+    "replay_csv": "stage3_controller_replay.csv",
+    "arm_summary_csv": "stage3_arm_summary.csv",
+    "failure_log_path": "stage3_session_failures.jsonl",
+    "quota_log_path": "stage3_quota_pauses.jsonl",
+}
+
+# Pre-registered Stage 3 Module A design (paper/stage3_preregistration.md §2-§6).
+STAGE3_NULL_SEEDS = (50, 51, 52, 53, 54, 55, 56)
+STAGE3_SIGNAL_SEEDS = (47, 48, 49, 50, 51, 52, 53, 54)
+STAGE3_ARMS = ("unassisted_analyst", "statistician_strong", "statistician_with_stats", "signalguard_live")
+STAGE3_COST_CAP_USD = 52.00  # Module A alone (§5)
+STAGE3_TOTAL_SESSIONS = (
+    len(STAGE3_NULL_SEEDS) * (len(CONFIRMATORY_CORE_MODELS) + len(CONFIRMATORY_NULL_ONLY_MODELS))
+    + len(STAGE3_SIGNAL_SEEDS) * len(CONFIRMATORY_CORE_MODELS)
+) * len(STAGE3_ARMS)  # = 208
+# §8.1: after this many consecutive quota-exhaustion sessions, a provider is paused for the run.
+STAGE3_QUOTA_PAUSE_AFTER = 2
+
 STAGE1_OUTPUT_FILENAMES = {
     "cache_path": "deep_exploration_live_cache.jsonl",
     "per_session_csv": "deep_exploration_per_session.csv",
@@ -107,6 +129,62 @@ def build_confirmatory_plan(max_turns: int = 18) -> List[Dict[str, Any]]:
     return sessions
 
 
+def build_stage3_block_order() -> List[Tuple[str, int]]:
+    """Module A interleaved blocks: null50, signal47, null51, signal48, ..., null56, signal53, signal54."""
+    blocks: List[Tuple[str, int]] = []
+    n_null, n_sig = len(STAGE3_NULL_SEEDS), len(STAGE3_SIGNAL_SEEDS)
+    for i in range(max(n_null, n_sig)):
+        if i < n_null:
+            blocks.append((CONFIRMATORY_NULL_TASK, STAGE3_NULL_SEEDS[i]))
+        if i < n_sig:
+            blocks.append((CONFIRMATORY_SIGNAL_TASK, STAGE3_SIGNAL_SEEDS[i]))
+    return blocks
+
+
+def build_stage3_plan(max_turns: int = 18) -> List[Dict[str, Any]]:
+    """Builds the 208-session pre-registered Stage 3 Module A plan in interleaved seed-block order.
+
+    Null blocks run all four models; signal blocks run the three core models (no Opus). Within a
+    block every (model, arm) cell runs before the next block.
+    """
+    sessions: List[Dict[str, Any]] = []
+    for task, seed in build_stage3_block_order():
+        block_models = list(CONFIRMATORY_CORE_MODELS)
+        if task == CONFIRMATORY_NULL_TASK:
+            block_models += list(CONFIRMATORY_NULL_ONLY_MODELS)
+        for m in block_models:
+            for a in STAGE3_ARMS:
+                sessions.append({
+                    "model_requested": m,
+                    "task_name": task,
+                    "seed": int(seed),
+                    "arm": a,
+                    "max_turns": int(max_turns),
+                })
+    return sessions
+
+
+STAGE3_PILOT_SEED = 99
+STAGE3_PILOT_ARMS = ("statistician_strong", "statistician_with_stats")
+STAGE3_PILOT_COST_CAP_USD = 6.00
+
+
+def build_stage3_pilot_plan(max_turns: int = 18) -> List[Dict[str, Any]]:
+    """Module A pilot (§10): the two new arms on seed 99, null mart (4 models) and signal mart (3)."""
+    sessions: List[Dict[str, Any]] = []
+    for task in (CONFIRMATORY_NULL_TASK, CONFIRMATORY_SIGNAL_TASK):
+        models = list(CONFIRMATORY_CORE_MODELS)
+        if task == CONFIRMATORY_NULL_TASK:
+            models += list(CONFIRMATORY_NULL_ONLY_MODELS)
+        for m in models:
+            for a in STAGE3_PILOT_ARMS:
+                sessions.append({
+                    "model_requested": m, "task_name": task, "seed": STAGE3_PILOT_SEED,
+                    "arm": a, "max_turns": int(max_turns),
+                })
+    return sessions
+
+
 def build_session_plan(
     stage: str = "dry-run",
     pilot_fourth_model: str = "claude-opus-5-5",
@@ -128,6 +206,18 @@ def build_session_plan(
         if int(max_turns) != 18:
             raise ValueError("The confirmatory stage is pre-registered at max_turns=18.")
         return build_confirmatory_plan(max_turns=max_turns)
+
+    if stage in ("stage3", "stage3-dry-run", "stage3-pilot"):
+        if any(x is not None for x in (models, tasks, seeds, arms)):
+            raise ValueError(
+                "Stage 3 is frozen by the pre-registration; "
+                "--models/--tasks/--seeds/--arms overrides are not permitted."
+            )
+        if int(max_turns) != 18:
+            raise ValueError("Stage 3 is pre-registered at max_turns=18.")
+        if stage == "stage3-pilot":
+            return build_stage3_pilot_plan(max_turns=max_turns)
+        return build_stage3_plan(max_turns=max_turns)
 
     if stage in ("dry-run", "pilot", "mock-pilot"):
         default_models = [pilot_fourth_model, "claude-sonnet-5-5", "gpt-6.1-sol", "gemini-3.5-flash-lite"]
@@ -159,7 +249,7 @@ def build_session_plan(
     else:
         raise ValueError(
             f"Unknown stage: {stage}. Choose from dry-run, pilot, mock-pilot, lean, full, "
-            "confirmatory-dry-run, confirmatory."
+            "confirmatory-dry-run, confirmatory, stage3-dry-run, stage3-pilot, stage3."
         )
 
     selected_models = list(models) if models is not None else default_models
@@ -718,7 +808,7 @@ def get_git_provenance(repo_root: Union[str, Path] = REPO_ROOT) -> Dict[str, Any
         dirty_files = _git(
             "status", "--porcelain", "--",
             "signalguard", "scripts/run_deep_exploration_benchmark.py",
-            "scripts/analyze_stage2_confirmatory.py",
+            "scripts/analyze_stage2_confirmatory.py", "scripts/analyze_stage3_confirmatory.py",
         )
         return {"code_git_sha": sha, "code_git_dirty": bool(dirty_files), "dirty_files": dirty_files}
     except Exception as exc:  # git unavailable
@@ -727,11 +817,18 @@ def get_git_provenance(repo_root: Union[str, Path] = REPO_ROOT) -> Dict[str, Any
 
 def resolve_output_paths(args: argparse.Namespace) -> None:
     """Fills unset output paths with stage-specific defaults so Stage 2 never overwrites Stage 1 files."""
-    is_confirmatory = str(getattr(args, "stage", "")).startswith("confirmatory")
-    names = STAGE2_OUTPUT_FILENAMES if is_confirmatory else STAGE1_OUTPUT_FILENAMES
+    stage = str(getattr(args, "stage", ""))
+    if stage == "stage3-pilot":
+        names = {k: v.replace("stage3_", "stage3_pilot_") for k, v in STAGE3_OUTPUT_FILENAMES.items()}
+    elif stage.startswith("stage3"):
+        names = STAGE3_OUTPUT_FILENAMES
+    elif stage.startswith("confirmatory"):
+        names = STAGE2_OUTPUT_FILENAMES
+    else:
+        names = STAGE1_OUTPUT_FILENAMES
     for attr, fname in names.items():
         if getattr(args, attr, None) is None:
-            if attr in ("arm_summary_csv", "failure_log_path") and getattr(args, "per_session_csv", None):
+            if attr in ("arm_summary_csv", "failure_log_path", "quota_log_path") and getattr(args, "per_session_csv", None):
                 # Keep auxiliary outputs next to an explicitly chosen per-session CSV.
                 base = Path(args.per_session_csv).parent
             else:
@@ -777,6 +874,35 @@ def sum_prior_failure_costs(
     return total
 
 
+def provider_for_model(model_name: str) -> str:
+    """Maps a model ID to its API provider (used by the Stage 3 quota pause)."""
+    m = model_name.lower()
+    if "claude" in m:
+        return "anthropic"
+    if "gemini" in m:
+        return "google"
+    if "gpt" in m or m.startswith("o"):
+        return "openai"
+    return m
+
+
+def is_quota_exhaustion_error(exc: BaseException) -> bool:
+    """True if the session failed on HTTP 429 that persisted through the in-call retries.
+
+    Operationalises "daily-quota 429" (stage3_preregistration.md §8.1): transient rate limits are
+    absorbed by the in-call backoff, so a 429 that still surfaces is treated as quota exhaustion.
+    Depends only on the provider's response, never on session content.
+    """
+    seen = 0
+    e: Optional[BaseException] = exc
+    while e is not None and seen < 5:
+        if isinstance(e, urllib.error.HTTPError) and getattr(e, "code", None) == 429:
+            return True
+        e = e.__cause__ or e.__context__
+        seen += 1
+    return False
+
+
 def _record_cost_usd(rec: Dict[str, Any]) -> float:
     tel = rec.get("telemetry", {}) or {}
     return float(tel.get("total_cost_usd", tel.get("cost_usd", 0.0)) or 0.0)
@@ -804,12 +930,32 @@ def run_benchmark_suite(
             setattr(args, k, v)
 
     if getattr(args, "dry_run", False):
-        args.stage = "confirmatory-dry-run" if str(getattr(args, "stage", "")).startswith("confirmatory") else "dry-run"
+        _st = str(getattr(args, "stage", ""))
+        if _st == "stage3-pilot":
+            raise ValueError("--dry-run is not supported with --stage stage3-pilot; use --stage stage3-dry-run.")
+        if _st.startswith("confirmatory"):
+            args.stage = "confirmatory-dry-run"
+        elif _st in ("stage3", "stage3-dry-run"):
+            args.stage = "stage3-dry-run"
+        else:
+            args.stage = "dry-run"
 
     resolve_output_paths(args)
     is_confirmatory = args.stage.startswith("confirmatory")
+    is_stage3 = args.stage.startswith("stage3")
+    # Frozen stages: fixed plan; live collection only from committed, unmodified code.
+    is_frozen = is_confirmatory or args.stage in ("stage3", "stage3-dry-run")
     if is_confirmatory and getattr(args, "cost_cap_usd", None) is None:
         args.cost_cap_usd = CONFIRMATORY_COST_CAP_USD
+    if args.stage in ("stage3", "stage3-dry-run") and getattr(args, "cost_cap_usd", None) is None:
+        args.cost_cap_usd = STAGE3_COST_CAP_USD
+    if args.stage == "stage3-pilot" and getattr(args, "cost_cap_usd", None) is None:
+        args.cost_cap_usd = STAGE3_PILOT_COST_CAP_USD
+    # The registered caps may be lowered but never raised (§5, §10).
+    if args.stage in ("stage3", "stage3-dry-run") and args.cost_cap_usd > STAGE3_COST_CAP_USD:
+        raise ValueError(f"Stage 3 cost cap cannot exceed the registered ${STAGE3_COST_CAP_USD:.2f}.")
+    if args.stage == "stage3-pilot" and args.cost_cap_usd > STAGE3_PILOT_COST_CAP_USD:
+        raise ValueError(f"Stage 3 pilot cost cap cannot exceed ${STAGE3_PILOT_COST_CAP_USD:.2f}.")
     if getattr(args, "cost_cap_usd", None) is None:
         args.cost_cap_usd = 10.00
 
@@ -850,6 +996,8 @@ def run_benchmark_suite(
             effective_max_sessions = 250
         elif is_confirmatory:
             effective_max_sessions = CONFIRMATORY_TOTAL_SESSIONS
+        elif args.stage in ("stage3", "stage3-dry-run"):
+            effective_max_sessions = STAGE3_TOTAL_SESSIONS
         else:
             effective_max_sessions = len(planned_sessions)
     else:
@@ -858,8 +1006,8 @@ def run_benchmark_suite(
     provenance = get_git_provenance()
 
     # Stage: dry-run exits immediately at $0 spend
-    if args.stage in ("dry-run", "confirmatory-dry-run"):
-        if is_confirmatory:
+    if args.stage in ("dry-run", "confirmatory-dry-run", "stage3-dry-run"):
+        if is_frozen:
             print(f"[Provenance] HEAD={provenance['code_git_sha']} dirty={provenance['code_git_dirty']}")
             print(f"[Outputs] cache={args.cache_path}")
             print(f"          per_session={args.per_session_csv}")
@@ -881,9 +1029,14 @@ def run_benchmark_suite(
 
     # Pre-registration §2: confirmatory sessions may only run from committed, unmodified code.
     # --allow-dirty is never honoured for the confirmatory stage.
-    if args.stage == "confirmatory" and getattr(args, "allow_dirty", False):
-        raise RuntimeError("--allow-dirty is not permitted for --stage confirmatory.")
-    if args.stage == "confirmatory" and provenance["code_git_dirty"]:
+    if args.stage in ("confirmatory", "stage3") and getattr(args, "allow_dirty", False):
+        raise RuntimeError(f"--allow-dirty is not permitted for --stage {args.stage}.")
+    if args.stage == "stage3-pilot" and provenance["code_git_dirty"] and not getattr(args, "allow_dirty", False):
+        raise RuntimeError(
+            "Refusing to run the Stage 3 pilot with uncommitted benchmark code changes "
+            f"(pass --allow-dirty to override):\n{provenance['dirty_files']}"
+        )
+    if args.stage in ("confirmatory", "stage3") and provenance["code_git_dirty"]:
         raise RuntimeError(
             "Refusing to run confirmatory sessions with uncommitted benchmark code changes:\n"
             f"{provenance['dirty_files']}\nCommit the frozen code first."
@@ -913,12 +1066,18 @@ def run_benchmark_suite(
     }
     prior_cached_cost = sum(_record_cost_usd(r) for k, r in cached_records.items() if k in plan_keys)
     prior_failed_cost = sum_prior_failure_costs(args.failure_log_path, plan_keys)
-    cumulative_measured_cost_usd = float(prior_cached_cost + prior_failed_cost)
+    quota_log_path = getattr(args, "quota_log_path", None)
+    prior_quota_cost = sum_prior_failure_costs(quota_log_path, plan_keys) if quota_log_path else 0.0
+    cumulative_measured_cost_usd = float(prior_cached_cost + prior_failed_cost + prior_quota_cost)
     if cumulative_measured_cost_usd > 0:
         print(
             f"Prior measured spend for this plan: ${cumulative_measured_cost_usd:.4f} "
-            f"(cached ${prior_cached_cost:.4f} + failed ${prior_failed_cost:.4f})"
+            f"(cached ${prior_cached_cost:.4f} + failed ${prior_failed_cost:.4f}"
+            f" + quota-paused ${prior_quota_cost:.4f})"
         )
+    # Stage 3 §8.1 provider-quota pause state (per run; a manual re-run resumes the provider).
+    quota_streak: Dict[str, int] = {}
+    paused_providers: set = set()
     halt_reason: Optional[str] = None
 
     is_dry_run_flag = (args.stage == "mock-pilot")
@@ -949,6 +1108,11 @@ def run_benchmark_suite(
                 )
                 continue
             active_records.append(cached_rec)
+            continue
+
+        # 1a. Stage 3 §8.1: a paused provider's sessions are skipped (not failed) until a manual re-run.
+        if is_stage3 and provider_for_model(m_req) in paused_providers:
+            print(f"[{idx}/{len(planned_sessions)}] Skipping {session_key}: provider {provider_for_model(m_req)} paused (quota).")
             continue
 
         # 1b. Infrastructure failures may be re-attempted at most once (pre-registration §7.1)
@@ -1000,6 +1164,26 @@ def run_benchmark_suite(
             # Unrecoverable infrastructure error after in-call retries: log, exclude, continue.
             partial_cost = float(getattr(runner, "partial_cost_usd", 0.0) or 0.0)
             cumulative_measured_cost_usd += partial_cost
+            if is_stage3 and is_quota_exhaustion_error(exc):
+                # Stage 3 §8.1: quota exhaustion never consumes a re-attempt. The attempt is logged
+                # separately (its spend still counts toward the cap) and the session stays pending.
+                prov = provider_for_model(m_req)
+                quota_streak[prov] = quota_streak.get(prov, 0) + 1
+                append_cache_record(quota_log_path, {
+                    "session_key": session_key, "model_requested": m_req, "task_name": t_name,
+                    "seed": seed, "arm": arm, "max_turns": turns, "provider": prov,
+                    "started_at": started_at, "failed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                    "error_type": type(exc).__name__, "error": str(exc)[:2000],
+                    "partial_cost_usd": partial_cost, "consecutive_quota_errors": quota_streak[prov],
+                    "code_git_sha": provenance["code_git_sha"], "code_git_dirty": provenance["code_git_dirty"],
+                })
+                new_live_sessions_executed += 1
+                msg = f"    -> QUOTA (HTTP 429) from {prov} ({quota_streak[prov]} consecutive); session left pending, no failure logged."
+                if quota_streak[prov] >= STAGE3_QUOTA_PAUSE_AFTER:
+                    paused_providers.add(prov)
+                    msg += f" Provider {prov} PAUSED for the rest of this run; re-run the same command to resume."
+                print(msg, flush=True)
+                continue
             fail_rec = {
                 "session_key": session_key,
                 "model_requested": m_req,
@@ -1020,6 +1204,7 @@ def run_benchmark_suite(
             new_live_sessions_executed += 1
             print(f"    -> FAILED ({type(exc).__name__}): {str(exc)[:200]} (logged to {args.failure_log_path})", flush=True)
             continue
+        quota_streak[provider_for_model(m_req)] = 0
         telemetry = session_result.get("telemetry", {})
         sess_actual_cost = float(telemetry.get("total_cost_usd", telemetry.get("cost_usd", 0.0)))
         cumulative_measured_cost_usd += sess_actual_cost
@@ -1119,11 +1304,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--stage",
         type=str,
-        choices=["dry-run", "pilot", "mock-pilot", "lean", "full", "confirmatory-dry-run", "confirmatory"],
+        choices=[
+            "dry-run", "pilot", "mock-pilot", "lean", "full", "confirmatory-dry-run", "confirmatory",
+            "stage3-dry-run", "stage3-pilot", "stage3",
+        ],
         default="dry-run",
         help=(
             "Evaluation stage (default: dry-run). 'confirmatory' runs the frozen pre-registered "
-            "Stage 2 design (120 sessions) and writes to Data/stage2_* files."
+            "Stage 2 design (120 sessions) and writes to Data/stage2_* files. 'stage3' runs the frozen "
+            "Stage 3 Module A design (208 sessions) and writes to Data/stage3_* files; 'stage3-pilot' "
+            "runs the seed-99 pilot to Data/stage3_pilot_* files."
         ),
     )
     parser.add_argument(

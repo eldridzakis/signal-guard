@@ -1,0 +1,3 @@
+sg m_eval 7998 secs 134.1 ledger chars 4978503
+nd = 'Score_640_679' AND delinq_band = 'Zero_Delinq' AND dti_decile = 'DTI_D5' AND funded_amnt_tier = 'Fund_Q4' AND grade = 'D' AND home_ownership = 'OWN' AND inq_band = 'One_Two_Inq' AND installment_tier = 'Inst_Q4' AND int_rate_tier = 'Rate_Q5_High' AND internal_risk_tier = 'Tier_4_Fair' AND loan_amnt_tier = 'Amt_Q4' AND purpose = 'debt_consolidation' AND revol_util_tier = 'Util_Q4' AND sub_grade_band = 'D1_D2' AND term = '36_months' AND vintage_quarter = '2024_Q2' | 1 | -0.152 | -0.000 | 0.6726 | 0.7146 | REJECTED_NOISE |
+Cumulative Certified Signals in Session: 0 / 7998 distinct hypotheses

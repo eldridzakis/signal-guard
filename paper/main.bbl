@@ -46,9 +46,9 @@ Adel Javanmard and Andrea Montanari.
 \newblock {\em The Annals of Statistics}, 46(2):526--554, 2018.
 
 \bibitem{bird2023}
-Jinyang Li, Binyuan Hui, Ge~Qu, Binhua Li, Jiaxi Wang, Bowen Li, Bowen Cheng, Qi~Wang, Ruolin Geng, Nan Huo, et~al.
-\newblock Can {LLM} already serve as a database interface? a {BIRD} for statistical estimation and reasoning.
-\newblock {\em arXiv preprint arXiv:2305.03111}, 2023.
+Jinyang Li, Binyuan Hui, Ge~Qu, et~al.
+\newblock Can {LLM} already serve as a database interface? a {BIg} bench for large-scale database grounded text-to-{SQLs}.
+\newblock In {\em Advances in Neural Information Processing Systems (Datasets and Benchmarks Track)}, volume~36, 2023.
 
 \bibitem{nyholt2004}
 Dale~R. Nyholt.
@@ -62,8 +62,8 @@ Gabriel Poesia, Alex Polozov, Vu~Le, Ashish Tiwari, Gustavo Soares, Christopher 
 
 \bibitem{ramdas2017}
 Aaditya Ramdas, Fanny Yang, Martin~J. Wainwright, and Michael~I. Jordan.
-\newblock Online control of the false discovery rate with hypothesis-dependent candidates.
-\newblock {\em IEEE Transactions on Information Theory}, 64(9):6448--6462, 2018.
+\newblock Online control of the false discovery rate with decaying memory.
+\newblock In {\em Advances in Neural Information Processing Systems}, volume~30, 2017.
 
 \bibitem{scholak2021}
 Torsten Scholak, Nathan Schucher, and Dzmitry Bahdanau.

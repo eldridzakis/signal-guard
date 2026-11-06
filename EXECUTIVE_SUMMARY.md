@@ -34,7 +34,7 @@ When a careful analyst runs 40 queries, they know they tested 40 hypotheses and 
 * With enough small cuts, some will look "statistically significant" purely by chance.
 * The agent reports the most striking result as a finding, without accounting for the queries that came up empty.
 
-In our benchmark (described in Section 3), frontier LLMs reading such an exploration transcript frequently promoted small-slice results that **did not replicate on held-out data**.
+In a pre-registered test (described in Section 3) where AI agents ran their own queries, unassisted agents reported fake findings in **18 of 28** runs on data that contained nothing real.
 
 ---
 
@@ -50,25 +50,36 @@ In our benchmark (described in Section 3), frontier LLMs reading such an explora
 
 ## 3. What Our Benchmark Shows (and What It Doesn't)
 
-We ran 216 evaluations across four frontier models (`claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.1-sol`, `gemini-3.5-flash-lite`) on three public datasets (Lending Club loans, King County housing, UCI Bank Marketing). Each model read a scripted multi-step exploration transcript (single-dimension queries, cross-tabs, and small filtered slices) and wrote a findings report. We then checked whether each reported finding held up on a held-out portion of the data.
+### The Main Test: Pre-Registered, With Known Answers
 
-Results on the continuous King County SQL mart, where the effect is clearest:
+We **published the hypotheses and analysis plan before collecting any data**, so the results could not be tuned afterwards. In this test:
+* The AI agents chose **their own queries**, with nothing scripted and no hidden rows.
+* The data came from a simulated loan warehouse where **we know the truth exactly**. In one version nothing real is there at all (pure noise). In another, six real effects are planted.
+* We compared three setups across four AI models (`claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.1-sol`, `gemini-3.5-flash-lite`): an unassisted analyst, an analyst told to "act as a PhD statistician," and an analyst with SignalGuard. In total there were 120 runs.
 
-| Configuration | What Happened | Findings That Failed Holdout Replication |
-| :--- | :--- | :---: |
-| **Unassisted "business analyst" prompt** | Under-counted how many queries were run; promoted small-slice results ($N \approx 36\text{-}41$). | **14% - 41%** (0% - 27% under a plain holdout test) |
-| **"Act as a PhD statistician" prompt** | Declined to report the small slices in every run; reported only large, well-supported effects. | **0%** |
-| **SignalGuard verdicts provided** | Model reported only findings SignalGuard verified. | **0%** |
+| Setup | Runs That Reported a "Finding" in Pure Noise | Real Effects Found (of Those Planted) |
+| :--- | :---: | :---: |
+| **Unassisted analyst** | **18 of 28 (64%)** | 50% |
+| **"Act as a PhD statistician" prompt** | 0 of 28 | **14%** |
+| **SignalGuard** | **0 of 28** | **56%** |
 
-On the binary-target SQL marts (Lending Club, Bank Marketing) the `business_analyst` failure rates were about 4-8% (0-2% under a plain holdout test).
+**What this means:** Left alone, the AI analyst reported at least one fake insight in nearly two-thirds of runs where there was nothing to find. Telling it to act as a careful statistician stopped the fake insights, but it then missed most of the real ones: it got safe by saying almost nothing. **SignalGuard was the only setup that was both safe and useful.** It reported no fake insights and found the most real ones. Both results passed the statistical tests we committed to in advance, and if the setups were really equally safe, the chance of seeing a gap this large is below one in a million. The results apply to the four models tested.
+
+### Earlier, Exploratory Tests on Real Data
+
+Before the main test, we ran two less controlled studies on public datasets (Lending Club loans, King County housing, UCI Bank Marketing):
+* **A scripted test (216 runs).** Each model read a fixed exploration transcript that included small-sample traps and chose what to report. On the King County housing data, 14%–41% of findings from an unassisted "business analyst" prompt failed to replicate on held-out data, against 0% with the statistician prompt or with SignalGuard. Because the queries were scripted and the replication check shares a small-sample rule with SignalGuard, this shows the problem is real but **does not estimate error rates in production**.
+* **A free-exploration test (240 runs).** Models wrote their own queries, but searched far fewer combinations per session than in the main test. Here the setups **did not show a clear difference**.
 
 > [!IMPORTANT]
-> **How to read these numbers.** The exploration path was scripted (the models chose what to *report*, not what to *query*), and the small slices were deliberately included as traps. The holdout check also treats very small samples as non-replicating, which overlaps with SignalGuard's own small-sample rule, so the 0% figure partly reflects that shared criterion. These results show the failure mode is real and that the guardrail mechanism works as designed. They are **not** an independent estimate of false discovery rates in production. Some findings SignalGuard rejects may be real but under-powered effects. See [Benchmark Design & Limitations](REPORT.md#benchmark-design--limitations).
+> **Limitations.** The main test used four AI models and one simulated warehouse, so it shows the problem and the fix in that setting, not for every AI system or database. SignalGuard also gives the agent calculated statistics that the "statistician" prompt does not get, and some findings it rejects may be real but under-powered effects. See [Limitations](REPORT.md#6-limitations).
 
-**Takeaway (Phase 1 Baseline vs. Phase 2 Free Exploration):**
-* **The Failure Modes:** Unassisted agents exhibit two distinct failure modes: **Multiplicity Amnesia** (under-counting search queries by 3.5x–8.9x and reporting noisy small slices, reaching 14%–41% real FDR) versus **Multiplicity Paralysis** (heuristic post-hoc abstention or over-penalizing collinear features, causing severe recall collapse).
-* **The Role of Model Capability & SQL Hygiene (Phase 2):** Across 240 live multi-turn agentic SQL evaluations evaluating five models (`gemini-3.5-flash-lite`, `gpt-6.1-sol`, `claude-haiku-5-5`, `claude-sonnet-5-5`, `gpt-6-luna`), SignalGuard delivered **103 verified holdout discoveries** (`90.4%` pooled precision) and the **lowest mean empirical FDR (`10.4%`)** across all four arms—leading holdout replications in Gemini Flash Lite (`26/28`), GPT-6.1 Sol (`25/30`), Claude Sonnet 5.5 (`23/24`, benchmark-best `0.570` Discovery F1), and Claude Haiku 5.5 (`18/18`), while cutting false alarms on flat null A/B tests by **75%** (`1` vs. `4`).
-* **Deterministic Enforcement:** A statistical guardrail replaces prompt-engineering fragility with **deterministic, mathematically audited boundaries**—tracking the true hypothesis count, adjusting for correlation ($M_{\text{eff}}$), and preventing cherry-picked multi-testing noise from entering executive dashboards.
+**Takeaways:**
+* **Two ways AI analysts go wrong:** Left alone, they lose track of how many things they have tested and report noise as findings. Told to be careful, they over-correct and report almost nothing.
+* **Confirmed under pre-registration:** With agents writing their own queries against data with known answers, unassisted agents reported fake findings in 18 of 28 pure-noise runs vs. 0 of 28 with SignalGuard, and SignalGuard found 56% of real effects vs. 14% for the "act as a statistician" prompt.
+* **The risk seems to grow with how broadly the AI searches:** The real-data test, where agents ran shallower searches, did not show a clear difference between the setups. That fits the idea that the risk grows with how many combinations the AI tries, but we have not yet tested this directly.
+* **Limitations:** The main result covers four AI models and one simulated warehouse.
+* **Counting, not prompting:** A guardrail that keeps an exact count of what was tested, and adjusts for overlapping tests, worked better here than asking the model to be careful.
 
 ---
 
@@ -100,7 +111,7 @@ An AI agent querying your database is often making many bets. When it reports ba
                                  • Stateful hypothesis count per session
 ```
 
-1. **Sub-millisecond latency:** for SQL `GROUP BY` results, the check evaluates aggregate statistics (`COUNT`, `AVG`, `STDDEV`) in closed form within **<0.15 ms per test** (over 1,000× faster than permutation resampling), introducing zero noticeable overhead into live agent reasoning loops (see Figure 9).
+1. **Sub-millisecond latency:** for SQL `GROUP BY` results, the check evaluates aggregate statistics (`COUNT`, `AVG`, `STDDEV`) in closed form in about **0.2–0.3 ms per test**, which is negligible next to the seconds an AI model spends on each step (see [REPORT §5.1](REPORT.md#51-sub-millisecond-database-interception)).
 2. **Works on aggregates:** the continuous-metric check needs only group-level summaries, not row-level records, which can simplify data-governance review.
 3. **Fits agent toolchains:** ships as a **Model Context Protocol (MCP)** server (Claude Desktop, Cursor, Claude Code) and as OpenAI/Anthropic tool schemas for custom Python agents.
 

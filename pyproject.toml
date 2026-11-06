@@ -70,3 +70,8 @@ signalguard-mcp = "signalguard.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["signalguard*"]
+
+[tool.pytest.ini_options]
+# Tests import the runner/analysis scripts as `scripts.*`; bare `pytest` (as run in CI) does not
+# put the repo root on sys.path the way `python -m pytest` does.
+pythonpath = ["."]

@@ -360,7 +360,7 @@ def generate_fig7_sql_semantic_layer():
 
     axes[0].axhline(1.0, color="#27ae60", linestyle="--", linewidth=1.8, label="Exact SQL Ledger (1.00x)")
     axes[0].set_ylabel("Mean SQL Search Space Under-Reporting Ratio")
-    axes[0].set_title("(A) SQLite Warehouse + Semantic Layer Search Space Tracking:\nUnassisted Agents Under-Report SQL CUBE/Slice Queries by 3.5x–6.0x", fontweight="bold")
+    axes[0].set_title("(A) SQLite Warehouse Search Space Tracking:\nUnassisted Agents Under-Report SQL CUBE/Slice Queries by 3.5x–6.0x", fontweight="bold")
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(mart_labels)
     axes[0].set_ylim(0, 7.5)

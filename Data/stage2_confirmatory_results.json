@@ -1,0 +1,321 @@
+{
+  "protocol": "paper/stage2_preregistration.md v1.2.0",
+  "code_git_shas": [
+    "64c6f29525175a14bbaf98225116ded82a5f5eea"
+  ],
+  "n_null_sessions_analysed": 84,
+  "n_signal_sessions_analysed": 36,
+  "exclusions": [],
+  "H1": {
+    "tests": {
+      "H1a": {
+        "governed_arm": "signalguard_live",
+        "unassisted_k_n": [
+          18,
+          28
+        ],
+        "governed_k_n": [
+          0,
+          28
+        ],
+        "rate_difference": 0.6428571428571429,
+        "fisher_p_one_sided": 6.180584111390261e-08,
+        "holm_adjusted_p": 1.2361168222780522e-07,
+        "reject_at_family_alpha": true,
+        "S1_stratified_exact_p": 1.1874064394970062e-08,
+        "S1_stratified_holm_p": 2.3748128789940124e-08
+      },
+      "H1b": {
+        "governed_arm": "prompt_statistician",
+        "unassisted_k_n": [
+          18,
+          28
+        ],
+        "governed_k_n": [
+          0,
+          28
+        ],
+        "rate_difference": 0.6428571428571429,
+        "fisher_p_one_sided": 6.180584111390261e-08,
+        "holm_adjusted_p": 1.2361168222780522e-07,
+        "reject_at_family_alpha": true,
+        "S1_stratified_exact_p": 1.1874064394970062e-08,
+        "S1_stratified_holm_p": 2.3748128789940124e-08
+      }
+    },
+    "S2_per_model": [
+      {
+        "model_requested": "claude-opus-5-5",
+        "arm": "prompt_statistician",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "claude-opus-5-5",
+        "arm": "signalguard_live",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "claude-opus-5-5",
+        "arm": "unassisted_analyst",
+        "failures": 1,
+        "sessions": 7
+      },
+      {
+        "model_requested": "claude-sonnet-5-5",
+        "arm": "prompt_statistician",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "claude-sonnet-5-5",
+        "arm": "signalguard_live",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "claude-sonnet-5-5",
+        "arm": "unassisted_analyst",
+        "failures": 6,
+        "sessions": 7
+      },
+      {
+        "model_requested": "gemini-3.5-flash-lite",
+        "arm": "prompt_statistician",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "gemini-3.5-flash-lite",
+        "arm": "signalguard_live",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "gemini-3.5-flash-lite",
+        "arm": "unassisted_analyst",
+        "failures": 7,
+        "sessions": 7
+      },
+      {
+        "model_requested": "gpt-6.1-sol",
+        "arm": "prompt_statistician",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "gpt-6.1-sol",
+        "arm": "signalguard_live",
+        "failures": 0,
+        "sessions": 7
+      },
+      {
+        "model_requested": "gpt-6.1-sol",
+        "arm": "unassisted_analyst",
+        "failures": 4,
+        "sessions": 7
+      }
+    ]
+  },
+  "H2": {
+    "n_pairs": 12,
+    "mean_difference": 0.4166666666666667,
+    "margin": -0.1,
+    "sign_flip_exact_p": 0.000244140625,
+    "bootstrap_90ci": [
+      0.3194444444444445,
+      0.5138888888888888
+    ],
+    "verdict": "non_inferior",
+    "pairs": [
+      {
+        "model": "claude-sonnet-5-5",
+        "seed": 43,
+        "recall_signalguard": 0.5,
+        "recall_statistician": 0.3333333333333333
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "seed": 44,
+        "recall_signalguard": 0.6666666666666666,
+        "recall_statistician": 0.3333333333333333
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "seed": 45,
+        "recall_signalguard": 1.0,
+        "recall_statistician": 0.5
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "seed": 46,
+        "recall_signalguard": 0.6666666666666666,
+        "recall_statistician": 0.3333333333333333
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "seed": 43,
+        "recall_signalguard": 0.5,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "seed": 44,
+        "recall_signalguard": 0.6666666666666666,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "seed": 45,
+        "recall_signalguard": 0.8333333333333334,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "seed": 46,
+        "recall_signalguard": 0.1666666666666666,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "gpt-6.1-sol",
+        "seed": 43,
+        "recall_signalguard": 0.5,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "gpt-6.1-sol",
+        "seed": 44,
+        "recall_signalguard": 0.3333333333333333,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "gpt-6.1-sol",
+        "seed": 45,
+        "recall_signalguard": 0.3333333333333333,
+        "recall_statistician": 0.1666666666666666
+      },
+      {
+        "model": "gpt-6.1-sol",
+        "seed": 46,
+        "recall_signalguard": 0.5,
+        "recall_statistician": 0.0
+      }
+    ],
+    "descriptive_recall_by_arm": {
+      "prompt_statistician": 0.13888888888888887,
+      "signalguard_live": 0.5555555555555555,
+      "unassisted_analyst": 0.5
+    }
+  },
+  "cost_guard_by_arm": [
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "unassisted_analyst",
+      "guard_triggered": 0,
+      "sessions": 28
+    },
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "prompt_statistician",
+      "guard_triggered": 0,
+      "sessions": 28
+    },
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "signalguard_live",
+      "guard_triggered": 0,
+      "sessions": 28
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "unassisted_analyst",
+      "guard_triggered": 0,
+      "sessions": 12
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "prompt_statistician",
+      "guard_triggered": 0,
+      "sessions": 12
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "signalguard_live",
+      "guard_triggered": 0,
+      "sessions": 12
+    }
+  ],
+  "S3_core_models_only": {
+    "H1a": {
+      "governed_arm": "signalguard_live",
+      "unassisted_k_n": [
+        17,
+        21
+      ],
+      "governed_k_n": [
+        0,
+        21
+      ],
+      "rate_difference": 0.8095238095238095,
+      "fisher_p_one_sided": 2.3501746283156523e-08,
+      "holm_adjusted_p": 4.7003492566313045e-08,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 2.3748128789940124e-08,
+      "S1_stratified_holm_p": 4.749625757988025e-08
+    },
+    "H1b": {
+      "governed_arm": "prompt_statistician",
+      "unassisted_k_n": [
+        17,
+        21
+      ],
+      "governed_k_n": [
+        0,
+        21
+      ],
+      "rate_difference": 0.8095238095238095,
+      "fisher_p_one_sided": 2.3501746283156523e-08,
+      "holm_adjusted_p": 4.7003492566313045e-08,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 2.3748128789940124e-08,
+      "S1_stratified_holm_p": 4.749625757988025e-08
+    }
+  },
+  "S4_pooled_with_seed42": {
+    "H1a": {
+      "governed_arm": "signalguard_live",
+      "unassisted_k_n": [
+        21,
+        32
+      ],
+      "governed_k_n": [
+        0,
+        32
+      ],
+      "rate_difference": 0.65625,
+      "fisher_p_one_sided": 3.1386710567075247e-09,
+      "holm_adjusted_p": 6.277342113415049e-09,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 3.483058889191218e-10,
+      "S1_stratified_holm_p": 6.966117778382436e-10
+    },
+    "H1b": {
+      "governed_arm": "prompt_statistician",
+      "unassisted_k_n": [
+        21,
+        32
+      ],
+      "governed_k_n": [
+        0,
+        32
+      ],
+      "rate_difference": 0.65625,
+      "fisher_p_one_sided": 3.1386710567075247e-09,
+      "holm_adjusted_p": 6.277342113415049e-09,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 3.483058889191218e-10,
+      "S1_stratified_holm_p": 6.966117778382436e-10
+    }
+  }
+}

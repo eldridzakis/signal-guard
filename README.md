@@ -2,12 +2,12 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://img.shields.io/badge/tests-90%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-197%20passed-brightgreen.svg)]()
 [![MCP Server](https://img.shields.io/badge/MCP-Protocol%20Ready-purple.svg)](https://modelcontextprotocol.io)
 
-> **Stateful statistical guardrails and Model Context Protocol (MCP) server for autonomous LLM data agents and Text-to-SQL semantic layers. Quantifying the Winner's Curse, estimating closed-form noise ceilings (both discrete contingency & continuous SQL ANOVA), and preventing agentic $p$-hacking.**
+> **Stateful statistical guardrails and Model Context Protocol (MCP) server for autonomous LLM data agents and Text-to-SQL interfaces. Quantifying the Winner's Curse, estimating closed-form noise ceilings (both discrete contingency & continuous SQL ANOVA), and preventing agentic $p$-hacking.**
 >
-> 📄 **[Read the Full Standalone Technical & Empirical Report (`REPORT.md`)](REPORT.md)** — *Featuring 216 foundation frontier evaluations + 240 open-ended multi-turn agentic SQL evaluations across Google, Anthropic, and OpenAI (`claude-sonnet-5-5`, `gpt-6.1-sol`, `gemini-3.5-flash-lite`, `gpt-6-luna`, `claude-haiku-5-5`) + 24 live contrast-aware ablation runs, totaling 480 live agent evaluations.*
+> 📄 **[Read the Full Standalone Technical & Empirical Report (`REPORT.md`)](REPORT.md)**: *The evidence is a pre-registered confirmatory study (120 live sessions, four frontier models, synthetic warehouses with known ground truth) plus exploratory real-data benchmarks on Lending Club, King County housing and UCI Bank Marketing.*
 >
 > 🎨 **[Open the Interactive Visual Executive Dashboard](https://eldridzakis.github.io/signal-guard/)** ([source](docs/index.html)) — *A visual explainer for leadership with interactive multi-testing simulations, role-based cost cards, and 1-click PDF export.*
 >
@@ -32,19 +32,20 @@ If your organization connects autonomous LLM agents (Claude Code, Cursor, LangCh
 ```
 
 1. **The Silent Multi-Testing Problem:** An LLM agent rarely executes a single query. To answer a high-level question, it slices, filters, and cross-tabulates data across dozens of tool calls, then reports only the most striking results.
-2. **Small Slices Produce Convincing Noise:** Test enough segments on small cohorts ($N < 50$) and some will look significant at $p < 0.05$ purely by chance. In our benchmark, frontier LLMs reading a 38-query SQL exploration transcript that contained such small-slice results sometimes promoted them: on the continuous King County mart, **14%–41% of `business_analyst` findings failed holdout replication** (0%–27% under a plain holdout test), while a skeptical-statistician prompt avoided them. See [Phase 1 Foundation Archive](REPORT.md#6-supplementary-materials--phase-1-foundation-archive) in the report.
+2. **Small Slices Produce Convincing Noise:** Test enough segments on small cohorts ($N < 50$) and some will look significant at $p < 0.05$ purely by chance. In our pre-registered study, where agents wrote their own SQL against a synthetic warehouse containing no real effects, **unassisted agents reported spurious subgroups in 18 of 28 sessions, against 0 of 28 with SignalGuard**. A prompt telling the agent to act as a PhD statistician also reached 0 of 28, but only by reporting almost nothing: it recovered **13.9%** of planted signals, against **55.6%** for SignalGuard. See the [confirmatory study](REPORT.md#2-headline-result-pre-registered-confirmatory-study-120-live-sessions) in the report. (An earlier, scripted benchmark on real data showed the same failure mode but is exploratory; see the [Phase 1 archive](REPORT.md#8-supplementary-materials--phase-1-foundation-archive).)
 3. **The Business Fallout:**
    * 💰 **Finance & FP&A:** Budget and pricing decisions anchored on segment effects that do not hold up out-of-sample.
    * ⚙️ **Operations:** Workflows restructured around "bottlenecks" observed in a few dozen records.
    * 🛠️ **Engineering:** Pipelines and features built around signals that provide no real lift.
 
 **What SignalGuard Does:**  
-SignalGuard is a **statistical firewall** for agent workflows, exposed as an MCP server and as OpenAI/Anthropic tool schemas. It keeps a running count of how many hypotheses the agent has tested ($M$), raises the significance bar accordingly, and flags findings that do not clear the noise ceiling for that sample size and search budget. For SQL `GROUP BY` results it works from aggregate statistics (`COUNT`, `AVG`, `STDDEV`) rather than raw rows.
+SignalGuard is a **statistical guardrail** for agent workflows, exposed as an MCP server and as OpenAI/Anthropic tool schemas. It keeps a running count of how many hypotheses the agent has tested ($M$), raises the significance bar accordingly, and flags findings that do not clear the noise ceiling for that sample size and search budget. For SQL `GROUP BY` results it works from aggregate statistics (`COUNT`, `AVG`, `STDDEV`) rather than raw rows.
 
-> **Benchmark Progression:**  
-> * **Phase 1 (Proof-of-Mechanism, 216 runs):** In our scripted baseline benchmark, when the LLM was given SignalGuard's verdicts and instructed to report only verified findings, none of its reported findings failed holdout replication (demonstrating the gating mechanism under fixed transcripts and shared small-cell rules; see [Phase 1 Foundation Archive](REPORT.md#6-supplementary-materials--phase-1-foundation-archive)).
-> * **Phase 2 (Independent Agentic Evaluation, 240 live runs):** To provide an unconstrained, independent estimate of production behavior, Phase 2 evaluated models in an interactive SQL loop with decoupled holdout auditing. Under synchronous contrast telemetry across 5 model families, SignalGuard delivered **103 verified holdout signals** (vs. 93 for Bonferroni and 98 for Unassisted) while enforcing **90.4% pooled precision** and the **lowest mean empirical FDR (10.4%)** across all arms (vs. 14.9% for Bonferroni, 14.1% for Unassisted, and 11.9% for online prefix-BH) and suppressing false discoveries on pure noise by **75%**. See [Phase 2 Master Benchmark](REPORT.md#3-headline-benchmark-unconstrained-agentic-sql-exploration-phase-2-240-live-runs).
-> * **Phase 2B (Contrast Ablation, 24 live runs):** Tested whether model paralysis stemmed from prompt harness constraints. Supplying isolated contrast primitives (CASE WHEN ... THEN 'target' ELSE 'rest' END) cured Sonnet of Lending Club paralysis (achieving 100% precision on holdout) and prevented Cartesian row truncation in scout models. See [Section 5.3](REPORT.md#53-ablation-study-contrast-aware-query-formulation-and-multiplicity-paralysis-24-live-runs).
+> **Evidence at a Glance:**
+> * **Primary evidence: pre-registered confirmatory study (Phase 3, 120 live sessions).** Four frontier models explored synthetic credit warehouses with an exactly known data-generating process through unredacted SQL, under a pre-registration frozen before data collection. On a pure-noise warehouse, unassisted agents reported spurious subgroups in **18 of 28 sessions vs. 0 of 28 under SignalGuard** (Holm *p* = 1.2 × 10⁻⁷). A prompted statistician also reached 0 of 28, but recovered only **13.9%** of planted signals; SignalGuard recovered **55.6%** (non-inferiority confirmed, exact *p* = 2.4 × 10⁻⁴; superiority was not pre-registered). See [the confirmatory study](REPORT.md#2-headline-result-pre-registered-confirmatory-study-120-live-sessions).
+> * **Exploratory: free exploration on real data (Phase 2, 240 live runs).** Five models wrote their own SQL for up to 8 turns on Lending Club, King County and Bank Marketing. Phase 2 **did not separate the arms**: mean FDR was 14.1% unassisted, 14.9% Bonferroni, 11.9% prefix-BH and 10.4% SignalGuard, but the bootstrap intervals overlap, and unassisted agents had a higher Discovery F1 than SignalGuard for 4 of 5 models. Unassisted Phase 2 sessions examined a median of 26 groups, against a median of 154 hypotheses in the confirmatory study, which suggests (but does not show) that the risk grows with search breadth. See [Exploratory Evidence](REPORT.md#4-exploratory-evidence-on-real-world-data-phase-2-240-live-runs).
+> * **Exploratory: scripted exploration (Phase 1, 216 runs).** Models read a fixed transcript with planted small-cell traps and chose what to report. Because the holdout audit shares a small-cell rule with the gate, its 0% FDR is partly by construction; it demonstrates the mechanism, not production error rates. See the [Phase 1 archive](REPORT.md#8-supplementary-materials--phase-1-foundation-archive).
+> * **Harness lesson (Phase 2B, 24 live runs).** Supplying an isolated two-group contrast template (`CASE WHEN ... THEN 'target' ELSE 'rest' END`) reduced Sonnet's paralysis on Lending Club and Luna's Cartesian truncation. Unassisted Sonnet improved under the same template, so the change is attributable to the harness rather than to the governance arm. See the [ablation](REPORT.md#53-ablation-study-contrast-aware-query-formulation-24-live-runs).
 
 👉 *Want the full executive context? Read [`EXECUTIVE_SUMMARY.md`](EXECUTIVE_SUMMARY.md).*
 
@@ -85,9 +86,9 @@ verified = conn.get_verified_discoveries()
 print(f"Verified Discoveries (FDR <= 5%): {len(verified)}")
 ```
 
-> **Key Architectural Breakthroughs:**
-> * **Driver-Level Loop Governance (`78.5% -> 1.5%` Null FWER):** In a controlled 200-split Monte Carlo simulation of a scripted Python `for`-loop executing $K=80$ slice queries inside a single cell (`scripts/benchmark_code_interpreter_bypass.py`, zero LLM API variance), turn-level guardrails are completely bypassed, spiking Null FWER to **78.5%** (15.7% holdout FDR). Intercepting at the SQLite cursor via `GovernedSQLConnection` reduces Null FWER to **1.5%** and enforces **3.68% holdout FDR ($\le 5\%$)** with **72.5% true signal recall**.
-> * **Formal Online $\alpha$-Wealth Controllers (`LORD++` & `SAFFRON`):** Under controlled 500-trial sequential streams, classical online FDR algorithms suffer severe cold-start starvation when early exploratory queries hit null slices, collapsing true signal recall to **37.9%–39.9%**; SignalGuard maintains **70.1% recall** at **4.71% empirical FDR ($\le 5\%$)** and benchmark-high **0.7695 Discovery F1**.
+> **Architecture Notes (simulations, not live agent runs):**
+> * **Driver-Level Loop Governance:** An agent with a Python interpreter can loop over many slices inside one cell, so turn-level middleware sees $M = 1$. In a simulation of $K=80$ scripted slice queries in one cell over 200 synthetic train/holdout splits with no LLM calls (`scripts/benchmark_code_interpreter_bypass.py`), the null false-alarm rate (FWER) was **78.5%** without interception and **1.5%** with session-locked gating via `GovernedSQLConnection`, while **72.5%** of planted signals were retained.
+> * **Online $\alpha$-Wealth Controllers (`LORD++` & `SAFFRON`):** In a controlled 500-trial streaming simulation with short sessions, early null slices drained the alpha-wealth of LORD++ and SAFFRON, and their recall fell to **37.9%–39.9%**. SignalGuard reached 70.1% recall at 4.7% FDR, close to plain Bonferroni (69.7%, 4.7%); prefix-BH reached higher recall (76.1%) at 6.5% FDR. The advantage in this simulation is over the alpha-wealth controllers only.
 
 ---
 
@@ -102,7 +103,7 @@ Selecting features or reporting insights that maximize sample metrics introduces
 4. **Agentic $p$-Hacking:** High-velocity autonomous agents that iteratively hypothesize, slice, and test patterns without stateful tracking quickly flood downstream models with multiple-testing artifacts.
 
 **SignalGuard** provides an information-theoretic framework and a **Stateful Model Context Protocol (MCP) Guardrail Server** to:
-* **Instantly calculate closed-form noise thresholds** given dataset size ($N$), target distribution ($p$), and search space size ($M$).
+* **Calculate closed-form noise thresholds** given dataset size ($N$), target distribution ($p$), and search space size ($M$).
 * **Act as an active statistical guardrail for LLM agents**, statefully tracking cumulative hypotheses ($M$) and flagging spurious correlations before agents report them as genuine insights.
 * **Run vectorized Monte-Carlo permutation tests** (100x faster than traditional dataframe shuffling).
 * **De-bias feature importances** and classify features into $1\sigma$ and $2\sigma$ statistical confidence tiers via bootstrap resampling.
@@ -173,28 +174,44 @@ This maps any continuous SQL `GROUP BY` query directly onto SignalGuard's $\chi^
 
 ---
 
-## 🏆 Key Empirical Benchmark Results (480 Live Agent Evaluations)
+## 🏆 Key Results
 
-See **[`REPORT.md`](REPORT.md)** for the complete technical report, mathematical derivations, and full tables across **Anthropic Claude Opus 5.5** (`claude-opus-5-5`), **Claude Sonnet 5.5** (`claude-sonnet-5-5`), **OpenAI GPT-6.1 Sol** (`gpt-6.1-sol`), and **Google Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`) on **Lending Club ($N=54.6\text{k}$)**, **King County Housing ($N=21.6\text{k}$)**, and **UCI Bank Marketing ($N=41.2\text{k}$)**.
+See **[`REPORT.md`](REPORT.md)** for the complete technical report, mathematical derivations, the pre-registered confirmatory study and full tables. The confirmatory study used **Anthropic Claude Opus 5.5** (`claude-opus-5-5`), **Claude Sonnet 5.5** (`claude-sonnet-5-5`), **OpenAI GPT-6.1 Sol** (`gpt-6.1-sol`) and **Google Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`) on synthetic credit warehouses; the exploratory benchmarks used **Lending Club ($N=54.6\text{k}$)**, **King County Housing ($N=21.6\text{k}$)** and **UCI Bank Marketing ($N=41.2\text{k}$)**.
 
-![Phase 2 Cross-Model Empirical Matrix across 240 Live Agentic Sessions](notebooks/figures/fig8_phase2_model_matrix.png)
-*Figure: Phase 2 Empirical Matrix across 240 live multi-turn agent evaluations. (Left) Out-of-sample Discovery F1 score across statistical arms. (Right) Replicated signal volume on decoupled holdout vaults. SignalGuard leads verified holdout replications in Gemini Flash Lite (26), GPT-6.1 Sol (25), Claude Sonnet 5.5 (23, benchmark-high 0.570 F1), and Claude Haiku 5.5 (18), delivering 103 verified signals across models with 90.4% pooled precision and 10.4% mean FDR.*
+### Pre-Registered Confirmatory Study (primary evidence)
+
+![Pre-Registered Confirmatory Study](paper/figures/fig11_stage2_confirmatory.png)
+*Figure: Pre-registered confirmatory study (120 live sessions, 4 models, known-DGP warehouses). (Left) Self-reported vs. actually evaluated hypothesis counts: unassisted agents undercount or overcount depending on the model, while SignalGuard reads the exact count from its ledger. (Right) Null-mart failure rate and pooled holdout FDR by arm: unassisted 18/28 failures (52.4% FDR) vs. 0/28 for both governed arms; inset: SignalGuard recovers 55.6% of planted signals vs. 13.9% for the prompted statistician.*
+
+| Confirmatory Arm (pre-registered) | Null-Mart Failures | Pooled Holdout FDR | Unique-Signal Recall |
+| :--- | :---: | :---: | :---: |
+| Unassisted analyst | 18/28 (64.3%) | 52.4% | 50.0% |
+| Prompted Ph.D. statistician | 0/28 (0.0%) | 0.0% | 13.9% |
+| **SignalGuard live ledger** | **0/28 (0.0%)** | **3.9%** | **55.6%** |
+
+Caveats: the SignalGuard arm receives computed $p$-values that the statistician does not (a tool confound); H2 tested non-inferiority only; each arm used one prompt; the study covers one synthetic schema and four models; and the gate's error control is heuristic, with no formal FDR/FWER guarantee. See [Limitations](REPORT.md#6-limitations).
+
+### Exploratory Real-Data Benchmarks
+
+![Phase 2 Cross-Model Matrix across 240 Live Agentic Sessions](notebooks/figures/fig8_phase2_model_matrix.png)
+*Figure: Phase 2 (exploratory) matrix across 240 live multi-turn sessions on real data. (Left) Out-of-sample Discovery F1 by arm. (Right) Replicated signal volume on decoupled holdouts. The arms are numerically different but not statistically separated: bootstrap intervals overlap, and unassisted agents had a higher Discovery F1 than SignalGuard for 4 of 5 models. Null-task false findings were 4/4/3/1 (unassisted/Bonferroni/prefix-BH/SignalGuard) across 15 sessions each, too few for inference.*
 
 ![Real-World Frontier LLM Replication & False Discovery Audit](notebooks/figures/fig4_real_world_frontier_replication.png)
+*Figure: Phase 1 (exploratory, scripted exploration). The holdout audit shares a small-cell rule with the gate, so low failure rates in the governed arm are partly by construction.*
 
-![SQLite Warehouse + Semantic Layer + Continuous ANOVA Gate](notebooks/figures/fig7_sql_semantic_layer_benchmark.png)
+![SQLite Warehouse Interface + Continuous ANOVA Gate](notebooks/figures/fig7_sql_semantic_layer_benchmark.png)
 
 ### How Statistical Governance Arms Compare in Agent Loops
 
-| Approach | How It Operates | Multiplicity Amnesia? | Collinear Spaces? | Sequential Stopping Valid? | Phase 2 Holdout Precision / Mean FDR |
+| Approach | How It Operates | Tracks Cumulative $M$? | Collinear Spaces? | Sequential Stopping | Phase 2 Precision / Mean FDR (exploratory; CIs overlap) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Unassisted LLM Agent** | Evaluates cohorts sequentially, reports top naive $p < 0.05$ lifts | ❌ **Severe** (forgets depth by 4×–8×) | ❌ Promotes noise artifacts | ❌ Uncalibrated | **86.0% Precision** (14.1% Mean FDR) |
-| **Sequential Bonferroni (`alpha / M`)** | Divides $\alpha$ by raw cumulative query count $M_{\text{raw}}$ | ✅ Tracks $M_{\text{raw}}$ in middleware | ❌ Over-penalizes collinear slices | ✅ FWER valid | **80.9% Precision** (14.9% Mean FDR) |
-| **Online Prefix-BH (`q < 0.05`)** | Re-runs Benjamini-Hochberg over prefix $p$-values at each turn | ✅ Tracks prefix $M$ in middleware | ⚠️ Assumes PRDS dependence | ⚠️ Heuristic mid-loop (non-formal stopping) | **92.1% Precision** (11.9% Mean FDR) |
-| **SignalGuard MCP Server** | Stateful ledger + correlation-adjusted $\tau_{\text{sig}}(M_{\text{eff}})$ + small-cell veto | ✅ **Immune** (tracks exact $M_{\text{eff}}$) | ✅ **Spectral discounting** ($M_{\text{eff}} \le M_{\text{raw}}$) | ✅ **Native MCP Tool Interceptor** | **90.4% Precision** (**10.4% Mean FDR**, 75% null noise cut) |
+| **Unassisted LLM Agent** | Evaluates cohorts sequentially, reports top naive $p < 0.05$ lifts | ❌ No (confirmatory self-counts off by roughly 10× in either direction for 3 of 4 models) | ❌ No adjustment | ❌ Uncalibrated | 86.0% (14.1%) |
+| **Sequential Bonferroni (`alpha / M`)** | Divides $\alpha$ by raw cumulative query count $M_{\text{raw}}$ | ✅ Tracks $M_{\text{raw}}$ in middleware | ❌ Over-penalizes collinear slices | ✅ FWER valid | 80.9% (14.9%) |
+| **Online Prefix-BH (`q < 0.05`)** | Re-runs Benjamini-Hochberg over prefix $p$-values at each turn | ✅ Tracks prefix $M$ in middleware | ⚠️ Assumes PRDS dependence | ⚠️ Heuristic mid-loop (non-formal stopping) | 92.1% (11.9%) |
+| **SignalGuard MCP Server** | Stateful ledger + correlation-adjusted gate over $M_{\text{eff}}$ | ✅ Ledger records every evaluated hypothesis | ✅ Discounts correlated slices ($M_{\text{eff}} \le M_{\text{raw}}$) | ⚠️ Heuristic (no formal FDR/FWER guarantee) | 90.4% (10.4%) |
 
-* **Online FDR Wealth Starvation (`LORD++` & `SAFFRON`):** While classical online algorithms (Javanmard & Montanari 2018; Ramdas et al. 2018) guarantee asymptotic online FDR control, their decaying gamma schedules cause severe cold-start starvation in finite exploratory sessions ($T \le 16$), dropping true signal recall to **37.9%–39.9%** (vs. **70.1%** for SignalGuard at **4.71% FDR**).
-* **Driver-Level Loop Governance (`GovernedSQLConnection`):** In a controlled 200-split Monte Carlo simulation of a single-turn Python `for`-loop executing 80 queries without turn-level tool calls (`scripts/benchmark_code_interpreter_bypass.py`), naive turn-level middleware allows a **78.5% Null FWER** (15.7% holdout FDR). Intercepting at the SQLite connection level via `GovernedSQLConnection` suppresses Null FWER to **1.5%** and holdout FDR to **3.68% ($\le 5\%$)** while preserving **72.5% true signal recall**.
+* **Online FDR controllers (`LORD++` & `SAFFRON`):** In a controlled streaming simulation with short sessions ($T = 12$–$16$), early null slices drained the alpha-wealth of these controllers (Javanmard & Montanari 2018; Ramdas et al. 2018), and recall fell to **37.9%–39.9%**. SignalGuard's recall (70.1%) and FDR (4.7%) were close to Bonferroni's (69.7%, 4.7%), and prefix-BH reached higher recall (76.1%) at 6.5% FDR, so the simulated advantage is over the alpha-wealth controllers only. On the confirmatory agent streams, LORD++ and SAFFRON kept per-stream FDR low (4.5% and 4.7%) but failed in large cascades (pooled FDR 30.5% and 69.1%).
+* **Driver-Level Loop Governance (`GovernedSQLConnection`):** In a simulation of 80 scripted slice queries in one Python cell, run over 200 synthetic train/holdout splits with no LLM calls (`scripts/benchmark_code_interpreter_bypass.py`), the null false-alarm rate was **78.5%** without interception and **1.5%** with session-locked driver gating, while **72.5%** of planted signals were retained.
 
 
 ---
@@ -362,6 +379,7 @@ signal-guard/
 │   ├── main.tex
 │   ├── references.bib
 │   ├── paper.md
+│   ├── stage2_preregistration.md # Phase 3 pre-registration protocol (v1.2.0)
 │   └── figures/
 ├── articles/                     # Practitioner deep-dives & executive assets
 │   ├── medium_article.md
@@ -379,8 +397,9 @@ signal-guard/
 │   ├── persona_benchmark.py      # LLM personas, Hawthorne self-tracking, & live LLM evals
 │   ├── real_world_benchmark.py   # Real-world train/holdout vault benchmark
 │   ├── agentune_benchmark.py     # Agentune-style AutoML overfitting benchmark
-│   ├── sql_semantic_benchmark.py # Local SQLite warehouse + governed semantic layer SQL benchmark
+│   ├── sql_semantic_benchmark.py # Phase 1 local SQLite warehouse SQL benchmark (curated metric + dimension catalogue)
 │   ├── phase2_benchmark.py       # Phase 2 unconstrained multi-turn agentic SQL exploration benchmark
+│   ├── deep_exploration_benchmark.py # Phase 3 pre-registered live deep-exploration benchmark (known-DGP warehouses)
 │   ├── online_fdr.py             # Formal online FDR controllers (LORD++, SAFFRON) & cluster bootstrap
 │   └── governed_driver.py        # Driver-level code-interpreter loop interceptor (GovernedSQLConnection)
 ├── notebooks/                    # Self-contained walkthroughs
@@ -392,7 +411,7 @@ signal-guard/
 │   ├── 06_real_world_and_agentune_benchmark.ipynb
 │   ├── 07_phase2_agentic_sql_benchmark.ipynb
 │   └── figures/                  # Publication-grade benchmark plots (fig1 through fig10, hero figure)
-├── tests/                        # Automated unit tests (90 tests across 16 test suites)
+├── tests/                        # Automated unit tests (197 tests across 21 test suites)
 ├── .github/workflows/ci.yml      # Automated GitHub Actions test workflow across Python 3.10-3.13
 ├── Data/                         # Benchmark datasets & cached frontier LLM evaluation CSVs
 ├── pyproject.toml                # Modern package configuration (with CLI scripts)

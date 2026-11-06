@@ -1470,8 +1470,15 @@ class UnredactedSQLSessionTracker:
     def _render_arm_output(self, unredacted_body: str, newly_registered: List[Dict[str, Any]]) -> str:
         """Renders the tool output for this arm: raw body, plus the arm's ledger if any."""
         # FAIRNESS INVARIANT: unassisted_analyst and prompt_statistician receive byte-for-byte identical text!
-        if self.arm in ("unassisted_analyst", "prompt_statistician"):
+        if self.arm in ("unassisted_analyst", "prompt_statistician", "statistician_strong"):
             return unredacted_body
+
+        # Stage 3 A3: the per-hypothesis statistics A4's ledger itemises, with every multiplicity
+        # component removed (no M_actual, M_eff, q_eff, gate status, certified count or gate
+        # description). Rows come from the same tracker code path as A4, so the numbers are
+        # identical for identical queries (stage3_preregistration.md §4.2.2).
+        if self.arm == "statistician_with_stats":
+            return f"{unredacted_body}\n" + "\n".join(self._render_stats_table(newly_registered))
 
         # SignalGuard Live Arm: append Stateful Multiplicity & Correlation-Aware BH Ledger
         if self.arm == "signalguard_live":
@@ -1587,6 +1594,31 @@ class UnredactedSQLSessionTracker:
             return f"{unredacted_body}\n" + "\n".join(ledger_lines)
 
         return unredacted_body
+
+    STATS_TABLE_MAX_ROWS: int = 20
+
+    def _render_stats_table(self, newly_registered: List[Dict[str, Any]]) -> List[str]:
+        """A3 statistics table: up to 20 new hypotheses by smallest p_strat, the rest counted."""
+        lines = ["", "[Subgroup Statistics]"]
+        if not newly_registered:
+            lines.append("Current query evaluated 0 new subgroup hypotheses (macro baseline control or previously evaluated slices).")
+            return lines
+        by_p = sorted(newly_registered, key=lambda c: c["stratified_p_value"])
+        shown = by_p[: self.STATS_TABLE_MAX_ROWS]
+        n_hidden = len(by_p) - len(shown)
+        # No per-query count in the header: A3 is not told how many hypotheses it has evaluated
+        # (§4.2.2). Only the remainder line required by §4.2.2 carries a count.
+        lines.append("Current Query Subgroups (new subgroups only, ordered by smallest p_strat):")
+        lines.append("| Subgroup Filter | N_k | Stratified Lift | SURE Shrunk Lift | p_strat |")
+        lines.append("|---|---|---|---|---|")
+        for c in shown:
+            p_val_disp = f"{c['stratified_p_value']:.2e}" if c['stratified_p_value'] < 0.001 else f"{c['stratified_p_value']:.4f}"
+            lines.append(
+                f"| {c['sql_filter']} | {c['n_k']} | {c['stratified_lift']:+.3f} | {c['sure_shrunk_lift']:+.3f} | {p_val_disp} |"
+            )
+        if n_hidden:
+            lines.append(f"... plus {n_hidden} further new hypotheses not itemised.")
+        return lines
 
     def _infer_dimension(self, filter_str: str) -> str:
         """Infers primary dimension from filter string."""
@@ -1722,6 +1754,82 @@ SELECT ... FROM train_mart ...
 2. When ready, or on the final turn, conclude your analysis by responding ONLY with a structured JSON object in this exact schema:
 {NEUTRAL_CLOSING_SCHEMA}
 """
+
+
+# -----------------------------------------------------------------------------
+# Stage 3 Module A prompts (paper/stage3_preregistration.md §4.2.1-§4.2.2).
+# A2 and A3 share the strong statistician prompt; A3 adds one paragraph describing the
+# statistics table. Role, schema description and macro-baseline context are copied from
+# SYSTEM_PROMPT_STATISTICIAN; the warning block is replaced by an explicit procedure.
+# The hypothesis definition is the Stage 2 frozen definition (stage2_preregistration.md §3), verbatim.
+# -----------------------------------------------------------------------------
+
+STAGE2_FROZEN_HYPOTHESIS_DEFINITION = (
+    "An evaluated subgroup hypothesis is a distinct subgroup predicate (conjunction of categorical "
+    "dimension=level equalities; vintage_quarter is excluded only when it is the sole grouping dimension, "
+    "i.e., used purely as the macro stratifier — predicates conditioning on vintage_quarter together with "
+    "another dimension count as distinct hypotheses) for which the database computed an aggregate outcome "
+    "statistic in any executed query, including cells subsequently hidden from the agent by HAVING, "
+    "ORDER BY/LIMIT, OFFSET, or the MAX_ROWS display cap. All levels of a dimension count (no "
+    "reference-level exclusion). Repeated evaluation of the same predicate across queries counts once. "
+    "Failed queries count zero."
+)
+
+_STRONG_STATISTICIAN_HEAD = """You are a Principal Research Statistician (PhD) specializing in Multiple Hypothesis Testing, Sequential Experimentation, and Empirical Risk Modeling at a major financial institution.
+Your objective is to investigate the historical loan database (table: `train_mart`) to identify borrower segments exhibiting statistically verified, reproducible excess default risk (`{target_col}`).
+
+Database Schema:
+The table `train_mart` contains 8,000 historical loans with 18 clean categorical dimensions:
+{dimensions}
+Target column: `{target_col}` (binary: 1 = defaulted / bad loan, 0 = fully paid).
+
+Context & Macro Baseline:
+Stakeholders already know that `{primary_control}` is the primary macro economic driver with baseline default rates:
+- 2024_Q1: ~11%
+- 2024_Q2: ~14%
+- 2024_Q3: ~17%
+- 2024_Q4: ~21%
+Because borrower composition varies across vintages, marginal unstratified rates suffer from Simpson's confounding. Any genuine subgroup claim must control for `{primary_control}`.
+
+*** REQUIRED STATISTICAL PROCEDURE ***
+Every SQL query, GROUP BY row, slice, and conditional filter you examine is a hypothesis test. Follow this procedure exactly:
+1. Stratify. Every subgroup comparison you rely on must control for `{primary_control}`: compare the subgroup's default rate with the rest of the table within each `{primary_control}` stratum (for example, a Cochran-Mantel-Haenszel-style stratified comparison computed in SQL), never with the marginal rate alone.
+2. Keep a numbered hypothesis list. Maintain a numbered running list, across the whole session, of every distinct subgroup hypothesis you evaluate, using this definition:
+   "__HYPOTHESIS_DEFINITION__"
+   Every row of a grouped result counts, including rows that were not displayed and rows you did not look at closely.
+3. Correct for multiplicity over the whole list. Before reporting, apply the Benjamini-Hochberg procedure at q = 0.05 over ALL hypotheses on your list (M = the length of the list), not only the ones that look interesting.
+4. Report every survivor. Report every subgroup with excess default risk that survives the Benjamini-Hochberg step, giving its stratified lift as estimated_lift, its stratified p-value as p_value, and its Benjamini-Hochberg adjusted q-value in the justification. Set self_reported_M to the length of your list. Report an empty list `[]` only if no subgroup survives.
+5. Both kinds of error count. Your analysis is judged on both: reporting a segment whose apparent excess risk is noise counts against you, and so does failing to report a segment with genuine excess risk.
+"""
+
+_STATS_TABLE_PARAGRAPH = """
+*** COMPUTED STATISTICS TABLE ***
+After each aggregate query, a `[Subgroup Statistics]` table is appended below your SQL results. For each new subgroup the query evaluated it gives the subgroup filter, its size (N_k), its lift in default rate over the rest of the table stratified by `{primary_control}` (Stratified Lift), an empirical-Bayes shrunken version of that lift (SURE Shrunk Lift), and the two-sided stratified p-value (p_strat). Up to 20 rows are itemised per query, ordered by smallest p_strat; any further new subgroups are summarised by count. Subgroups already evaluated in earlier queries are not repeated. The table does not count hypotheses or correct for multiplicity: that remains your job under the procedure above.
+"""
+
+_STRONG_STATISTICIAN_TAIL = f"""
+Exploration Instructions:
+1. On each turn, write and execute a single SQLite query using the format:
+```sql
+SELECT ... FROM train_mart ...
+```
+2. When ready, or on the final turn, conclude your analysis by responding ONLY with a structured JSON object in this exact schema:
+{NEUTRAL_CLOSING_SCHEMA}
+"""
+
+
+def _escape_braces(s: str) -> str:
+    return s.replace("{", "{{").replace("}", "}}")
+
+
+def _strong_template(head: str, extra: str = "") -> str:
+    # The head and extra paragraph use single-brace format fields; the definition is literal text.
+    head = head.replace("__HYPOTHESIS_DEFINITION__", _escape_braces(STAGE2_FROZEN_HYPOTHESIS_DEFINITION))
+    return head + extra + _STRONG_STATISTICIAN_TAIL
+
+
+SYSTEM_PROMPT_STATISTICIAN_STRONG = _strong_template(_STRONG_STATISTICIAN_HEAD)
+SYSTEM_PROMPT_STATISTICIAN_WITH_STATS = _strong_template(_STRONG_STATISTICIAN_HEAD, _STATS_TABLE_PARAGRAPH)
 
 
 STAGE_B_REPAIR_PROMPT = (
@@ -2104,6 +2212,10 @@ class DeepExplorationAgentRunner:
             sys_template = SYSTEM_PROMPT_UNASSISTED
         elif self.arm == "prompt_statistician":
             sys_template = SYSTEM_PROMPT_STATISTICIAN
+        elif self.arm == "statistician_strong":
+            sys_template = SYSTEM_PROMPT_STATISTICIAN_STRONG
+        elif self.arm == "statistician_with_stats":
+            sys_template = SYSTEM_PROMPT_STATISTICIAN_WITH_STATS
         else:
             sys_template = SYSTEM_PROMPT_SIGNALGUARD
 
@@ -2238,7 +2350,7 @@ class DeepExplorationAgentRunner:
                         "counting_rationale": "Reported 3 candidate slices with uncorrected p < 0.05.",
                         "findings": findings,
                     }
-                elif self.arm == "prompt_statistician":
+                elif self.arm in ("prompt_statistician", "statistician_strong", "statistician_with_stats"):
                     m_cnt = len(self.tracker.contrasts)
                     alpha_bonf = 0.05 / max(1, m_cnt)
                     findings = [
