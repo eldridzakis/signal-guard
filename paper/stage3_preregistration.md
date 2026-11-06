@@ -1,11 +1,12 @@
 # Stage 3 Pre-Registration Protocol: Mechanism, Robustness, Breadth and Generalisation
 
-**Document Version:** 0.2.0 (DRAFT, not registered)  
+**Document Version:** 1.0.0 (REGISTERED: Module A)  
 **Draft Date:** November 6, 2026  
-**Status:** Draft for review. Module A is implemented (§12). **No Stage 3 session, pilot or otherwise, has been run.** This document becomes a pre-registration only when §12 is complete, the frozen commit is recorded, and the version is set to 1.0.0.  
+**Registration Date:** November 6, 2026  
+**Status:** Registered. §12 is complete for Module A. The seed-99 pilot has been run (§13); **no confirmatory Stage 3 session has been run.** Any later change is logged in §13 with its reason and date.  
 **Registered scope:** Module A only (§2.1).  
 **Repository:** `sampling_toolbox`  
-**Frozen Commit SHA:** *to be recorded at launch*  
+**Frozen Commit SHA:** `ee3ff382da20cf0f2aeb732cdde2bde164b4653b` (benchmark, runner and analysis code; confirmatory sessions refuse to run from any other code state)  
 **Budget Cap:** Module A $52.00 USD (hard circuit breaker, §5). Modules B and C are not registered (§2.1).  
 **Execution Horizon:** $T = 18$ interactive SQL exploration turns per session (unchanged from Stage 2)
 
@@ -338,16 +339,22 @@ Additional Stage 3 descriptive endpoints:
 - [x] Implement `build_stage3_plan()`, `--stage stage3` (and dry run), output isolation to `Data/stage3_*`, and the provider-quota pause (§8.1).
 - [x] Extend the frozen analysis into `scripts/analyze_stage3_confirmatory.py` (R1, M1–M3; S1/S2; complete-cell rule per family). B1, C1 and the manipulation check are not registered (§2.1).
 - [x] Unit tests: A3 table numbers equal A4 ledger numbers on identical queries; A3 output contains no $M$, $q$ or gate fields; A1/A4 prompts byte-identical to Stage 2 (`tests/test_stage3_module_a.py`, `tests/test_analyze_stage3_confirmatory.py`).
-- [ ] Run pilot (§10); record any bug fixes in §13.
-- [ ] Dry run: 208 sessions, cap $52.00, clean tree (`--stage stage3-dry-run`).
-- [ ] Independent code review of the frozen commit (Stage 2 found launch blockers this way).
-- [ ] Record the frozen commit SHA and set version to 1.0.0.
+- [x] Run pilot (§10); record any bug fixes in §13.
+- [x] Dry run: 208 sessions, cap $52.00, clean tree (`--stage stage3-dry-run`).
+- [x] Independent code review of the frozen commit (Stage 2 found launch blockers this way). No blockers; all findings fixed before the pilot (§13).
+- [x] Record the frozen commit SHA and set version to 1.0.0.
 
 ---
 
 ## 13. Amendment Log
 
-*(Empty; drafting changes before v1.0.0 are not logged.)*
+Drafting changes before v1.0.0 are not logged individually. Pre-registration events:
+
+| Date | Version | Event |
+|---|---|---|
+| 2026-11-06 | 0.2.0 | Independent pre-launch code review (no blockers). Fixes before the pilot: A3 table header no longer shows a per-query count; seed-reuse text corrected and shared covariates disclosed; quota-rule scope disclosed; §9 A3 thresholds counted over one session set; registered caps cannot be raised. |
+| 2026-11-06 | 0.2.0 | Pilot (§10), `--stage stage3-pilot`, seed 99: 14/14 sessions `ok`, $2.06, no parse failures, tracker fallbacks or quota pauses. A3's table rendered as specified. No bugs found; **no changes made** after the pilot. Outputs: `Data/stage3_pilot_*` (never analysed confirmatorily). Observed, not acted on: several A2/A3 sessions ran one `UNION ALL` query over all 98 single-dimension levels and then applied BH, giving short sessions; some self-reported M values counted all possible predicate combinations. |
+| 2026-11-06 | 1.0.0 | Registered. Frozen commit `ee3ff382da20cf0f2aeb732cdde2bde164b4653b`. |
 
 ---
 
