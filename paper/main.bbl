@@ -1,5 +1,10 @@
 \begin{thebibliography}{10}
 
+\bibitem{mcp2024}
+{Anthropic}.
+\newblock Model context protocol ({MCP}) specification.
+\newblock \url{https://modelcontextprotocol.io}, 2024.
+
 \bibitem{benjamini1995}
 Yoav Benjamini and Yosef Hochberg.
 \newblock Controlling the false discovery rate: A practical and powerful approach to multiple testing.
@@ -30,20 +35,40 @@ Dean~P. Foster and Robert~A. Stine.
 \newblock $\alpha$-investing: a strategy for local control of error rate.
 \newblock {\em Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 70(2):429--444, 2008.
 
+\bibitem{gelman2012}
+Andrew Gelman, Jennifer Hill, and Masanao Yajima.
+\newblock Why we (usually) don't have to worry about multiple comparisons.
+\newblock {\em Journal of Research on Educational Effectiveness}, 5(2):189--211, 2012.
+
 \bibitem{gumbel1958}
 Emil~J. Gumbel.
 \newblock {\em Statistics of Extremes}.
 \newblock Columbia University Press, New York, 1958.
+
+\bibitem{holm1979}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock {\em Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
 
 \bibitem{ioannidis2005}
 John P.~A. Ioannidis.
 \newblock Why most published research findings are false.
 \newblock {\em PLoS Medicine}, 2(8):e124, 2005.
 
+\bibitem{james1961}
+W.~James and Charles Stein.
+\newblock Estimation with quadratic loss.
+\newblock In {\em Proceedings of the Fourth Berkeley Symposium on Mathematical Statistics and Probability}, volume~1, pages 361--379, 1961.
+
 \bibitem{javanmard2018}
 Adel Javanmard and Andrea Montanari.
 \newblock Online rules for control of false discovery rate and false discovery exceedance.
 \newblock {\em The Annals of Statistics}, 46(2):526--554, 2018.
+
+\bibitem{li2005}
+Jian Li and Lin Ji.
+\newblock Adjusting multiple testing in multilocus analyses using the eigenvalues of a correlation matrix.
+\newblock {\em Heredity}, 95(3):221--227, 2005.
 
 \bibitem{bird2023}
 Jinyang Li, Binyuan Hui, Ge~Qu, et~al.
@@ -65,10 +90,20 @@ Aaditya Ramdas, Fanny Yang, Martin~J. Wainwright, and Michael~I. Jordan.
 \newblock Online control of the false discovery rate with decaying memory.
 \newblock In {\em Advances in Neural Information Processing Systems}, volume~30, 2017.
 
+\bibitem{ramdas2018saffron}
+Aaditya Ramdas, Tijana Zrnic, Martin~J. Wainwright, and Michael~I. Jordan.
+\newblock {SAFFRON}: an adaptive algorithm for online control of the false discovery rate.
+\newblock In {\em International Conference on Machine Learning (ICML)}, pages 4286--4294, 2018.
+
 \bibitem{scholak2021}
 Torsten Scholak, Nathan Schucher, and Dzmitry Bahdanau.
 \newblock {PICARD}: Parsing incrementally for constrained auto-regressive decoding from language models.
 \newblock In {\em Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 9895--9901, 2021.
+
+\bibitem{stein1981}
+Charles~M. Stein.
+\newblock Estimation of the mean of a multivariate normal distribution.
+\newblock {\em The Annals of Statistics}, 9(6):1135--1151, 1981.
 
 \bibitem{wilks1938}
 Samuel~S. Wilks.

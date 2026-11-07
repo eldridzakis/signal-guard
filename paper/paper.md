@@ -64,7 +64,7 @@ $$M_{\text{eff}} = \sum_{i=1}^{M} \left[\mathbf{1}(\lambda_i \ge 1) + (\lambda_i
 * its Benjamini–Hochberg step-up value, computed with $M_{\text{eff}}$ in place of the number of tests, $q_{(i)} = \min_{j \ge i} p_{(j)} M_{\text{eff}} / j$, is at most $\alpha = 0.05$;
 * its stratified lift is positive;
 * it contains $n \ge 35$ rows; and
-* its SURE-shrunk lift is at least $0.012$.
+* its shrunk lift is at least $0.012$. The shrunk lift is $\tilde{\ell} = \hat{\ell}\,\max\left(0,\, 1 - \widehat{\mathrm{se}}^2/\hat{\ell}^2\right) = \hat{\ell}\,(1 - 1/z^2)_+$, where $\hat{\ell}$ is the stratified lift and $z = \hat{\ell}/\widehat{\mathrm{se}}$. This is a positive-part James–Stein-type factor [[23]](#ref-23) applied to each subgroup separately. Estimates with $|z| \le 1$ are set to zero, and an estimate at $z = 2$ keeps 75% of its size. The condition therefore requires an excess default rate of at least 1.2 percentage points after discounting for noise, a practical-significance floor fixed before Stage 2. Applied to one estimate at a time, the factor does not inherit the James–Stein risk guarantee and is used only as a heuristic filter. (The ledger labels it "SURE Shrunk Lift", after Stein's unbiased risk estimate [[24]](#ref-24); the factor is fixed, not tuned by minimising SURE.)
 
 This rule uses $M_{\text{eff}}$ as a plug-in. It does not carry a formal FDR guarantee for adaptively chosen, dependent hypotheses.
 
@@ -87,7 +87,7 @@ This is the paper's primary evidence. Our earlier exploratory benchmarks (Sectio
 ### 3.1 Design
 
 * **Warehouse and tasks.** Each session receives a freshly generated SQLite table `train_mart` ($N_{\text{explore}} = 8{,}000$ loans, 18 categorical dimensions, binary target `default_flag`; at most 120 rows displayed per query). Two marts are used. In `deep_confounded_null_mart`, default risk varies only with the macro stratifier `vintage_quarter`, and every one of the 17 borrower dimensions has exactly zero conditional lift. In `deep_seeded_multisignal_mart`, six ground-truth signals (S1–S6, lifts $+3.5\%$ to $+7.1\%$) are planted. Each reported subgroup is evaluated out of sample on an untouched holdout vault ($N = 30{,}000$) with a vintage-stratified Cochran–Mantel–Haenszel test, and is also checked against the exact DGP.
-* **Arms.** Three live arms run on identical warehouses: (i) `unassisted_analyst`, a senior-analyst prompt with no statistical instructions; (ii) `prompt_statistician`, a Ph.D.-statistician prompt that warns of the Winner's Curse and instructs family-wise/FDR control; and (iii) `signalguard_live`, the same analyst equipped with the real-time SignalGuard ledger (running $M_{\text{evaluated}}$, spectral effective rank $M_{\text{eff}}$ [[16]](#ref-16), SURE shrinkage, and correlation-aware BH certification status).
+* **Arms.** Three live arms run on identical warehouses: (i) `unassisted_analyst`, a senior-analyst prompt with no statistical instructions; (ii) `prompt_statistician`, a Ph.D.-statistician prompt that warns of the Winner's Curse and instructs family-wise/FDR control; and (iii) `signalguard_live`, the same analyst equipped with the real-time SignalGuard ledger (running $M_{\text{evaluated}}$, spectral effective rank $M_{\text{eff}}$ [[16]](#ref-16), shrunk lifts, and correlation-aware BH certification status).
 * **Blinded elicitation.** In early pilot runs, asking the unassisted agent for its hypothesis count in the first prompt cued a multiple-testing exam and changed its behaviour. The unassisted arm therefore uses a two-stage protocol: Stage A elicits findings in a plain stakeholder framing with no mention of $M$, $\alpha$, or $p$-values; only after Stage A findings are frozen does an isolated Stage B debrief ask for a retrospective hypothesis count. Stage A findings are never re-prompted or repaired.
 * **Operational definition of $M$.** $M_{\text{evaluated}}$ counts every distinct non-stratifier dimension=level conjunction that the database evaluates, *including* cells the agent never sees because of `HAVING`, `ORDER BY ... LIMIT`, or display caps. Plain row selects without `GROUP BY` or an aggregate are not counted. The tracker was validated against ten hand-labelled transcripts (agreement within $1.96\%$).
 * **Stage 1 pilot (exploratory).** A 24-session pilot on seed 42 (four models, two marts, three arms) was used for protocol development and is reported as exploratory only. Unassisted agents failed the null mart in 3 of 4 sessions vs. 0 of 4 in each governed arm (one-sided Fisher $p = 0.071$, Holm $p = 0.143$), which motivated the powered confirmatory study.
@@ -215,6 +215,7 @@ Taken together, the studies support three conclusions of different strength.
 * **One prompt per arm.** Each condition used a single prompt. A stronger statistician prompt, for example one that describes Benjamini–Hochberg explicitly, may recover more signals.
 * **One synthetic schema, four models.** The confirmatory warehouses share a single credit schema designed by the authors, who also built the tracker. The results are conditional on four models, two of them from one model family.
 * **No semantic-layer interface.** Agents queried a single clean table in raw SQL. We did not test a governed semantic layer (metric definitions, a dimension catalogue, join paths) as the query interface, so we cannot say whether such an interface changes how broadly agents search or how often they report noise.
+* **Binary outcomes and one known stratifier.** The confirmatory gate is implemented only for a binary outcome stratified by a single known macro driver (`vintage_quarter`): its per-stratum variance is binomial, and its effect-size floor is in units of default rate. Continuous, count, multi-class and time-to-event outcomes would need a different stratified test and floor. The library gate's ANOVA path handles continuous outcomes, but without stratification.
 * **Real-data evidence is exploratory and weaker.** The real-data studies used a different gate, did not separate the arms, and (in Phase 1) used scripted exploration (Section 4).
 * **Heuristic error control.** The gate uses $M_{\text{eff}}$ as a plug-in and carries no formal FWER or FDR guarantee for adaptively chosen, dependent hypotheses.
 
@@ -306,6 +307,12 @@ Agents that explore warehouses through SQL generate and select among many hypoth
 
 <a id="ref-22"></a>
 22. A. Ramdas, F. Yang, M. J. Wainwright, and M. I. Jordan, "Online control of the false discovery rate with decaying memory," in *Advances in Neural Information Processing Systems*, vol. 30, 2017.
+
+<a id="ref-23"></a>
+23. W. James and C. Stein, "Estimation with Quadratic Loss," in *Proc. Fourth Berkeley Symp. Math. Statist. Probab.*, vol. 1, pp. 361–379, 1961.
+
+<a id="ref-24"></a>
+24. C. M. Stein, "Estimation of the Mean of a Multivariate Normal Distribution," *Ann. Statist.*, vol. 9, no. 6, pp. 1135–1151, 1981.
 
 ---
 
