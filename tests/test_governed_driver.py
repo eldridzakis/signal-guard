@@ -152,6 +152,48 @@ def test_early_turn_winner_invalidation_after_subsequent_null_queries():
     assert turn1_entry in verified_online
 
 
+def test_final_binary_gate_uses_the_contrast_target_distribution():
+    df = pd.DataFrame({
+        "g": ["A"] * 500 + ["B"] * 500 + ["outside"] * 1000,
+        "active": [1] * 1000 + [0] * 1000,
+        "y": [1] * 42 + [0] * 458 + [1] * 58 + [0] * 442 + [1] * 300 + [0] * 700,
+    })
+    gov = GovernedSQLConnection(tables={"mart": df}, target_col="y")
+    _, sql_audit = gov.execute_audited(
+        "SELECT g, COUNT(*) AS n, SUM(y) AS sum_y FROM mart WHERE active = 1 GROUP BY g"
+    )
+    sandbox = GovernedDataFrameSandbox(df=df, target_col="y")
+    slice_audit = sandbox.test_slice(df["g"] == "A", slice_name="g = 'A'", stratum_mask=df["active"] == 1)
+
+    for audit, verified in ((sql_audit, gov.get_verified_discoveries), (slice_audit, sandbox.get_verified_discoveries)):
+        assert audit["online_verdict"] == "BORDERLINE_WARNING"
+        assert verified() == []
+        assert audit["session_final_verdict"] == audit["online_verdict"]
+        assert audit["tau_sig_final"] == pytest.approx(audit["bonferroni_significance_gate"])
+
+
+@pytest.mark.parametrize("summary", ["AVG(y) AS mean_y", "SUM(y) AS sum_y"])
+def test_continuous_query_without_variance_is_not_evaluated(summary):
+    df = pd.DataFrame({
+        "g": ["A"] * 100 + ["B"] * 100,
+        "y": [90.0, 110.0] * 50 + [90.01, 110.01] * 50,
+    })
+    gov = GovernedSQLConnection(tables={"mart": df}, target_col="y", target_type="continuous")
+    select = "SELECT g, COUNT(*) AS n"
+    group_by = " FROM mart GROUP BY g"
+
+    result, audit = gov.execute_audited(f"{select}, {summary}{group_by}")
+    assert len(result) == 2
+    assert audit["verdict"] == audit["online_verdict"] == audit["session_final_verdict"] == "NOT_EVALUATED"
+    assert "standard deviation" in audit["reason"]
+    assert gov.get_budget_status()["M_raw"] == 0
+    assert gov.get_verified_discoveries() == []
+
+    _, evaluated = gov.execute_audited(f"{select}, AVG(y) AS mean_y, AVG(y * y) AS mean_y2{group_by}")
+    assert evaluated["verdict"] == "REJECT_SPURIOUS_NOISE"
+    assert gov.get_budget_status()["M_raw"] == 1
+
+
 def test_governed_dataframe_sandbox_binary_and_continuous():
     """GovernedDataFrameSandbox evaluates binary and continuous contrasts with full telemetry."""
     rng = np.random.default_rng(777)

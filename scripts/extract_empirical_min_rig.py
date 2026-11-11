@@ -14,7 +14,7 @@ from signalguard.sql_semantic_benchmark import (
     populate_sql_semantic_trajectory
 )
 
-repo_root = Path("c:/Users/eldri/Code/sampling_toolbox")
+repo_root = Path(__file__).resolve().parents[1]
 cache_path = repo_root / "Data" / "real_world_llm_eval_cache.jsonl"
 
 # 1. Build Tabular RIG Maps

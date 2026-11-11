@@ -49,7 +49,7 @@ add_md(r"""# 05 - Frontier LLM Empirical Benchmark
 ## Quantifying Agentic P-Hacking, The Winner's Curse, and Metacognitive Search Space Amnesia
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![SignalGuard](https://img.shields.io/badge/SignalGuard-Frontier%20Benchmark-purple.svg)](https://github.com/peter-eldridge/signalguard)
+[![SignalGuard](https://img.shields.io/badge/SignalGuard-Frontier%20Benchmark-purple.svg)](https://github.com/eldridzakis/signal-guard)
 [![Status: Empirical Validation](https://img.shields.io/badge/Status-Empirical%20Validation-success.svg)]()
 
 ---

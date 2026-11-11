@@ -52,6 +52,21 @@ class TestContinuousANOVA(unittest.TestCase):
         self.assertGreater(res["observed_rig"], 0.1)
         self.assertLess(res["p_value"], 1e-10)
 
+    def test_continuous_gate_requires_sample_standard_deviations(self):
+        ledger = NoiseGateSessionLedger()
+        summary = {"group_counts": [100, 100], "group_means": [100.0, 100.01]}
+
+        for evaluate in (ledger.evaluate_feature_or_slice, ledger.evaluate_continuous_group_aggregation):
+            with self.subTest(evaluate=evaluate.__name__):
+                with self.assertRaisesRegex(ValueError, "group_stds"):
+                    evaluate(**summary)
+
+        noise = ledger.evaluate_continuous_group_aggregation(**summary, group_stds=[10.0, 10.0])
+        self.assertEqual(noise["verdict"], "REJECT_SPURIOUS_NOISE")
+        self.assertEqual(noise["cumulative_session_tests_M"], 1)
+        constant_groups = ledger.evaluate_continuous_group_aggregation(**summary, group_stds=[0.0, 0.0])
+        self.assertEqual(constant_groups["verdict"], "VERIFIED_SIGNAL")
+
     def test_session_ledger_evaluates_sql_group_aggregation(self):
         ledger = NoiseGateSessionLedger()
         session_id = "test_sql_continuous_session"

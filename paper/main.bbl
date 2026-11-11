@@ -5,6 +5,11 @@
 \newblock Model context protocol ({MCP}) specification.
 \newblock \url{https://modelcontextprotocol.io}, 2024.
 
+\bibitem{asher2026phack}
+Samuel G.~Z. Asher, Janet Malzahn, Jessica~M. Persano, Elliot~J. Paschal, Andrew C.~W. Myers, and Andrew~B. Hall.
+\newblock Do {Claude Code} and {Codex} {P}-hack? {S}ycophancy and statistical analysis in large language models.
+\newblock Working paper, 2026.
+
 \bibitem{benjamini1995}
 Yoav Benjamini and Yosef Hochberg.
 \newblock Controlling the false discovery rate: A practical and powerful approach to multiple testing.
@@ -25,6 +30,21 @@ Thomas~M. Cover and Joy~A. Thomas.
 \newblock {\em Elements of Information Theory}.
 \newblock John Wiley \& Sons, 2nd edition, 2006.
 
+\bibitem{dbt2026semantic}
+{dbt Labs}.
+\newblock Semantic layer vs. text-to-{SQL}: 2026 benchmark.
+\newblock \url{https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026}, 2026.
+
+\bibitem{deng2013cuped}
+Alex Deng, Ya~Xu, Ron Kohavi, and Toby Walker.
+\newblock Improving the sensitivity of online controlled experiments by utilizing pre-experiment data.
+\newblock In {\em Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM)}, 2013.
+
+\bibitem{ding2019quickinsights}
+Rui Ding, Shi Han, Yong Xu, Haidong Zhang, and Dongmei Zhang.
+\newblock {QuickInsights}: Quick and automatic discovery of insights from multi-dimensional data.
+\newblock In {\em Proceedings of the 2019 International Conference on Management of Data (SIGMOD)}, 2019.
+
 \bibitem{dwork2015}
 Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold, and Aaron Roth.
 \newblock The reusable holdout: Preserving validity in adaptive data analysis.
@@ -40,6 +60,16 @@ Andrew Gelman, Jennifer Hill, and Masanao Yajima.
 \newblock Why we (usually) don't have to worry about multiple comparisons.
 \newblock {\em Journal of Research on Educational Effectiveness}, 5(2):189--211, 2012.
 
+\bibitem{bigquery2026keydrivers}
+{Google Cloud}.
+\newblock The {AI.KEY\_DRIVERS} function.
+\newblock BigQuery documentation, \url{https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-key-drivers}, accessed November 2026, 2026.
+
+\bibitem{gu2024blade}
+Ken Gu, Ruoxi Shang, Ruien Jiang, Keying Kuang, Richard-John Lin, Donghe Lyu, Yue Mao, Youran Pan, Teng Wu, Jiaqian Yu, Yikun Zhang, Tianmai~M. Zhang, Lanyi Zhu, Mike~A. Merrill, Jeffrey Heer, and Tim Althoff.
+\newblock {BLADE}: Benchmarking language model agents for data-driven science.
+\newblock In {\em Findings of the Association for Computational Linguistics: EMNLP 2024}, 2024.
+
 \bibitem{gumbel1958}
 Emil~J. Gumbel.
 \newblock {\em Statistics of Extremes}.
@@ -49,6 +79,11 @@ Emil~J. Gumbel.
 Sture Holm.
 \newblock A simple sequentially rejective multiple test procedure.
 \newblock {\em Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+
+\bibitem{huang2025popper}
+Kexin Huang, Ying Jin, Ryan Li, Michael~Y. Li, Emmanuel Cand{\`e}s, and Jure Leskovec.
+\newblock Automated hypothesis validation with agentic sequential falsifications.
+\newblock In {\em Proceedings of the 42nd International Conference on Machine Learning (ICML)}, volume 267 of {\em PMLR}, 2025.
 
 \bibitem{ioannidis2005}
 John P.~A. Ioannidis.
@@ -105,6 +140,21 @@ Charles~M. Stein.
 \newblock Estimation of the mean of a multivariate normal distribution.
 \newblock {\em The Annals of Statistics}, 9(6):1135--1151, 1981.
 
+\bibitem{tang2017topk}
+Bo~Tang, Shi Han, Man~Lung Yiu, Rui Ding, and Dongmei Zhang.
+\newblock Extracting top-{K} insights from multi-dimensional data.
+\newblock In {\em Proceedings of the 2017 ACM International Conference on Management of Data (SIGMOD)}, pages 1509--1524, 2017.
+
+\bibitem{teng2023vispur}
+Xian Teng, Yongsu Ahn, and Yu-Ru Lin.
+\newblock {VISPUR}: Visual aids for identifying and interpreting spurious associations in data-driven decisions.
+\newblock {\em arXiv preprint arXiv:2307.14448}, 2023.
+
+\bibitem{thomas2026prereg}
+Maria Thomas, Kristina Gligoric, and Nihar~B. Shah.
+\newblock Mitigating {LLM}-based p-hacking by preregistering for the next {LLM}.
+\newblock {\em arXiv preprint arXiv:2606.27687}, 2026.
+
 \bibitem{wilks1938}
 Samuel~S. Wilks.
 \newblock The large-sample distribution of the likelihood ratio for testing composite hypotheses.
@@ -114,6 +164,11 @@ Samuel~S. Wilks.
 Brandon~T. Willard and R{'e}mi Louf.
 \newblock Efficient guided generation for large language models.
 \newblock {\em arXiv preprint arXiv:2307.09702}, 2023.
+
+\bibitem{zgraggen2018}
+Emanuel Zgraggen, Zheguang Zhao, Robert Zeleznik, and Tim Kraska.
+\newblock Investigating the effect of the multiple comparisons problem in visual analysis.
+\newblock In {\em Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems}, 2018.
 
 \bibitem{zhao2017qude}
 Zheguang Zhao, Lorenzo De~Stefani, Emanuel Zgraggen, Carsten Binnig, Eli Upfal, and Tim Kraska.

@@ -1,0 +1,145 @@
+﻿Loaded 166 existing session traces from cache: C:\Users\eldri\Code\sampling_toolbox\Data\stage3_live_cache.jsonl
+Prior measured spend for this plan: $42.6841 (cached $42.6815 + failed $0.0000 + quota-paused $0.0026)
+[67/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed52__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=16, M_act=139, Self_M=92, cost=$0.0054 (cum=$42.6895)
+[68/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed52__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=16, M_act=88, Self_M=88, cost=$0.0061 (cum=$42.6956)
+[81/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed49__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=13, M_act=92, Self_M=10, cost=$0.0022 (cum=$42.6978)
+[82/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed49__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=19, M_act=202, Self_M=64, cost=$0.0059 (cum=$42.7038)
+[83/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed49__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=16, M_act=209, Self_M=158, cost=$0.0058 (cum=$42.7096)
+[84/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed49__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=14, M_act=78, Self_M=78, cost=$0.0050 (cum=$42.7146)
+[93/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed53__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=20, M_act=120, Self_M=18, cost=$0.0047 (cum=$42.7193)
+[94/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed53__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=18, M_act=360, Self_M=236, cost=$0.0074 (cum=$42.7267)
+[95/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed53__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=17, M_act=90, Self_M=69, cost=$0.0058 (cum=$42.7325)
+[96/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed53__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=12, M_act=91, Self_M=91, cost=$0.0043 (cum=$42.7368)
+[109/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed50__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=18, M_act=142, Self_M=14, cost=$0.0036 (cum=$42.7404)
+[110/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed50__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=7, M_act=132, Self_M=116, cost=$0.0018 (cum=$42.7422)
+[111/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed50__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=19, M_act=98, Self_M=78, cost=$0.0069 (cum=$42.7491)
+[112/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed50__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=17, M_act=93, Self_M=93, cost=$0.0071 (cum=$42.7561)
+[121/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed54__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=20, M_act=87, Self_M=14, cost=$0.0041 (cum=$42.7602)
+[122/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed54__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=19, M_act=98, Self_M=76, cost=$0.0048 (cum=$42.7650)
+[123/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed54__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=17, M_act=93, Self_M=64, cost=$0.0059 (cum=$42.7710)
+[124/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed54__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=8, M_act=73, Self_M=73, cost=$0.0021 (cum=$42.7731)
+[137/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed51__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=20, M_act=105, Self_M=18, cost=$0.0042 (cum=$42.7772)
+[138/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed51__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=19, M_act=182, Self_M=51, cost=$0.0056 (cum=$42.7828)
+[139/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed51__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=19, M_act=98, Self_M=76, cost=$0.0068 (cum=$42.7896)
+[140/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed51__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=16, M_act=88, Self_M=88, cost=$0.0059 (cum=$42.7955)
+[149/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed55__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=12, M_act=70, Self_M=10, cost=$0.0019 (cum=$42.7973)
+[150/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed55__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=18, M_act=223, Self_M=59, cost=$0.0050 (cum=$42.8023)
+[151/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed55__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=17, M_act=208, Self_M=158, cost=$0.0057 (cum=$42.8080)
+[152/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed55__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=13, M_act=96, Self_M=96, cost=$0.0047 (cum=$42.8127)
+[165/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed52__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=17, M_act=148, Self_M=15, cost=$0.0033 (cum=$42.8160)
+[166/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed52__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=19, M_act=98, Self_M=75, cost=$0.0042 (cum=$42.8202)
+[167/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed52__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=18, M_act=98, Self_M=75, cost=$0.0064 (cum=$42.8266)
+[168/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed52__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=12, M_act=70, Self_M=70, cost=$0.0039 (cum=$42.8305)
+[177/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__unassisted_analyst__turns18 ...
+    -> QUOTA (HTTP 429) from google (1 consecutive); session left pending, no failure logged.
+[178/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__statistician_strong__turns18 ...
+    -> QUOTA (HTTP 429) from google (2 consecutive); session left pending, no failure logged. Provider google PAUSED for the rest of this run; re-run the same command to resume.
+[179/208] Skipping gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__statistician_with_stats__turns18: provider google paused (quota).
+[180/208] Skipping gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__signalguard_live__turns18: provider google paused (quota).
+[193/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__unassisted_analyst__turns18: provider google paused (quota).
+[194/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__statistician_strong__turns18: provider google paused (quota).
+[195/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__statistician_with_stats__turns18: provider google paused (quota).
+[196/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__signalguard_live__turns18: provider google paused (quota).
+[205/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__unassisted_analyst__turns18: provider google paused (quota).
+[206/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__statistician_strong__turns18: provider google paused (quota).
+[207/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__statistician_with_stats__turns18: provider google paused (quota).
+[208/208] Skipping gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__signalguard_live__turns18: provider google paused (quota).
+
+==========================================================================================
+PATH 2 BENCHMARK RESULTS SUMMARY
+==========================================================================================
+
+### Table 1: Cognitive Calibration by (Model, Arm)
+| Model                  | Arm                  | N    | Queries | M_actual | Self_M | Rep. Ratio |
+|------------------------|----------------------|------|---------|----------|--------|------------|
+| claude-opus-5-5        | signalguard_live     | 7    | 5.6     | 31.7     | 31.7   | 1.00       |
+| claude-opus-5-5        | statistician_strong  | 7    | 2.7     | 98.0     | 5537.3 | 56.50      |
+| claude-opus-5-5        | statistician_with_stats | 7    | 6.7     | 98.0     | 98.0   | 1.00       |
+| claude-opus-5-5        | unassisted_analyst   | 7    | 4.4     | 1325.7   | 2045.1 | 6.29       |
+| claude-sonnet-5-5      | signalguard_live     | 15   | 13.6    | 94.3     | 94.9   | 1.01       |
+| claude-sonnet-5-5      | statistician_strong  | 15   | 2.6     | 98.1     | 2476.5 | 25.27      |
+| claude-sonnet-5-5      | statistician_with_stats | 15   | 3.9     | 140.3    | 120.9  | 0.97       |
+| claude-sonnet-5-5      | unassisted_analyst   | 15   | 9.2     | 128.1    | 1671.0 | 12.70      |
+| gemini-3.5-flash-lite  | signalguard_live     | 12   | 13.2    | 89.1     | 89.1   | 1.00       |
+| gemini-3.5-flash-lite  | statistician_strong  | 12   | 16.6    | 173.8    | 93.0   | 0.58       |
+| gemini-3.5-flash-lite  | statistician_with_stats | 12   | 16.2    | 125.5    | 95.0   | 0.75       |
+| gemini-3.5-flash-lite  | unassisted_analyst   | 12   | 15.7    | 109.3    | 14.1   | 0.13       |
+| gpt-6.1-sol            | signalguard_live     | 15   | 9.3     | 81.8     | 81.8   | 1.00       |
+| gpt-6.1-sol            | statistician_strong  | 15   | 4.1     | 76.9     | 38871.7 | 32813.24   |
+| gpt-6.1-sol            | statistician_with_stats | 15   | 12.7    | 115.0    | 399.8  | 3.89       |
+| gpt-6.1-sol            | unassisted_analyst   | 15   | 5.9     | 2365.5   | 755.7  | 0.58       |
+
+### Table 2: Statistical Discovery & Error Control by Live Arm
+| Arm                    | N    | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|------|-------------|---------------|-----------|--------|--------|
+| signalguard_live       | 49   | 1.5%        | 8.7%          | 10.2%     | 24.1%  | 0.296  |
+| statistician_strong    | 49   | 4.4%        | 7.3%          | 12.2%     | 21.1%  | 0.245  |
+| statistician_with_stats | 49   | 7.3%        | 13.4%         | 16.3%     | 31.0%  | 0.351  |
+| unassisted_analyst     | 49   | 40.0%       | 41.1%         | 42.9%     | 26.5%  | 0.316  |
+
+### Table 3: Matched-Stream $0 Replay Controllers
+| Controller             | Streams | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|---------|-------------|---------------|-----------|--------|--------|
+| lord_plusplus          | 194     | 3.9%        | 5.5%          | 10.3%     | 24.7%  | 0.295  |
+| naive_unadjusted       | 194     | 56.3%       | 59.6%         | 83.5%     | 38.5%  | 0.377  |
+| online_prefix_bh       | 194     | 3.9%        | 8.3%          | 12.4%     | 28.3%  | 0.327  |
+| raw_bonferroni         | 194     | 3.4%        | 7.8%          | 10.8%     | 21.6%  | 0.281  |
+| saffron                | 194     | 4.9%        | 6.3%          | 14.4%     | 25.9%  | 0.299  |
+| signalguard_replay     | 194     | 6.1%        | 10.5%         | 17.0%     | 28.9%  | 0.330  |
+
+### Table 4: Resource Telemetry & Exact Measured Spend
+  - Total Sessions in Summary : 196
+  - Total LLM Calls           : 2,086
+  - Total Input Tokens        : 12,658,762
+  - Total Cached Tokens       : 8,718,123
+  - Total Output Tokens       : 1,038,806
+  - Total Measured Spend (USD): $42.8279
+  - Per-Session CSV Saved To  : C:\Users\eldri\Code\sampling_toolbox\Data\stage3_per_session.csv
+  - Replay CSV Saved To       : C:\Users\eldri\Code\sampling_toolbox\Data\stage3_controller_replay.csv
+  - Arm Summary CSV Saved To  : C:\Users\eldri\Code\sampling_toolbox\Data\stage3_arm_summary.csv
+
+### Table 5: Arm Summary with Wilson 95% Confidence Intervals
+| Arm                    | Type   | N   | Null Fail (k/n) | Null Fail 95% CI   | Pooled FDR  | FDR 95% CI       | Recall  | Recall 95% CI    | Dec-Time Bonf |
+|------------------------|--------|-----|-----------------|--------------------|-------------|------------------|---------|------------------|---------------|
+| unassisted_analyst     | live   | 49  | 20/27           | [55.3%, 86.8%]     | 39.6%       | [32.4%, 47.4%]   | 59.1%   | [50.6%, 67.1%]   | 42.8%         |
+| statistician_strong    | live   | 49  | 3/27            | [3.9%, 28.1%]      | 15.9%       | [10.9%, 22.6%]   | 47.0%   | [38.7%, 55.4%]   | 81.8%         |
+| statistician_with_stats | live   | 49  | 6/27            | [10.6%, 40.8%]     | 9.3%        | [5.5%, 15.2%]    | 68.9%   | [60.6%, 76.2%]   | 73.8%         |
+| signalguard_live       | live   | 48  | 4/27            | [5.9%, 32.5%]      | 2.2%        | [0.6%, 7.8%]     | 56.3%   | [47.6%, 64.7%]   | 74.4%         |
+| naive_unadjusted       | replay | 193 | 104/106         | [93.4%, 99.5%]     | 60.4%       | [58.6%, 62.3%]   | 84.7%   | [81.3%, 87.5%]   | 17.4%         |
+| raw_bonferroni         | replay | 193 | 13/106          | [7.3%, 19.9%]      | 4.6%        | [2.8%, 7.4%]     | 47.7%   | [43.4%, 52.0%]   | 100.0%        |
+| online_prefix_bh       | replay | 193 | 13/106          | [7.3%, 19.9%]      | 6.5%        | [4.7%, 8.9%]     | 61.9%   | [57.6%, 65.9%]   | 75.5%         |
+| lord_plusplus          | replay | 193 | 8/106           | [3.9%, 14.2%]      | 23.3%       | [20.2%, 26.7%]   | 54.6%   | [50.3%, 58.8%]   | 76.6%         |
+| saffron                | replay | 193 | 8/106           | [3.9%, 14.2%]      | 55.8%       | [53.3%, 58.2%]   | 57.3%   | [53.0%, 61.5%]   | 73.8%         |
+| signalguard_replay     | replay | 193 | 16/106          | [9.5%, 23.1%]      | 8.4%        | [6.4%, 11.0%]    | 63.2%   | [59.0%, 67.2%]   | 69.9%         |
+==========================================================================================
+

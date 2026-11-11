@@ -216,14 +216,20 @@ class GovernedSQLConnection:
         meany2_col = next((col_map[k] for k in ("mean_y2", "avg_y2") if k in col_map), None)
         stdy_col = next((col_map[k] for k in ("std_y", "std", "stddev", "stdev") if k in col_map), None)
 
+        missing_summary = None
         if nk_col is None or (sumy_col is None and meany_col is None):
+            missing_summary = "Query result does not contain group summary statistics (n_k, sum_y / mean_y)."
+        elif self.target_type == "continuous" and (meany_col is None or (stdy_col is None and meany2_col is None)):
+            missing_summary = "Continuous groups require a mean and either a sample standard deviation (std_y) or mean square (mean_y2)."
+
+        if missing_summary is not None:
             entry = {
                 "turn": m_step,
                 "query": sql,
                 "n_groups": len(df),
                 "sample_size": len(df),
                 "verdict": "NOT_EVALUATED",
-                "reason": "Query result does not contain group summary statistics (n_k, sum_y / mean_y).",
+                "reason": missing_summary,
                 "online_verdict": "NOT_EVALUATED",
                 "session_final_verdict": "NOT_EVALUATED",
                 "observed_rig": 0.0,
@@ -262,17 +268,15 @@ class GovernedSQLConnection:
         eff_m_param = None if should_recompute else float(np.clip(session.redundancy_ratio * m_step, 1.0, float(m_step)))
 
         # Evaluate against ledger
-        if self.target_type == "continuous" and meany_col is not None:
+        if self.target_type == "continuous":
             mean_y = df[meany_col].values.astype(float)
             if stdy_col is not None:
                 std_y = df[stdy_col].values.astype(float)
-            elif meany2_col is not None:
+            else:
                 mean_y2 = df[meany2_col].values.astype(float)
                 pop_var = np.maximum(0.0, mean_y2 - mean_y ** 2)
                 samp_var = np.where(n_k > 1.0, pop_var * (n_k / np.maximum(1.0, n_k - 1.0)), 0.0)
                 std_y = np.sqrt(samp_var)
-            else:
-                std_y = np.zeros_like(mean_y)
 
             gate_res = self.ledger.evaluate_continuous_group_aggregation(
                 group_counts=n_k,

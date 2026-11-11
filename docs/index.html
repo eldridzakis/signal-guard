@@ -272,16 +272,73 @@
     </section>
 
     <!-- Section 4: The Empirical Evidence (240 Live Multi-Turn Runs + 216 Foundation Runs + 24 Ablation Runs = 480 Total Live Agent Runs) -->
+    <!-- Section 4: Pre-registered results (primary evidence) -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 shadow-sm">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-xl font-bold text-[var(--foreground)]">4. Verified Multi-Model Benchmark: 240 Live Agentic SQL Runs</h2>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">4. Pre-Registered Results: 328 Live Agent Sessions</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Open-ended multi-turn SQL exploration across 5 models from Google, Anthropic, and OpenAI evaluated with strictly decoupled holdout replication.
+            Two studies with the hypotheses and analysis frozen before any data were collected. Four models wrote their own SQL against a simulated loan warehouse with known answers: one version contains nothing real, another has six planted effects.
           </p>
         </div>
         <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-          Decoupled Holdout Replication
+          Primary Evidence
+        </span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-[var(--foreground)] mb-2">Study 1 (120 runs)</div>
+          <table class="w-full">
+            <thead><tr class="text-[var(--muted-foreground)]"><th class="text-left py-1">Setup</th><th class="text-center py-1">Fake finding in pure noise</th><th class="text-center py-1">Real effects found</th></tr></thead>
+            <tbody>
+              <tr><td class="py-1">Unassisted analyst</td><td class="text-center font-semibold text-red-500">18 of 28</td><td class="text-center">50%</td></tr>
+              <tr><td class="py-1">"Act as a statistician" prompt</td><td class="text-center">0 of 28</td><td class="text-center">14%</td></tr>
+              <tr><td class="py-1">SignalGuard</td><td class="text-center">0 of 28</td><td class="text-center">56%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-[var(--foreground)] mb-2">Study 2 (208 runs, new data): why does it help?</div>
+          <table class="w-full">
+            <thead><tr class="text-[var(--muted-foreground)]"><th class="text-left py-1">Setup</th><th class="text-center py-1">Fake finding in pure noise</th><th class="text-center py-1">Findings failing on fresh data</th><th class="text-center py-1">Real effects found</th></tr></thead>
+            <tbody>
+              <tr><td class="py-1">Unassisted analyst</td><td class="text-center font-semibold text-red-500">21 of 28</td><td class="text-center">39%</td><td class="text-center">58%</td></tr>
+              <tr><td class="py-1">Statistician, step-by-step instructions</td><td class="text-center">3 of 28</td><td class="text-center">16%</td><td class="text-center">43%</td></tr>
+              <tr><td class="py-1">Statistician + per-segment statistics</td><td class="text-center">6 of 28</td><td class="text-center">9%</td><td class="text-center font-semibold text-emerald-500">69%</td></tr>
+              <tr><td class="py-1">SignalGuard</td><td class="text-center">4 of 28</td><td class="text-center font-semibold text-emerald-500">3%</td><td class="text-center">57%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 pt-4 mt-4 border-t border-[var(--border)] text-xs">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-red-500 mb-1">The problem replicated</div>
+          <p class="text-[var(--muted-foreground)]">Unassisted agents reported fake insights in most runs where there was nothing to find, in both studies. Clean, governed data did not prevent it.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-emerald-500 mb-1">Correct statistics do most of the work</div>
+          <p class="text-[var(--muted-foreground)]">An agent given correctly adjusted statistics for every segment was about as safe as SignalGuard and found more real effects. SignalGuard's running count and verdicts showed no clear added benefit, though its individual findings were the most reliable.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-bold text-amber-500 mb-1">No setup was perfect</div>
+          <p class="text-[var(--muted-foreground)]">Every guarded setup still reported noise in some runs. Step-by-step instructions worked on strong models, but the smallest model reported nothing at all.</p>
+        </div>
+      </div>
+      <p class="mt-4 text-[11px] text-[var(--muted-foreground)]">Limits: one simulated warehouse with a yes/no outcome, a known adjustment factor, four models, SQL-only agents. Details: <a class="underline" href="https://github.com/eldridzakis/signal-guard/blob/main/paper/paper.md">paper</a>, Sections 3 and 7.</p>
+    </section>
+
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 md:p-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">5. Exploratory Benchmark: 240 Live SQL Runs on Real Data</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Open-ended multi-turn SQL exploration across 5 models on real datasets, with holdout replication. Exploratory: agents searched far fewer combinations than in the pre-registered studies, and the setups did not separate statistically (overlapping intervals).
+          </p>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          Exploratory, Not Pre-Registered
         </span>
       </div>
 
@@ -418,16 +475,16 @@
 
       <div class="grid md:grid-cols-3 gap-4 pt-4 border-t border-[var(--border)] text-xs">
         <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="font-bold text-emerald-500 mb-1">75% Fewer Null False Alarms</div>
-          <p class="text-[var(--muted-foreground)]">Across 60 runs on a 0% lift A/B test (5 models), SignalGuard cut false demographic alarms by 75% (only 1 vs. 4 in Unassisted and Bonferroni), with 0 false alarms across Sonnet, Sol, Luna, and Haiku.</p>
+          <div class="font-bold text-emerald-500 mb-1">Fewer Null False Alarms (Small Counts)</div>
+          <p class="text-[var(--muted-foreground)]">Across 60 runs on a 0% lift A/B test (5 models), SignalGuard raised 1 false demographic alarm vs. 4 for Unassisted and Bonferroni. The counts are too small to separate the setups statistically.</p>
         </div>
         <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
           <div class="font-bold text-blue-500 mb-1">Lightweight Democratization</div>
           <p class="text-[var(--muted-foreground)]">A $0.005/run scout model (Gemini Flash Lite) + SignalGuard delivered the benchmark high in verified signals (26/28, 92.9% precision), cutting mean FDR from 20.8% (Unassisted) and 29.2% (Bonferroni) to 12.5%.</p>
         </div>
         <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="font-bold text-emerald-400 mb-1">Flagship Reliability Leader</div>
-          <p class="text-[var(--muted-foreground)]">Claude Sonnet 5.5 + SignalGuard achieved the highest Discovery F1 in the study (0.570, 23/24 verified = 95.8% precision), while GPT-6.1 Sol certified 25 verified signals.</p>
+          <div class="font-bold text-emerald-400 mb-1">Model Results Were Mixed</div>
+          <p class="text-[var(--muted-foreground)]">Claude Sonnet 5.5 + SignalGuard had the highest Discovery F1 (0.570, 23/24 verified), but unassisted agents had a higher F1 than SignalGuard for 4 of the 5 models.</p>
         </div>
       </div>
 
@@ -446,12 +503,12 @@
             <p>10,000 resamples across 12 (task, seed) clusters (240 live sessions): SignalGuard achieves <strong>10.39% [2.89%, 19.94%] FDR</strong> and <strong>90.35% [78.67%, 97.62%] precision</strong>. Sonnet + SignalGuard hits <strong>2.78% [0.00%, 8.33%] FDR</strong> and <strong>0.5699 [0.3596, 0.7661] F1</strong> (#1 overall).</p>
           </div>
           <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-            <div class="font-bold text-[var(--foreground)] mb-1">Online FDR Cold-Start Solved</div>
+            <div class="font-bold text-[var(--foreground)] mb-1">Online FDR Cold-Start (Simulation)</div>
             <p>In 500-trial streams, formal &alpha;-wealth controllers (<code class="text-indigo-400 font-mono">LORD++</code> / <code class="text-indigo-400 font-mono">SAFFRON</code>) suffer severe cold-start starvation when early turns hit null slices, collapsing recall to <strong>37.9%–39.9%</strong>. SignalGuard delivers <strong>70.1% recall</strong> at <strong>4.71% FDR (&le; 5%)</strong> and <strong>0.7695 F1</strong>.</p>
           </div>
           <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
             <div class="font-bold text-[var(--foreground)] mb-1">Driver Loop Defense (78.5% &rarr; 1.5%)</div>
-            <p>In a controlled 200-split Monte Carlo simulation of an 80-query single-turn Python <code class="text-indigo-400 font-mono">for</code>-loop (zero LLM calls), unassisted execution allows <strong>78.5% Null FWER</strong>. Intercepting at the SQLite cursor via <code class="text-indigo-400 font-mono">GovernedSQLConnection</code> crushes Null FWER to <strong>1.5%</strong> (<strong>3.68% holdout FDR</strong>, 72.5% recall).</p>
+            <p>In a controlled 200-split Monte Carlo simulation of an 80-query single-turn Python <code class="text-indigo-400 font-mono">for</code>-loop (zero LLM calls), unassisted execution allows <strong>78.5% Null FWER</strong>. Intercepting at the SQLite cursor via <code class="text-indigo-400 font-mono">GovernedSQLConnection</code> reduced Null FWER to <strong>1.5%</strong> (<strong>3.68% holdout FDR</strong>, 72.5% recall).</p>
           </div>
         </div>
       </div>
@@ -461,19 +518,19 @@
     <section class="grid md:grid-cols-2 gap-6">
       <!-- Architecture -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
-        <h3 class="font-bold text-base text-[var(--foreground)] mb-2">Zero-Overhead Enterprise Architecture</h3>
+        <h3 class="font-bold text-base text-[var(--foreground)] mb-2">Low-Overhead Architecture</h3>
         <p class="text-xs text-[var(--muted-foreground)] mb-4">
-          Built natively on the Model Context Protocol (MCP) to fit existing enterprise agent toolchains without pipeline lag.
+          Built on the Model Context Protocol (MCP) to fit existing agent toolchains. The MCP server currently ships the earlier library check; the version tested in the pre-registered studies lives in the benchmark code, and unifying them is planned.
         </p>
 
         <div class="space-y-3 text-xs text-[var(--foreground)]">
           <div class="flex items-start gap-2.5">
             <span class="text-emerald-500 font-bold">✓</span>
-            <div><strong>Zero Database Overhead:</strong> Operates on aggregate summary statistics (`COUNT`, `AVG`, `STDDEV`) without re-scanning raw rows.</div>
+            <div><strong>Low Overhead:</strong> The library check works from aggregate statistics (`COUNT`, `AVG`, `STDDEV`) in about 0.3 ms per query; the pre-registered version adds a median of about 0.09 s, small next to a model call.</div>
           </div>
           <div class="flex items-start gap-2.5">
             <span class="text-emerald-500 font-bold">✓</span>
-            <div><strong>Data Privacy by Design:</strong> Zero customer PII or raw records touch the guardrail; closed-form math guarantees security.</div>
+            <div><strong>Data Access:</strong> The library check needs only group-level summaries. The pre-registered version computes adjusted statistics from row-level data inside the warehouse connection.</div>
           </div>
           <div class="flex items-start gap-2.5">
             <span class="text-emerald-500 font-bold">✓</span>

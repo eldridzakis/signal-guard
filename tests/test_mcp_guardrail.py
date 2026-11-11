@@ -189,6 +189,12 @@ class TestMCPGuardrail(unittest.TestCase):
         self.assertIsInstance(anthropic_tools, list)
         self.assertGreaterEqual(len(anthropic_tools), 3)
 
+        continuous = "evaluate_continuous_group_aggregation"
+        openai_continuous = next(t["function"] for t in openai_tools if t["function"]["name"] == continuous)
+        anthropic_continuous = next(t for t in anthropic_tools if t["name"] == continuous)
+        self.assertIn("group_stds", openai_continuous["parameters"]["required"])
+        self.assertIn("group_stds", anthropic_continuous["input_schema"]["required"])
+
         agent_tools = create_agent_tools(self.ledger)
         dispatch = agent_tools.to_callable_dict()
         self.assertIn("evaluate_feature_or_slice", dispatch)

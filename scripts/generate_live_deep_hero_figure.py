@@ -12,6 +12,7 @@ Two Foundational Pillars of SignalGuard in Live Multi-Turn Interactive Explorati
       - SignalGuard achieves 45.8% live signal recall (+37.5% relative recall / 2.0x replicated segments over Prompt Stat).
 """
 
+import os
 import shutil
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -444,8 +445,10 @@ for fd in FIG_DIRS:
     out_paths.append(out_file)
     print(f"Saved: {out_file}")
 
-# Copy to conversation artifact brain directory
-brain_copy = Path(r"C:\Users\eldri\.gemini\antigravity\brain\b4f8ca91-d1ec-47d9-92a9-df01959dd583\fig_hero_live_deep_exploration.png")
-brain_copy.parent.mkdir(parents=True, exist_ok=True)
-shutil.copyfile(out_paths[0], brain_copy)
-print(f"Copied to brain: {brain_copy}")
+# Optional: also save a copy to a personal folder if SIGNALGUARD_EXTRA_FIGURE_DIR is set.
+_extra_dir = os.environ.get("SIGNALGUARD_EXTRA_FIGURE_DIR")
+if _extra_dir:
+    extra_copy = Path(_extra_dir) / "fig_hero_live_deep_exploration.png"
+    extra_copy.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(out_paths[0], extra_copy)
+    print(f"Copied to: {extra_copy}")

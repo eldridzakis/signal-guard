@@ -1,6 +1,6 @@
 # SignalGuard: Executive Brief for Engineering & Business Leadership
 
-**Why AI Data Agents Report Insights That Don't Hold Up, and How a Statistical Guardrail Helps**
+**Why AI Data Agents Report Insights That Don't Hold Up, and What Actually Helps**
 
 *A 3-minute guide for Engineering Directors, VPs of Operations, and Finance Leaders.*
 
@@ -10,7 +10,7 @@
 
 ## 1. The Problem: "The Ghost in the Data Warehouse"
 
-Many companies are giving Large Language Models (LLMs), via Claude Code, Cursor, LangGraph, or internal Text-to-SQL tools, direct access to their data warehouse (Snowflake, BigQuery, Databricks, PostgreSQL).
+Many companies are giving Large Language Models (LLMs), via Claude Code, Cursor, LangGraph, internal Text-to-SQL tools or a semantic layer, direct access to their data warehouse (Snowflake, BigQuery, Databricks, PostgreSQL).
 
 The pitch: *"Ask your data questions in plain English, and the AI will uncover hidden revenue leaks, operational bottlenecks, and customer risks."*
 
@@ -29,12 +29,14 @@ The pitch: *"Ask your data questions in plain English, and the AI will uncover h
 ```
 
 When a careful analyst runs 40 queries, they know they tested 40 hypotheses and adjust for it. An AI agent exploring a database often doesn't:
-* It may run **dozens of SQL queries** behind the scenes.
-* Some of those queries drill into small cohorts (e.g. $N = 35$ customers).
-* With enough small cuts, some will look "statistically significant" purely by chance.
-* The agent reports the most striking result as a finding, without accounting for the queries that came up empty.
+* It may run **dozens of SQL queries** behind the scenes, each comparing many segments at once.
+* With enough comparisons, some will look "statistically significant" purely by chance.
+* Some segments look different only because of their mix, for example more loans from a bad quarter, not because the segment itself is riskier.
+* The agent reports the most striking result as a finding, without accounting for everything else it checked.
 
-In a pre-registered test (described in Section 3) where AI agents ran their own queries, unassisted agents reported fake findings in **18 of 28** runs on data that contained nothing real.
+A clean, governed semantic layer does not fix this. It makes the queries correct; it does not stop the agent from picking the most striking of many correct numbers.
+
+In two pre-registered tests (Section 3) where AI agents ran their own queries, unassisted agents reported fake findings in **18 of 28** and then **21 of 28** runs on data that contained nothing real.
 
 ---
 
@@ -43,43 +45,54 @@ In a pre-registered test (described in Section 3) where AI agents ran their own 
 | Executive Role | The Risk | Business Consequence |
 | :--- | :--- | :--- |
 | **Director of Finance / Head of FP&A** | **The Winner's Curse**<br>The most impressive-looking segment effects are, on average, overstated, and some are noise. | **Misallocated budget:** pricing, credit, or marketing decisions anchored on effects that shrink or vanish out-of-sample. |
-| **VP of Operations & Supply Chain** | **Over-reacting to small samples**<br>"Urgent bottlenecks" flagged from a few dozen records. | **Wasted effort:** teams re-engineer processes to fix problems that may not exist at scale. |
+| **VP of Operations & Supply Chain** | **Over-reacting to chance and mix effects**<br>"Urgent bottlenecks" flagged from noise or from a segment's composition. | **Wasted effort:** teams re-engineer processes to fix problems that may not exist. |
 | **Director of Engineering / Platform** | **Building on weak signals**<br>AI-generated findings get turned into pipelines, features, and alerts. | **Technical debt:** sprints spent on dbt models, features, and dashboards around signals that provide little real lift. |
 
 ---
 
-## 3. What Our Benchmark Shows (and What It Doesn't)
+## 3. What Our Tests Show (and What They Don't)
 
-### The Main Test: Pre-Registered, With Known Answers
+### Two Pre-Registered Tests, With Known Answers
 
-We **published the hypotheses and analysis plan before collecting any data**, so the results could not be tuned afterwards. In this test:
-* The AI agents chose **their own queries**, with nothing scripted and no hidden rows.
-* The data came from a simulated loan warehouse where **we know the truth exactly**. In one version nothing real is there at all (pure noise). In another, six real effects are planted.
-* We compared three setups across four AI models (`claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.1-sol`, `gemini-3.5-flash-lite`): an unassisted analyst, an analyst told to "act as a PhD statistician," and an analyst with SignalGuard. In total there were 120 runs.
+We **published the hypotheses and analysis plan before collecting any data**, so the results could not be tuned afterwards. In both tests the AI agents chose **their own queries** against a simulated loan warehouse where **we know the truth exactly**: in one version nothing real is there at all, in another six real effects are planted. Four AI models took part (`claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.1-sol`, `gemini-3.5-flash-lite`), 328 runs in total.
 
-| Setup | Runs That Reported a "Finding" in Pure Noise | Real Effects Found (of Those Planted) |
+**Test 1 (120 runs)** compared an unassisted analyst, an analyst told to "act as a PhD statistician", and an analyst with SignalGuard.
+
+| Setup | Runs That Reported a "Finding" in Pure Noise | Real Effects Found |
 | :--- | :---: | :---: |
-| **Unassisted analyst** | **18 of 28 (64%)** | 50% |
-| **"Act as a PhD statistician" prompt** | 0 of 28 | **14%** |
-| **SignalGuard** | **0 of 28** | **56%** |
+| Unassisted analyst | **18 of 28 (64%)** | 50% |
+| "Act as a PhD statistician" prompt | 0 of 28 | 14% |
+| SignalGuard | 0 of 28 | 56% |
 
-**What this means:** Left alone, the AI analyst reported at least one fake insight in nearly two-thirds of runs where there was nothing to find. Telling it to act as a careful statistician stopped the fake insights, but it then missed most of the real ones: it got safe by saying almost nothing. **SignalGuard was the only setup that was both safe and useful.** It reported no fake insights and found the most real ones. Both results passed the statistical tests we committed to in advance, and if the setups were really equally safe, the chance of seeing a gap this large is below one in a million. The results apply to the four models tested.
+**Test 2 (208 runs, new data)** repeated this and asked *why* SignalGuard helped. It added a statistician with step-by-step instructions, and the same statistician given the same per-segment statistics SignalGuard computes, but without SignalGuard's running count or verdicts.
+
+| Setup | Runs That Reported a "Finding" in Pure Noise | Reported Findings That Failed on Fresh Data | Real Effects Found |
+| :--- | :---: | :---: | :---: |
+| Unassisted analyst | **21 of 28 (75%)** | 39% | 58% |
+| Statistician with step-by-step instructions | 3 of 28 | 16% | 43% |
+| Statistician given the per-segment statistics | 6 of 28 | 9% | **69%** |
+| SignalGuard | 4 of 28 | **3%** | 57% |
+
+**What this means:**
+* **The problem is real and repeatable.** Unassisted AI analysts reported fake insights in most runs where there was nothing to find, in both tests.
+* **Most of the fix is giving the agent the right numbers.** An agent handed correctly calculated, mix-adjusted statistics for every segment it looked at was about as safe as SignalGuard and found more real effects. SignalGuard's extra machinery (the running count and verdicts) did not show a clear added benefit, though its individual findings were the most reliable.
+* **Better instructions help, but not on every model.** Step-by-step statistical instructions made strong models careful without making them silent, but the smallest model reported nothing at all.
+* **No setup was perfect.** Every guarded setup still reported something in pure noise in some runs, SignalGuard included.
+
+The results apply to the four models and the simulated warehouse tested.
 
 ### Earlier, Exploratory Tests on Real Data
 
-Before the main test, we ran two less controlled studies on public datasets (Lending Club loans, King County housing, UCI Bank Marketing):
-* **A scripted test (216 runs).** Each model read a fixed exploration transcript that included small-sample traps and chose what to report. On the King County housing data, 14%–41% of findings from an unassisted "business analyst" prompt failed to replicate on held-out data, against 0% with the statistician prompt or with SignalGuard. Because the queries were scripted and the replication check shares a small-sample rule with SignalGuard, this shows the problem is real but **does not estimate error rates in production**.
-* **A free-exploration test (240 runs).** Models wrote their own queries, but searched far fewer combinations per session than in the main test. Here the setups **did not show a clear difference**.
+Before the main tests, we ran two less controlled studies on public datasets (Lending Club loans, King County housing, UCI Bank Marketing). In a scripted test (216 runs), many unassisted findings failed to replicate, but the design does not estimate production error rates. In a free-exploration test (240 runs), agents searched far fewer combinations and the setups **did not show a clear difference**, which suggests the risk grows with how broadly the agent searches.
 
 > [!IMPORTANT]
-> **Limitations.** The main test used four AI models and one simulated warehouse, so it shows the problem and the fix in that setting, not for every AI system or database. SignalGuard also gives the agent calculated statistics that the "statistician" prompt does not get, and some findings it rejects may be real but under-powered effects. See [Limitations](REPORT.md#6-limitations).
+> **Limitations.** One simulated warehouse with a yes/no outcome, four AI models, and agents that could run SQL but not Python. Which factor to adjust for (here, the loan's quarter) was known in advance. See [Limitations](REPORT.md#6-limitations).
 
 **Takeaways:**
-* **Two ways AI analysts go wrong:** Left alone, they lose track of how many things they have tested and report noise as findings. Told to be careful, they over-correct and report almost nothing.
-* **Confirmed under pre-registration:** With agents writing their own queries against data with known answers, unassisted agents reported fake findings in 18 of 28 pure-noise runs vs. 0 of 28 with SignalGuard, and SignalGuard found 56% of real effects vs. 14% for the "act as a statistician" prompt.
-* **The risk seems to grow with how broadly the AI searches:** The real-data test, where agents ran shallower searches, did not show a clear difference between the setups. That fits the idea that the risk grows with how many combinations the AI tries, but we have not yet tested this directly.
-* **Limitations:** The main result covers four AI models and one simulated warehouse.
-* **Counting, not prompting:** A guardrail that keeps an exact count of what was tested, and adjusts for overlapping tests, worked better here than asking the model to be careful.
+* **Two ways AI analysts go wrong:** left alone, they lose track of how much they tested and report noise; told to be careful without the right tools, some over-correct and report nothing.
+* **Give agents correct, adjusted statistics:** the single most effective step tested was returning properly calculated segment comparisons instead of raw averages.
+* **Instructions are not a guarantee:** even well-instructed agents reported noise in 1 in 10 to 1 in 5 runs.
+* **Check before acting:** treat agent findings as leads until they hold up on data the agent didn't see.
 
 ---
 
@@ -92,10 +105,10 @@ Imagine a roulette table:
 
 An AI agent querying your database is often making many bets. When it reports back, it can look like the one lucky bettor.
 
-**SignalGuard keeps count of the bets:**
-1. **Session ledger:** every hypothesis the agent tests is recorded.
-2. **Rising bar:** the more hypotheses tested, and the smaller the sample, the stronger the evidence required before something is called a finding.
-3. **Verdicts back to the agent:** results that don't clear the bar are flagged as likely noise (or "needs validation") before they reach a report.
+**SignalGuard sits between the agent and the database:**
+1. **Correct comparisons:** for every segment a query touches, it calculates how that segment differs from the rest, after adjusting for known drivers such as the loan's quarter. Our tests suggest this is where most of the benefit comes from.
+2. **Session ledger:** every comparison the agent makes is recorded, including ones it never saw on screen, which gives an audit trail of how much was searched.
+3. **Rising bar and verdicts:** the more comparisons made, the stronger the evidence required before something is called a finding.
 
 ---
 
@@ -107,30 +120,32 @@ An AI agent querying your database is often making many bets. When it reports ba
 │ (Claude, LangGraph)    │ ◄─── │ (MCP Server / Tool APIs) │ ◄─── │ (Snowflake, BigQuery)  │
 └────────────────────────┘      └──────────────────────────┘      └────────────────────────┘
                                  • Works on aggregate statistics
-                                 • Closed-form math (no simulations needed)
-                                 • Stateful hypothesis count per session
+                                 • Stateful count of comparisons per session
 ```
 
-1. **Sub-millisecond latency:** for SQL `GROUP BY` results, the check evaluates aggregate statistics (`COUNT`, `AVG`, `STDDEV`) in closed form in about **0.2–0.3 ms per test**, which is negligible next to the seconds an AI model spends on each step (see [REPORT §5.1](REPORT.md#51-sub-millisecond-database-interception)).
-2. **Works on aggregates:** the continuous-metric check needs only group-level summaries, not row-level records, which can simplify data-governance review.
-3. **Fits agent toolchains:** ships as a **Model Context Protocol (MCP)** server (Claude Desktop, Cursor, Claude Code) and as OpenAI/Anthropic tool schemas for custom Python agents.
+1. **Low latency:** the check adds well under a second per query (a median of about 0.09 s for the version tested in the pre-registered studies; about 0.3 ms for the simpler library version), which is small next to the seconds an AI model spends on each step (see [REPORT §5.1](REPORT.md#51-overhead)).
+2. **Fits agent toolchains:** ships as a **Model Context Protocol (MCP)** server (Claude Desktop, Cursor, Claude Code) and as OpenAI/Anthropic tool schemas for custom Python agents. Note: the MCP server currently ships the earlier library version of the check, not the version tested in the pre-registered studies; unifying them is planned.
 
 ---
 
-## 6. Three Questions to Ask Your Team
+## 6. Questions to Ask Your Team
 
-If your team is deploying LLMs or automated analytics against company data:
+If your team is deploying LLMs, semantic layers, or automated analytics against company data:
 
-1. **"Does our agent track how many hypotheses it tests across a session, or is each query judged in isolation?"**  
-   *(If in isolation, expect more false positives the longer the agent explores.)*
-2. **"When the agent drills into a small cohort (say $N < 100$), does the bar for calling something significant go up?"**  
-   *(Fixed thresholds like $p < 0.05$ or "3× lift" are easily cleared by chance in small groups.)*
-3. **"How do we check whether AI-recommended insights hold up on data the agent didn't see?"**  
-   *(A holdout check, plus a guardrail like SignalGuard during exploration, substantially reduces the risk.)*
+1. **"When the agent compares segments, does it get properly adjusted statistics, or raw averages?"**
+   *(Raw averages invite both chance findings and mix effects.)*
+2. **"Have we declared the known drivers for each key metric, such as time period or product mix?"**
+   *(A semantic layer's metric definitions are a natural place to record them.)*
+3. **"Does anything count how many comparisons were made, across a session and across users?"**
+   *(If each question is judged in isolation, expect more false positives the more people explore.)*
+4. **"How do we check whether AI-recommended insights hold up on data the agent didn't see?"**
+   *(Treat findings as leads until they replicate.)*
+5. **"Which model sits behind the agent?"**
+   *(Unassisted fake-finding rates ranged from 2 in 7 runs to 7 in 7 depending on the model.)*
 
 ---
 
 ## Next Steps
 
-* **For the full mathematical derivations, benchmark charts, and limitations:** Read [`REPORT.md`](REPORT.md).
-* **To install and run the MCP server:** Read [`README.md`](README.md).
+* **For the full results, methods and limitations:** read [`REPORT.md`](REPORT.md) and the paper ([`paper/paper.md`](paper/paper.md)).
+* **To install and run the MCP server:** read [`README.md`](README.md).

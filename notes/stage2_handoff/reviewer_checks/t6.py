@@ -1,7 +1,9 @@
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3]
 import sys, time, json, re
-sys.path.insert(0, r"C:\Users\eldri\Code\sampling_toolbox")
+sys.path.insert(0, str(ROOT))
 from signalguard.deep_exploration_benchmark import *
-recs=[json.loads(l) for l in open(r"C:\Users\eldri\Code\sampling_toolbox\Data\deep_exploration_live_cache.jsonl",encoding="utf-8") if l.strip()]
+recs=[json.loads(l) for l in open(ROOT / "Data" / "deep_exploration_live_cache.jsonl",encoding="utf-8") if l.strip()]
 r=[r for r in recs if r["arm"]=="unassisted_analyst" and "null" in r["task_name"] and r["model_requested"].startswith("gpt")][0]
 asst=[m for m in r["transcript"] if m["role"]=="assistant"]
 q=re.search(r"```sql\s*(.*?)\s*```", asst[3]["content"], re.S).group(1)

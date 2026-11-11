@@ -1,0 +1,5 @@
+test,family,contrast,n,statistic,p_raw,mc_se,p_holm,decision
+R1,R,unassisted_analyst > signalguard_live,28 vs 28 sessions (28 cells),21/28 vs 4/28 (diff +0.607),4.577167033860585e-06,,,reject H0
+M1,M,statistician_with_stats > signalguard_live,28 vs 28 sessions (28 cells),6/28 vs 4/28 (diff +0.071),0.3643673373878584,,0.7287346747757169,do not reject
+M2,M,signalguard_live > statistician_with_stats,23 pairs,mean d = -0.109,0.9939950300248499,0.00017275618621340362,0.9939950300248499,do not reject
+M3,M,signalguard_live > statistician_strong,23 pairs,mean d = +0.167,0.05580972095139524,0.0005132777122328614,0.16742916285418571,do not reject

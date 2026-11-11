@@ -1,5 +1,7 @@
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3]
 import sys, itertools
-sys.path.insert(0, r"C:\Users\eldri\Code\sampling_toolbox\scripts")
+sys.path.insert(0, str(ROOT / "scripts"))
 from analyze_stage2_confirmatory import *
 from scipy.stats import hypergeom
 strata=[(3,7,0,7),(1,7,1,7),(5,7,2,7)]

@@ -1,5 +1,7 @@
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3]
 import json,re
-recs=[json.loads(l) for l in open(r"C:\Users\eldri\Code\sampling_toolbox\Data\deep_exploration_live_cache.jsonl",encoding="utf-8") if l.strip()]
+recs=[json.loads(l) for l in open(ROOT / "Data" / "deep_exploration_live_cache.jsonl",encoding="utf-8") if l.strip()]
 print(len(recs))
 for r in recs:
     tr=r.get("transcript",[])

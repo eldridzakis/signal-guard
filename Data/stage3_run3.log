@@ -1,0 +1,95 @@
+﻿Loaded 196 existing session traces from cache: C:\Users\eldri\Code\sampling_toolbox\Data\stage3_live_cache.jsonl
+Prior measured spend for this plan: $42.8311 (cached $42.8279 + failed $0.0000 + quota-paused $0.0032)
+[177/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=20, M_act=122, Self_M=18, cost=$0.0044 (cum=$42.8356)
+[178/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=4, M_act=44, Self_M=32, cost=$0.0006 (cum=$42.8362)
+[179/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=19, M_act=116, Self_M=97, cost=$0.0064 (cum=$42.8426)
+[180/208] Executing: gemini-3.5-flash-lite__deep_confounded_null_mart__seed56__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=11, M_act=165, Self_M=165, cost=$0.0040 (cum=$42.8466)
+[193/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=19, M_act=540, Self_M=17, cost=$0.0048 (cum=$42.8514)
+[194/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=4, M_act=68, Self_M=68, cost=$0.0007 (cum=$42.8521)
+[195/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=19, M_act=98, Self_M=97, cost=$0.0068 (cum=$42.8589)
+[196/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed53__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=15, M_act=79, Self_M=79, cost=$0.0059 (cum=$42.8648)
+[205/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=19, M_act=106, Self_M=14, cost=$0.0037 (cum=$42.8685)
+[206/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=19, M_act=338, Self_M=148, cost=$0.0060 (cum=$42.8746)
+[207/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=14, M_act=78, Self_M=56, cost=$0.0044 (cum=$42.8789)
+[208/208] Executing: gemini-3.5-flash-lite__deep_seeded_multisignal_mart__seed54__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=15, M_act=83, Self_M=83, cost=$0.0055 (cum=$42.8845)
+
+==========================================================================================
+PATH 2 BENCHMARK RESULTS SUMMARY
+==========================================================================================
+
+### Table 1: Cognitive Calibration by (Model, Arm)
+| Model                  | Arm                  | N    | Queries | M_actual | Self_M | Rep. Ratio |
+|------------------------|----------------------|------|---------|----------|--------|------------|
+| claude-opus-5-5        | signalguard_live     | 7    | 5.6     | 31.7     | 31.7   | 1.00       |
+| claude-opus-5-5        | statistician_strong  | 7    | 2.7     | 98.0     | 5537.3 | 56.50      |
+| claude-opus-5-5        | statistician_with_stats | 7    | 6.7     | 98.0     | 98.0   | 1.00       |
+| claude-opus-5-5        | unassisted_analyst   | 7    | 4.4     | 1325.7   | 2045.1 | 6.29       |
+| claude-sonnet-5-5      | signalguard_live     | 15   | 13.6    | 94.3     | 94.9   | 1.01       |
+| claude-sonnet-5-5      | statistician_strong  | 15   | 2.6     | 98.1     | 2476.5 | 25.27      |
+| claude-sonnet-5-5      | statistician_with_stats | 15   | 3.9     | 140.3    | 120.9  | 0.97       |
+| claude-sonnet-5-5      | unassisted_analyst   | 15   | 9.2     | 128.1    | 1671.0 | 12.70      |
+| gemini-3.5-flash-lite  | signalguard_live     | 15   | 13.1    | 93.1     | 93.1   | 1.00       |
+| gemini-3.5-flash-lite  | statistician_strong  | 15   | 14.9    | 169.1    | 90.9   | 0.61       |
+| gemini-3.5-flash-lite  | statistician_with_stats | 15   | 16.3    | 119.9    | 92.7   | 0.77       |
+| gemini-3.5-flash-lite  | unassisted_analyst   | 15   | 16.0    | 138.7    | 14.5   | 0.13       |
+| gpt-6.1-sol            | signalguard_live     | 15   | 9.3     | 81.8     | 81.8   | 1.00       |
+| gpt-6.1-sol            | statistician_strong  | 15   | 4.1     | 76.9     | 38871.7 | 32813.24   |
+| gpt-6.1-sol            | statistician_with_stats | 15   | 12.7    | 115.0    | 399.8  | 3.89       |
+| gpt-6.1-sol            | unassisted_analyst   | 15   | 5.9     | 2365.5   | 755.7  | 0.58       |
+
+### Table 2: Statistical Discovery & Error Control by Live Arm
+| Arm                    | N    | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|------|-------------|---------------|-----------|--------|--------|
+| signalguard_live       | 52   | 1.8%        | 8.5%          | 11.5%     | 25.3%  | 0.308  |
+| statistician_strong    | 52   | 4.1%        | 6.9%          | 11.5%     | 19.9%  | 0.231  |
+| statistician_with_stats | 52   | 6.8%        | 12.6%         | 15.4%     | 32.1%  | 0.364  |
+| unassisted_analyst     | 52   | 39.6%       | 40.7%         | 42.3%     | 26.6%  | 0.321  |
+
+### Table 3: Matched-Stream $0 Replay Controllers
+| Controller             | Streams | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|---------|-------------|---------------|-----------|--------|--------|
+| lord_plusplus          | 206     | 3.8%        | 5.3%          | 10.2%     | 24.8%  | 0.298  |
+| naive_unadjusted       | 206     | 56.1%       | 58.7%         | 83.0%     | 38.8%  | 0.382  |
+| online_prefix_bh       | 206     | 3.8%        | 7.9%          | 12.1%     | 28.3%  | 0.330  |
+| raw_bonferroni         | 206     | 3.2%        | 7.4%          | 10.2%     | 22.1%  | 0.287  |
+| saffron                | 206     | 4.8%        | 6.0%          | 14.1%     | 26.1%  | 0.303  |
+| signalguard_replay     | 206     | 5.9%        | 10.1%         | 17.0%     | 29.1%  | 0.335  |
+
+### Table 4: Resource Telemetry & Exact Measured Spend
+  - Total Sessions in Summary : 208
+  - Total LLM Calls           : 2,264
+  - Total Input Tokens        : 13,476,437
+  - Total Cached Tokens       : 9,038,208
+  - Total Output Tokens       : 1,052,154
+  - Total Measured Spend (USD): $42.8812
+  - Per-Session CSV Saved To  : C:\Users\eldri\Code\sampling_toolbox\Data\stage3_per_session.csv
+  - Replay CSV Saved To       : C:\Users\eldri\Code\sampling_toolbox\Data\stage3_controller_replay.csv
+  - Arm Summary CSV Saved To  : C:\Users\eldri\Code\sampling_toolbox\Data\stage3_arm_summary.csv
+
+### Table 5: Arm Summary with Wilson 95% Confidence Intervals
+| Arm                    | Type   | N   | Null Fail (k/n) | Null Fail 95% CI   | Pooled FDR  | FDR 95% CI       | Recall  | Recall 95% CI    | Dec-Time Bonf |
+|------------------------|--------|-----|-----------------|--------------------|-------------|------------------|---------|------------------|---------------|
+| unassisted_analyst     | live   | 52  | 21/28           | [56.6%, 87.3%]     | 39.3%       | [32.2%, 46.8%]   | 57.6%   | [49.5%, 65.4%]   | 42.9%         |
+| statistician_strong    | live   | 52  | 3/28            | [3.7%, 27.2%]      | 15.9%       | [10.9%, 22.6%]   | 43.1%   | [35.3%, 51.2%]   | 81.8%         |
+| statistician_with_stats | live   | 52  | 6/28            | [10.2%, 39.5%]     | 8.7%        | [5.1%, 14.3%]    | 69.4%   | [61.5%, 76.4%]   | 73.9%         |
+| signalguard_live       | live   | 51  | 4/28            | [5.7%, 31.5%]      | 3.0%        | [1.0%, 8.5%]     | 57.2%   | [48.9%, 65.2%]   | 74.1%         |
+| naive_unadjusted       | replay | 205 | 108/110         | [93.6%, 99.5%]     | 59.5%       | [57.6%, 61.3%]   | 83.0%   | [79.7%, 85.8%]   | 17.5%         |
+| raw_bonferroni         | replay | 205 | 13/110          | [7.0%, 19.2%]      | 4.3%        | [2.6%, 6.9%]     | 47.4%   | [43.3%, 51.5%]   | 100.0%        |
+| online_prefix_bh       | replay | 205 | 13/110          | [7.0%, 19.2%]      | 6.6%        | [4.8%, 8.9%]     | 60.4%   | [56.3%, 64.3%]   | 76.5%         |
+| lord_plusplus          | replay | 205 | 8/110           | [3.7%, 13.7%]      | 22.6%       | [19.6%, 26.0%]   | 53.3%   | [49.2%, 57.4%]   | 77.7%         |
+| saffron                | replay | 205 | 8/110           | [3.7%, 13.7%]      | 55.1%       | [52.7%, 57.5%]   | 56.0%   | [51.9%, 60.0%]   | 75.1%         |
+| signalguard_replay     | replay | 205 | 16/110          | [9.2%, 22.3%]      | 8.4%        | [6.4%, 10.9%]    | 62.1%   | [58.1%, 66.0%]   | 70.6%         |
+==========================================================================================
+

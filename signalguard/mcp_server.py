@@ -407,18 +407,17 @@ class NoiseGateSessionLedger:
         group_means : sequence of float, optional
             SQL AVG(y) per group for continuous metric ANOVA evaluation.
         group_stds : sequence of float, optional
-            SQL STDDEV(y) per group for continuous metric ANOVA evaluation.
+            SQL STDDEV_SAMP(y) per group. Required with group_counts and group_means.
         """
-        session = self.get_or_create_session(session_id=session_id)
-
         small_cell_warning = False
         e11 = None
         anova_details = None
 
         # 0. Parse continuous SQL group statistics if provided
         if group_counts is not None and group_means is not None:
-            stds = group_stds if group_stds is not None else [0.0] * len(group_counts)
-            anova_res = anova_rig_from_group_stats(counts=group_counts, means=group_means, stds=stds)
+            if group_stds is None:
+                raise ValueError("group_stds (sample standard deviations) are required for continuous group aggregation.")
+            anova_res = anova_rig_from_group_stats(counts=group_counts, means=group_means, stds=group_stds)
             anova_details = anova_res
             if observed_rig is None:
                 observed_rig = anova_res["observed_rig"]
@@ -433,6 +432,8 @@ class NoiseGateSessionLedger:
             if anova_res["min_cell_count"] < 20:
                 small_cell_warning = True
             e11 = float(anova_res["min_cell_count"])
+
+        session = self.get_or_create_session(session_id=session_id)
 
         # 1. Parse contingency counts if provided
         if contingency_counts is not None:
@@ -616,6 +617,9 @@ class NoiseGateSessionLedger:
             "anova_details": anova_details,
         }
 
+        if contingency_counts is not None:
+            result["minority_class_fraction_p"] = derived_minority
+
         session.history.append(result)
         return result
 
@@ -649,8 +653,8 @@ class NoiseGateSessionLedger:
             SQL COUNT(*) per group.
         group_means : Sequence of float
             SQL AVG(y) per group.
-        group_stds : Sequence of float, optional
-            SQL STDDEV(y) per group.
+        group_stds : Sequence of float
+            Required SQL STDDEV_SAMP(y) per group.
         hypotheses_in_batch : int, default 1
             Hypotheses evaluated in this step.
         alpha : float, default 0.05
@@ -936,7 +940,7 @@ def create_mcp_server(ledger: Optional[NoiseGateSessionLedger] = None):
     def evaluate_continuous_group_aggregation(
         group_counts: List[float],
         group_means: List[float],
-        group_stds: Optional[List[float]] = None,
+        group_stds: List[float],
         hypotheses_in_batch: int = 1,
         alpha: float = 0.05,
         session_id: str = "default",

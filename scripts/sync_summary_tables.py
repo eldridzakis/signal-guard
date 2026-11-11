@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-REPO_ROOT = Path(r"c:\Users\eldri\Code\sampling_toolbox")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from signalguard.real_world_benchmark import run_real_world_frontier_eval

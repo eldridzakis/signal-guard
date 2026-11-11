@@ -1,7 +1,7 @@
 # SignalGuard: Stateful Multiplicity Guardrails for Autonomous SQL Agents
 
 **Technical Report**
-*Primary evidence: a pre-registered confirmatory study of 120 live agent sessions on synthetic warehouses with a known data-generating process (Phase 3). Supporting evidence: exploratory benchmarks on three real-world datasets (Phases 1 and 2), a contrast-aware ablation, and controlled simulations. A separate AutoML feature-discovery benchmark, not part of the paper, is reported in Section 7.*
+*Primary evidence: two pre-registered confirmatory studies of 328 live agent sessions on synthetic warehouses with a known data-generating process (Phase 3, Stages 2 and 3). Supporting evidence: exploratory benchmarks on three real-world datasets (Phases 1 and 2), a contrast-aware ablation, and controlled simulations. A separate AutoML feature-discovery benchmark, not part of the paper, is reported in Section 7.*
 
 This report follows the framing of the accompanying paper ([`paper/main.tex`](paper/main.tex)). Where the two differ, the paper is authoritative.
 
@@ -14,7 +14,9 @@ LLM data agents that explore warehouses through SQL test many subgroup hypothese
 1. **Multiplicity amnesia.** Left unassisted, agents lose track of how many hypotheses they have tested and report subgroups that are significant only by chance.
 2. **Multiplicity paralysis.** Prompted to be statistically careful, but with no way to track their search, agents over-correct: they guess large hypothesis budgets, apply Bonferroni penalties to highly correlated tests, or decline to report anything.
 
-**Confirmatory result.** In a pre-registered study of 120 live sessions across four frontier models, agents explored synthetic credit warehouses with an exactly known data-generating process through unredacted SQL. On a warehouse with no real effects, unassisted agents reported spurious subgroups in **18 of 28 sessions, against 0 of 28** for both SignalGuard and a prompted statistician (one-sided Fisher *p* = 6.2 × 10⁻⁸; Holm *p* = 1.2 × 10⁻⁷). All pre-specified sensitivity analyses agree. On a warehouse with six planted signals, SignalGuard's recall was non-inferior to the statistician's (exact *p* = 2.4 × 10⁻⁴). Descriptively, the statistician recovered 13.9% of planted signals and SignalGuard 55.6%; superiority was not pre-registered. Only 26% of unassisted findings survived a Bonferroni threshold at the agent's own search breadth. For three of the four models, the agents' retrospective counts of their own hypotheses were off by roughly an order of magnitude, in one direction or the other.
+**Confirmatory results.** In two pre-registered studies (328 live sessions, four frontier models), agents explored synthetic credit warehouses with an exactly known data-generating process through unredacted SQL. In the first (Stage 2, 120 sessions), unassisted agents reported spurious subgroups on a warehouse with no real effects in **18 of 28 sessions, against 0 of 28** for both SignalGuard and a prompted statistician (one-sided Fisher *p* = 6.2 × 10⁻⁸), and the statistician recovered only 13.9% of planted signals against SignalGuard's 55.6%. The second (Stage 3, 208 sessions on new seeds) **replicated the safety result** (21 of 28 unassisted failures vs. 4 of 28 with SignalGuard; *p* = 4.6 × 10⁻⁶) and tested the mechanism. A statistician given an explicit Benjamini–Hochberg procedure and the same per-subgroup stratified statistics as SignalGuard, but no session ledger, was about as safe (6 of 28) and recovered **more** planted signals (69.4% vs. 57.2%). None of the three pre-registered mechanism and robustness tests rejected. With the procedural prompt but no statistics, the statistician's recall matched or exceeded SignalGuard's for two of three models and was zero for the smallest.
+
+**What this means.** Multiplicity amnesia is robust: unassisted agents report noise on a warehouse with nothing to find, and only 26% (Stage 2) and 43% (Stage 3) of their findings survive a Bonferroni threshold at their own search breadth. Most of the protection comes from giving agents correctly stratified statistics for every subgroup they evaluate. The added value of the session ledger's multiplicity accounting is not demonstrated, and its gate certified noise early in a few sessions. Paralysis was largely a property of the Stage 2 statistician's prompt and of the smallest model.
 
 **What the real-data phases do and don't show.** Earlier benchmarks on Lending Club, King County housing, and UCI Bank Marketing data are exploratory. Phase 1 (216 evaluations) used scripted exploration, and its holdout audit shares a small-cell criterion with the gate, so SignalGuard's 0% FDR there is partly by construction. It illustrates the two failure modes but does not estimate error rates. In Phase 2 (240 sessions), agents wrote their own SQL, and the arms **did not separate**: the cluster-bootstrap intervals overlap, unassisted agents had a higher Discovery F1 than SignalGuard for four of the five models, and false findings on the null task were rare in every arm. Unassisted Phase 2 agents examined far fewer groups per session than unassisted confirmatory agents. This suggests that the cost of amnesia grows with search breadth. That hypothesis is untested (Section 4).
 
@@ -26,11 +28,11 @@ SignalGuard is a stateful ledger that sits between an agent and the warehouse. I
 * computes a test for each new subgroup and estimates an effective number of independent tests (*M*<sub>eff</sub>), so that correlated slices are not over-penalized; and
 * certifies findings against the accumulated search breadth, and returns running counts and verdicts to the agent so that it can adapt its exploration.
 
-The gate works in closed form from group summary statistics and adds sub-millisecond latency per query (Section 5.1). The error control is heuristic. The gate uses *M*<sub>eff</sub> as a plug-in, and there is no formal FDR or FWER guarantee for adaptively chosen, dependent hypotheses (Section 6).
+SignalGuard has two gates (Section 3). The confirmatory gate, used in the pre-registered studies and implemented in the benchmark tracker, adds a median of 88 ms per query; the library gate, which the MCP server and driver wrapper currently ship, adds under a millisecond (Section 5.1). Both are small next to a model call. The error control is heuristic. Both gates use *M*<sub>eff</sub> as a plug-in, and there is no formal FDR or FWER guarantee for adaptively chosen, dependent hypotheses (Section 6).
 
 ---
 
-## 2. Headline Result: Pre-Registered Confirmatory Study (120 Live Sessions)
+## 2. Headline Results: Two Pre-Registered Confirmatory Studies (328 Live Sessions)
 
 Phases 1 and 2 used real-world warehouses, where ground truth is approximate, agents saw truncated previews, and (in Phase 1) the exploration path was scripted. The confirmatory study (Phase 3, "Stage 2") removes these limitations. Agents explore a **synthetic credit warehouse with an exactly known data-generating process (DGP)** through unredacted SQL, for up to 18 turns. Hypotheses, analysis code, exclusion rules, and the figure mapping were frozen in a public pre-registration ([`paper/stage2_preregistration.md`](paper/stage2_preregistration.md), v1.2.0) before any confirmatory data were collected.
 
@@ -53,10 +55,10 @@ Brackets give 95% Wilson intervals. Pooled FDRs divide all false discoveries by 
 ![Figure 1: Phase 3 Pre-Registered Confirmatory Study](paper/figures/fig11_stage2_confirmatory.png)
 *Figure 1: Phase 3 pre-registered confirmatory study (120 live sessions). (A) Self-reported vs. ground-truth evaluated hypothesis count (log–log), with Amnesia, Calibrated, and Paralysis bands. SignalGuard points are a read-out of the ledger and are calibrated by construction. (B) Pooled holdout FDR and null-mart failure rate by arm; inset: unique-signal recall on the multi-signal mart.*
 
-### 2.1 Key Findings
+### 2.1 Stage 2 Key Findings (120 Live Sessions)
 
 1. **H1 is supported: unassisted agents reported noise and governed agents did not.** 18 of 28 unassisted sessions reported at least one spurious subgroup on pure noise, against 0 of 28 for both SignalGuard and the statistician (one-sided Fisher *p* = 6.2 × 10⁻⁸; Holm *p* = 1.2 × 10⁻⁷). 53 of the 54 subgroups that unassisted agents reported on the null mart failed holdout replication. The pre-specified sensitivity analyses agree: the model-stratified exact test (S1, Holm *p* = 2.4 × 10⁻⁸), the analysis without Opus (S3, 17/21 vs. 0/21), and pooling with the pilot (S4, 21/32 vs. 0/32). Failures cluster by model (S2): unassisted Flash-Lite failed 7/7, Sonnet 6/7, Sol 4/7, and Opus 1/7. Because S1 is also significant, the pooled effect is not driven only by the weakest models. It is still a property of these four models, not of LLM agents in general.
-2. **H2 is supported: SignalGuard's recall is non-inferior to the prompted statistician's.** The mean paired recall difference was +0.417 (90% CI [0.319, 0.514], exact *p* = 2.4 × 10⁻⁴ against the −0.10 margin). The test is for non-inferiority only, so superiority is not a confirmatory claim. Descriptively, the gap is large. The statistician reached zero null failures by reporting almost nothing (12 findings across 12 signal sessions, 13.9% recall), which is multiplicity paralysis. SignalGuard reached the same zero failure rate while recovering 55.6% of planted signals, more than the unassisted arm (50.0%), and 74 of its 77 reports replicated.
+2. **H2 is supported: SignalGuard's recall is non-inferior to the prompted statistician's.** The mean paired recall difference was +0.417 (90% CI [0.319, 0.514], exact *p* = 2.4 × 10⁻⁴ against the −0.10 margin). The test is for non-inferiority only, so superiority is not a confirmatory claim. Descriptively, the gap is large. The statistician reached zero null failures by reporting almost nothing (12 findings across 12 signal sessions, 13.9% recall), which is multiplicity paralysis. SignalGuard reached the same zero failure rate while recovering 55.6% of planted signals, more than the unassisted arm (50.0%), and 74 of its 77 reports replicated. Stage 3 later showed that this gap was largely a property of the Stage 2 prompt (Section 2.2).
 3. **Amnesia happens at decision time.** Only 26% of unassisted findings survive a Bonferroni threshold at the agent's own accumulated *M*<sub>evaluated</sub>. That is far below the pre-committed 0.80 level that would have indicated implicit search-breadth accounting. SignalGuard's lower pass fraction than the statistician's (0.65 vs. 1.00) is expected, because it certifies with correlation-aware BH over *M*<sub>eff</sub> rather than Bonferroni over *M*<sub>evaluated</sub>.
 4. **Self-reported search breadth is unreliable in both directions.** In the post-hoc debriefs, the median ratio of self-reported to evaluated hypotheses was 0.11 for `gpt-6.1-sol` and 0.13 for `gemini-3.5-flash-lite` (undercounting). `claude-sonnet-5-5` overcounted by about 30×, claiming thousands of hypotheses against about 100 evaluated. `claude-opus-5-5` was near-calibrated at 0.82. As pre-registered, these counts are treated as retrospective perceptions, not as the causal mechanism.
 
@@ -77,11 +79,57 @@ Among controllers that keep null-stream failures at or below 5%, the SignalGuard
 
 **Disclosures.** SignalGuard agents read *M* directly from the ledger, so their self-report calibration reflects transparency, not arithmetic. Results apply to these four models only. Collection was resumed from cache twice after host memory-pressure stops; no completed session was re-run. Seven Gemini sessions hit the provider's daily rate limit and were re-attempted once each under the pre-registered retry rule. All seven completed, so there were no exclusions. Full details are in the paper's Phase 3 section and [`notes/stage2_handoff/HANDOFF.md`](notes/stage2_handoff/HANDOFF.md).
 
+### 2.2 Stage 3: Replication and Mechanism (208 Live Sessions)
+
+Stage 2 left a tool confound open: the SignalGuard arm received computed stratified *p*-values, while the statistician had to compute them in SQL. Stage 3 was pre-registered to address it ([`paper/stage3_preregistration.md`](paper/stage3_preregistration.md), v1.0.0; frozen commit `ee3ff38`) on new seeds: the null mart with seeds 50–56 × 4 models and the multi-signal mart with seeds 47–54 × 3 models.
+
+* **Arms (a ladder, each step adding one component).** A1 unassisted and A4 SignalGuard, byte-identical to Stage 2. A2, a statistician prompt that prescribes a procedure (stratify by vintage, number every hypothesis, apply Benjamini–Hochberg at *q* = 0.05 over all of them, report every survivor, treat missed signals as errors). A3, the same prompt plus a per-query table of the stratified statistics A4's ledger itemises, with no hypothesis count, *q*-values or verdicts.
+* **Hypotheses.** R1: A1 null failures > A4. Family M (Holm over three): M1, A3 null failures > A4; M2, A4 recall > A3; M3, A4 recall > A2.
+* **Disclosure.** A3 and A4 differ in prompt as well as ledger, because A4 was kept identical to Stage 2.
+
+#### Table P3-3: Stage 3 Outcomes by Arm (207 Analysable Sessions)
+
+| Arm | Null failures [95% CI] | Pooled holdout FDR | Unique-signal recall [95% CI] | Findings |
+| :--- | :---: | :---: | :---: | :---: |
+| A1 `unassisted_analyst` | 21/28 (75.0%) [56.6, 87.3] | 39.3% | 57.6% [49.5, 65.4] | 168 |
+| A2 `statistician_strong` | 3/28 (10.7%) [3.7, 27.2] | 15.9% | 43.1% [35.3, 51.2] | 151 |
+| A3 `statistician_with_stats` | 6/28 (21.4%) [10.2, 39.5] | 8.7% | **69.4% [61.5, 76.4]** | 150 |
+| A4 `signalguard_live` | 4/28 (14.3%) [5.7, 31.5] | **3.0%** | 57.2% [48.9, 65.2] | 99 |
+
+| Test | Contrast | Result | *p* (Holm) | Decision |
+| :--- | :--- | :---: | :---: | :---: |
+| R1 | A1 > A4, null failures | 21/28 vs. 4/28 | 4.6 × 10⁻⁶ | **Reject** |
+| M1 | A3 > A4, null failures | 6/28 vs. 4/28 | 0.36 (0.73) | Not rejected |
+| M2 | A4 > A3, recall | mean difference −0.109 | 0.99 (0.99) | Not rejected |
+| M3 | A4 > A2, recall | mean difference +0.167 | 0.056 (0.17) | Not rejected |
+
+![Stage 3 pre-registered figure](paper/figures/fig12_stage3_module_a.png)
+*Figure 2: Stage 3 (208 live sessions). (A) Null-mart failure rate and (B) unique planted-signal recall for the A1–A4 ladder; bars pooled with 95% intervals, points per model.*
+
+1. **Amnesia replicated.** Unassisted Sonnet and Flash-Lite failed 7 of 7 null sessions, Sol 5 of 7 and Opus 2 of 7; the model-stratified test agrees (*p* = 2.9 × 10⁻⁶). Across both studies, 62% of the unassisted false findings that matched a tracker subgroup were chance extremes (significant even after stratification, but only as the most striking of many comparisons) and 25% were composition effects that vanished after stratification.
+2. **The ledger's added value is not demonstrated.** A3 was close to SignalGuard on safety and higher on recall; the 90% interval for the mean paired recall difference (A4 − A3) is [−0.19, −0.04]. That direction was not a pre-registered test, so it is descriptive; the pre-registered reading is "inconclusive about the ledger's added value". SignalGuard remained the most precise arm per finding (holdout FDR 3.0% vs. 8.7%) but reported fewer findings.
+3. **Why computed statistics help.** Agents reading statistics from a table or ledger reported *p*-values within a factor of 2 of the true stratified value in 99–100% of findings. The A2 statistician, computing its own in SQL, got the lift close but the *p*-value within a factor of 2 for only 39% of matched findings, and overstated significance by more than 10× for 5%. Flash-Lite reported nothing in all 16 of its A2 sessions.
+4. **Paralysis depended on the prompt and the model.** With the procedural prompt, the statistician's recall on Sonnet and Sol (0.65 each) matched or exceeded SignalGuard's (0.64 and 0.40); on Flash-Lite it was zero.
+5. **SignalGuard's null failures came from the gate.** All four were certified by the ledger. Three were the same seed-52 cell (`dti_decile = 'DTI_D5'`, *p* = 0.0018), certified after only 25–88 hypotheses, when BH with *M*<sub>eff</sub> is still lenient.
+6. **Prompting alone does not prevent false findings.** A2 and A3 failed 3 and 6 of 28 null sessions.
+
+**Stage 3 disclosures.** One SignalGuard signal session was excluded for a truncated final answer (recall tests use 23 of 24 pairs). Sessions record documentation-only descendant commits of `ee3ff38` (`df31805`, `4b03a1e`) with identical code. Four Flash-Lite attempts were paused on the provider's daily quota under the pre-registered rule, not counted as failures. API cost was $42.88 (Stage 2: $23.59); SignalGuard sessions cost slightly less than unassisted ones in both studies. Full results: [`Data/stage3_confirmatory_results.md`](Data/stage3_confirmatory_results.md).
+
+### 2.3 Implications for Governed Data Access
+
+A motivating concern for this work is that semantic layers, by giving internal stakeholders agent-mediated access to clean, governed metrics, will multiply false discoveries of "drivers". The confirmatory warehouse approximates the surface such a layer provides, and the results support the concern: the failure arises after query correctness is solved, agents cannot audit their own search, and caution in the prompt either leaks or turns into paralysis. Five practices follow. The first is tested here, the last is observed, and the others are untested proposals:
+
+1. **Return stratified comparisons, not raw group averages,** when an agent slices a metric. Instructions plus supplied statistics (A3) gave the lowest per-finding error of the arms without a ledger (holdout FDR 9%, against 16% for instructions alone and 39% unassisted) and the highest recall.
+2. **Declare known drivers in the metric definition,** for example "default rate: adjust for origination quarter".
+3. **Count comparisons centrally,** across sessions and users, not only within one conversation.
+4. **Label agent findings as exploratory** until they are checked on a holdout or later data. Replication shows an association is not noise; it does not make it causal.
+5. **Treat model choice as a governance decision.** Unassisted null failures ranged from 2 of 7 (Opus) to 7 of 7 (Sonnet, Flash-Lite).
+
 ---
 
 ## 3. How SignalGuard Decides: Statistical Design
 
-SignalGuard has two certification gates. Both use the same ledger design but different estimators and decision rules, so **their numbers are not interchangeable**. Section 3.1 describes the gate evaluated in the confirmatory study. Sections 3.2–3.3 describe the general-purpose library gate used in Phases 1–2. The standard statistical results behind both are not claimed as new theory.
+SignalGuard has two certification gates. Both use the same ledger design but different estimators and decision rules, so **their numbers are not interchangeable**. Section 3.1 describes the gate evaluated in the confirmatory studies, implemented in the benchmark tracker (`signalguard/deep_exploration_benchmark.py`). Sections 3.2–3.3 describe the general-purpose library gate used in Phases 1–2, which the MCP server (`signalguard/mcp_server.py`) and governed driver (`signalguard/governed_driver.py`) currently ship. Unifying them is planned in [`paper/estimator_evaluation_plan.md`](paper/estimator_evaluation_plan.md). The standard statistical results behind both are not claimed as new theory.
 
 ### 3.1 The Certification Gate Used in the Confirmatory Study
 
@@ -92,7 +140,7 @@ $$M_{\text{eff}} = \sum_{i=1}^{M} \left[\mathbf{1}(\lambda_i \ge 1) + (\lambda_i
   * its Benjamini–Hochberg step-up value, with *M*<sub>eff</sub> in place of the number of tests, $q_{(i)} = \min_{j \ge i} p_{(j)} M_{\text{eff}} / j$, is at most α = 0.05;
   * its stratified lift is positive;
   * it contains *n* ≥ 35 rows; and
-  * its SURE-shrunk lift is at least 0.012.
+  * its shrunk lift, lift × max(0, 1 − 1/*z*²), is at least 0.012: a positive-part James–Stein-type factor applied to each subgroup separately, used as a heuristic filter requiring at least 1.2 points of excess default after discounting for noise (the ledger labels it "SURE Shrunk Lift").
 
 This rule uses *M*<sub>eff</sub> as a plug-in. It has no formal FDR guarantee for adaptively chosen, dependent hypotheses.
 
@@ -181,12 +229,11 @@ Phase 2 preceded the confirmatory design and used the library gate (Sections 3.2
 
 ## 5. Architectural Discussion & Production Overhead
 
-### 5.1 Sub-Millisecond Database Interception
+### 5.1 Overhead
 
-The gate works in closed form from group summary statistics (`COUNT(*)`, `AVG(y)`, `STDDEV(y)`):
-* **Discrete contingency gate:** 0.17 ms mean latency (about 5,800 queries/s on a single core).
-* **Continuous ANOVA gate:** 0.32 ms mean latency (about 3,100 queries/s on a single core).
-* **Warehouse overhead:** on a 100,000-row table, SignalGuard adds **< 0.25%** to query runtime (0.32 ms gate vs. 142.2 ms SQL scan), and **0.04%** on 500,000 rows. This is negligible relative to model inference.
+* **Confirmatory gate:** replaying 191 recorded queries from 16 Stage 3 SignalGuard sessions, the ledger added a median of 88 ms per query (95th percentile 313 ms), including re-running each query without `HAVING`/`LIMIT` to count hidden cells and recomputing *M*<sub>eff</sub>.
+* **Library gate (closed form from `COUNT(*)`, `AVG(y)`, `STDDEV(y)`):** 0.17 ms per discrete query and 0.32 ms per continuous query on a single core; under 0.25% of query runtime on a 100,000-row table and 0.04% on 500,000 rows.
+* Both are small next to model inference, which takes seconds per turn.
 
 ### 5.2 Grammar-Constrained Decoding vs. Statistical Query Hygiene
 
@@ -273,16 +320,17 @@ In this simulation, driver-level interception reduces null FWER from 78.5% to 1.
 
 ## 6. Limitations
 
-* **Tool confound in the confirmatory study.** The `signalguard_live` arm receives stratified *p*-values computed by the ledger, while the prompted statistician must judge significance from raw aggregates. Part of SignalGuard's recall advantage may therefore come from offloading the arithmetic rather than from multiplicity accounting itself. The matched-stream replay isolates the decision rule (on identical streams, unadjusted *p*-values fail 67 of 84 null streams), but there is no live arm that receives *p*-values without the ledger.
-* **Superiority was not pre-registered.** H2 tests non-inferiority only. The recall advantage over the prompted statistician (55.6% vs. 13.9%) is large but descriptive.
-* **One prompt per arm.** Each condition used a single prompt. A stronger statistician prompt, for example one that describes Benjamini–Hochberg explicitly, may recover more signals.
+* **The ledger and its prompt were tested together.** Stage 3's A3–A4 contrast changes the system prompt as well as the ledger, because A4 was kept identical to Stage 2. A ledger attached to the strong statistician prompt was not tested.
+* **Recall superiority is not supported.** Neither Stage 3 recall test rejected, and a statistician given the same statistics recovered more signals than SignalGuard. Stage 2's recall advantage over the statistician holds only for Stage 2's prompt.
+* **SQL-only environment.** Agents could run SQL but not code. With a Python interpreter, an agent can compute exact *p*-values, so part of the measured benefit of supplied statistics may be specific to SQL-only agents.
+* **Few prompts.** Stage 3 added one stronger statistician prompt; it recovered nothing on the smallest model.
 * **One synthetic schema, four models.** The confirmatory warehouses share a single credit schema designed by the authors, who also built the tracker. The results are conditional on four models, two of them from one model family.
 * **Real-data evidence is exploratory and weaker.** The real-data studies used a different gate (the library gate), did not separate the arms (Phase 2), and used scripted exploration (Phase 1). The search-breadth explanation for the difference is an uncontrolled comparison.
-* **No semantic-layer interface.** Agents queried a single clean table in raw SQL. We did not test a governed semantic layer (metric definitions, a dimension catalogue, join paths) as the query interface, so we cannot say whether such an interface changes how broadly agents search or how often they report noise.
-* **Binary outcomes and one known stratifier.** The confirmatory gate is implemented only for a binary outcome stratified by a single known macro driver (`vintage_quarter`): its per-stratum variance is binomial, and its effect-size floor is in units of default rate. Continuous, count, multi-class and time-to-event outcomes would need a different stratified test and floor. The library gate's ANOVA path handles continuous outcomes, but without stratification.
-* **Heuristic error control.** Both gates use *M*<sub>eff</sub> as a plug-in. There is no formal FWER or FDR guarantee for adaptively chosen, dependent hypotheses.
+* **No semantic-layer interface.** Agents queried a single clean table in raw SQL; a governed semantic layer was not tested as the query interface.
+* **Binary outcomes and one known stratifier.** The confirmatory gate handles only a binary outcome stratified by a single known driver (`vintage_quarter`), which was also named in every arm's prompt. Other outcome types, and unknown or mis-specified drivers, are untested. The library gate's ANOVA path handles continuous outcomes, but without stratification.
+* **Heuristic error control.** Both gates use *M*<sub>eff</sub> as a plug-in, with no formal FWER or FDR guarantee, and Stage 3 shows the confirmatory gate can certify noise early in a session.
 
-The paper's suggested follow-up is a short pre-registered stage that adds: a live arm that receives the ledger's *p*-values without multiplicity accounting; a stronger statistician prompt; a second schema or a real-data replication; and a direct manipulation of search breadth.
+**Next steps.** The Stage 3 pre-registration's other two modules (a search-breadth manipulation and a second schema) were not run. The next planned work is an estimator evaluation ([`paper/estimator_evaluation_plan.md`](paper/estimator_evaluation_plan.md)): replaying the 328 recorded streams through alternative gates at no API cost, fixing early certification, extending to other outcome types and unknown drivers, and only then a new pre-registered live study.
 
 ---
 
@@ -338,14 +386,15 @@ Prompted to apply Bonferroni, Opus overestimated its hypothesis count ($M_{\text
 
 All code, unit tests, datasets, cached transcripts, and figure scripts are in this repository. The paper source is [`paper/main.tex`](paper/main.tex).
 
-* **Phase 3 pre-registered confirmatory study (primary evidence):**
-  * [`paper/stage2_preregistration.md`](paper/stage2_preregistration.md): pre-registration protocol (v1.2.0), covering hypotheses, power analysis, exclusion/retry rules, and figure mapping.
+* **Phase 3 pre-registered confirmatory studies (primary evidence):**
+  * [`paper/stage2_preregistration.md`](paper/stage2_preregistration.md) and [`paper/stage3_preregistration.md`](paper/stage3_preregistration.md): pre-registration protocols (Stage 2 v1.2.0; Stage 3 Module A v1.0.0), covering hypotheses, power analyses, exclusion/retry rules, and figure mappings.
   * [`signalguard/deep_exploration_benchmark.py`](signalguard/deep_exploration_benchmark.py): synthetic warehouse generator, unredacted SQL session tracker (`UnredactedSQLSessionTracker`), live agent runner, holdout/DGP evaluator, and controller replay.
-  * [`scripts/run_deep_exploration_benchmark.py`](scripts/run_deep_exploration_benchmark.py): CLI runner with cost circuit breakers and cache resume (`--stage confirmatory`).
-  * [`scripts/analyze_stage2_confirmatory.py`](scripts/analyze_stage2_confirmatory.py): frozen confirmatory analysis (H1, H2, sensitivity analyses S1–S4).
-  * [`Data/stage2_live_cache.jsonl`](Data/stage2_live_cache.jsonl): all 120 confirmatory session transcripts with commit SHAs (frozen commit `64c6f29`). Summaries are in `Data/stage2_per_session.csv`, `Data/stage2_arm_summary.csv`, and `Data/stage2_controller_replay.csv`; results are in [`Data/stage2_confirmatory_results.md`](Data/stage2_confirmatory_results.md).
-  * [`scripts/generate_stage2_confirmatory_figure.py`](scripts/generate_stage2_confirmatory_figure.py): generates Figure 1 (`paper/figures/fig11_stage2_confirmatory.png`).
-  * [`notes/stage2_handoff/HANDOFF.md`](notes/stage2_handoff/HANDOFF.md): run log, interruptions, and protocol deviations.
+  * [`scripts/run_deep_exploration_benchmark.py`](scripts/run_deep_exploration_benchmark.py): CLI runner with cost circuit breakers and cache resume (`--stage confirmatory` and `--stage stage3`).
+  * [`scripts/analyze_stage2_confirmatory.py`](scripts/analyze_stage2_confirmatory.py) and [`scripts/analyze_stage3_confirmatory.py`](scripts/analyze_stage3_confirmatory.py): frozen confirmatory analysis scripts (Stage 2 H1/H2 and sensitivity analyses S1–S4; Stage 3 R1, M1–M3, and figure generation).
+  * [`Data/stage2_live_cache.jsonl`](Data/stage2_live_cache.jsonl) (120 Stage 2 transcripts, frozen commit `64c6f29`) and [`Data/stage3_live_cache.jsonl`](Data/stage3_live_cache.jsonl) (208 Stage 3 transcripts, frozen commit `ee3ff38`). Summaries are in `Data/stage2_per_session.csv`, `Data/stage2_arm_summary.csv`, `Data/stage2_controller_replay.csv`, `Data/stage3_per_session.csv`, `Data/stage3_arm_summary.csv`, and `Data/stage3_controller_replay.csv`; full reports are in [`Data/stage2_confirmatory_results.md`](Data/stage2_confirmatory_results.md) and [`Data/stage3_confirmatory_results.md`](Data/stage3_confirmatory_results.md).
+  * [`scripts/generate_stage2_confirmatory_figure.py`](scripts/generate_stage2_confirmatory_figure.py): generates Figure 1 (`paper/figures/fig11_stage2_confirmatory.png`); [`scripts/analyze_stage3_confirmatory.py`](scripts/analyze_stage3_confirmatory.py) generates Figure 2 as `Data/fig_s3_1_stage3_module_a.png` (copied to `paper/figures/fig12_stage3_module_a.png`).
+  * [`notes/stage2_handoff/HANDOFF.md`](notes/stage2_handoff/HANDOFF.md): Stage 2 run log, interruptions, and protocol deviations.
+  * [`paper/estimator_evaluation_plan.md`](paper/estimator_evaluation_plan.md), [`scripts/replay_estimator_gates.py`](scripts/replay_estimator_gates.py), and [`scripts/replay_equal_safety.py`](scripts/replay_equal_safety.py): exploratory follow-on estimator replay across all 328 recorded streams (`Data/estimator_replay_summary.md`, `Data/estimator_equal_safety_summary.md`).
 * **Phase 2 exploratory benchmark and live traces:**
   * [`signalguard/phase2_benchmark.py`](signalguard/phase2_benchmark.py): interactive multi-turn SQL agent runner, statistical arms (`unassisted`, `bonferroni`, `benjamini_hochberg`, `signalguard`), in-memory SQLite warehouse, and decoupled holdout evaluator.
   * [`scripts/run_phase2_stage1.py`](scripts/run_phase2_stage1.py): CLI runner for Google, Anthropic, and OpenAI models, with prompt caching and a persistent JSONL disk cache.

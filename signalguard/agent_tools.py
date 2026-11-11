@@ -90,7 +90,7 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                         "group_stds": {
                             "type": "array",
                             "items": {"type": "number"},
-                            "description": "Optional SQL STDDEV(y) per group for continuous metric ANOVA evaluation."
+                            "description": "SQL STDDEV_SAMP(y) per group. Required with group_counts and group_means."
                         },
                         "query_dimensions": {
                             "type": "array",
@@ -130,7 +130,7 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                         "group_stds": {
                             "type": "array",
                             "items": {"type": "number"},
-                            "description": "SQL STDDEV(y) per group."
+                            "description": "SQL STDDEV_SAMP(y) per group."
                         },
                         "hypotheses_in_batch": {
                             "type": "integer",
@@ -158,7 +158,7 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                             "type": "string"
                         }
                     },
-                    "required": ["group_counts", "group_means"]
+                    "required": ["group_counts", "group_means", "group_stds"]
                 }
             }
         },

@@ -1,5 +1,7 @@
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3]
 import sys, time
-sys.path.insert(0, r"C:\Users\eldri\Code\sampling_toolbox")
+sys.path.insert(0, str(ROOT))
 from signalguard.deep_exploration_benchmark import *
 wh = build_deep_exploration_warehouse("deep_confounded_null_mart", seed=43)
 tr = UnredactedSQLSessionTracker(wh, arm="signalguard_live")

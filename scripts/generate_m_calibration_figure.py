@@ -9,6 +9,7 @@ Maps:
   - Along Diagonal: SignalGuard Stateful Ledger (M_eff)
 """
 
+import os
 import json
 import re
 from pathlib import Path
@@ -20,7 +21,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 FIG_DIRS = [
     REPO_ROOT / "notebooks" / "figures",
     REPO_ROOT / "paper" / "figures",
-    Path("C:/Users/eldri/.gemini/antigravity/brain/6e68b223-65ab-4e9e-819c-1bcf8a5e51ce"),
 ]
 
 for fd in FIG_DIRS:
@@ -213,7 +213,10 @@ out_png = REPO_ROOT / "notebooks" / "figures" / "fig_m_calibration_prototype.png
 fig.savefig(out_png, dpi=300)
 fig.savefig(REPO_ROOT / "paper" / "figures" / "fig_m_calibration_prototype.png", dpi=300)
 
-brain_png = Path("C:/Users/eldri/.gemini/antigravity/brain/6e68b223-65ab-4e9e-819c-1bcf8a5e51ce/m_calibration_prototype.png")
-fig.savefig(brain_png, dpi=300)
+# Optional: also save a copy to a personal folder if SIGNALGUARD_EXTRA_FIGURE_DIR is set.
+_extra_dir = os.environ.get("SIGNALGUARD_EXTRA_FIGURE_DIR")
+if _extra_dir:
+    Path(_extra_dir).mkdir(parents=True, exist_ok=True)
+    fig.savefig(Path(_extra_dir) / "m_calibration_prototype.png", dpi=300)
 
-print(f"Generated prototype successfully at: {out_png} and {brain_png}")
+print(f"Generated prototype successfully at: {out_png}")
