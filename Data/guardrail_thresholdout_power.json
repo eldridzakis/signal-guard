@@ -1,0 +1,27 @@
+{
+  "bh_conditional": 0.3754446014504646,
+  "bh_level": 0.003445813172181111,
+  "bh_unconditional": 0.31341463414634146,
+  "cells": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+  ],
+  "dev_textbook_replicates": 328,
+  "k_expected": 2.75,
+  "k_queries": 641.8384146341464,
+  "pbar": 0.1533625,
+  "readings": {
+    "k1_lift": 0.7658800427603248,
+    "k1_unstrat": 0.8089100421085551,
+    "plan_lift": 0.6272101638452492,
+    "plan_unstrat": 0.6878038851904755,
+    "strict_lift": 0.12286724231632289,
+    "strict_unstrat": 0.17947579631246693
+  },
+  "verdict": "Readings above BH's conditional recall (0.375): plan rule (Bonferroni over expected certifications), planted lift; plan rule, unstratified expectation; K = 1, planted lift; K = 1, unstratified expectation. Readings at or below it: strict (Bonferroni over every query), planted lift; strict, unstratified expectation. The verdict depends on the multiplicity accounting, so the analytic check does not decide M2 alone.",
+  "z_plan": 2.092837798505774,
+  "z_strict": 3.781633782386143
+}

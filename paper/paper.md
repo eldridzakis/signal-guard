@@ -124,7 +124,7 @@ All 120 sessions completed and were analysed; no session met an exclusion criter
 
 **H2 is supported: SignalGuard's recall is non-inferior to the prompted statistician's.** Over the 12 (model, seed) pairs, the mean paired recall difference (SignalGuard − Statistician) was $+0.417$ (90% bootstrap CI $[0.319, 0.514]$; exact sign-flip $p = 2.4 \times 10^{-4}$ against the $-0.10$ margin). The pre-registered test is for non-inferiority only, so we do not claim superiority as a confirmatory result. Descriptively, however, the size of the difference is large: the prompted statistician achieves its null-mart safety by reporting almost nothing (12 findings across 12 signal sessions; 13.9% recall), whereas SignalGuard reaches the same 0/28 null-mart failure rate while recovering 55.6% of planted signals—more than the unassisted arm (50.0%)—with 74 of its 77 reports replicating out of sample.
 
-**Decision-time multiplicity amnesia.** The pre-registered operational measure of amnesia is the fraction of reported findings whose exploration $p$-value survives a Bonferroni threshold at the agent's own accumulated $M_{\text{evaluated}}$. Only 26% of unassisted findings pass, well below the pre-committed $0.80$ level at which we would have described the behaviour as implicit search-breadth accounting. SignalGuard's lower pass fraction than the statistician's (0.65 vs. 1.00) is expected: it certifies with correlation-aware BH over $M_{\text{eff}}$ rather than Bonferroni over $M_{\text{evaluated}}$. Retrospective self-reports in the unassisted arm were miscalibrated in both directions. Of the 34 debriefs with a usable count, 17 fell below $0.5\times M_{\text{evaluated}}$ and 6 above $2\times$. The direction depended on the model: median $M_{\text{self}}/M_{\text{evaluated}}$ was 0.11 for `gpt-6.1-sol` and 0.13 for `gemini-3.5-flash-lite` (undercounting), but about $30\times$ for `claude-sonnet-5-5`, whose debriefs claimed thousands of hypotheses against roughly 100 evaluated (overcounting), and 0.82 for `claude-opus-5-5`. Five Sonnet debriefs gave no count even after the single permitted repair prompt, and one Sol debrief returned $-1$ ("unknown"). As pre-registered, we treat these Stage B counts as retrospective perceptions, not as the causal mechanism: they were elicited after the findings were frozen.
+**Decision-time multiplicity amnesia.** The pre-registered operational measure of amnesia is the fraction of reported findings whose exploration $p$-value survives a Bonferroni threshold at the agent's own accumulated $M_{\text{evaluated}}$. Only 26% of unassisted findings pass (23.5% under the corrected counter of Section 3.8), well below the pre-committed $0.80$ level at which we would have described the behaviour as implicit search-breadth accounting. SignalGuard's lower pass fraction than the statistician's (0.65 vs. 1.00) is expected: it certifies with correlation-aware BH over $M_{\text{eff}}$ rather than Bonferroni over $M_{\text{evaluated}}$. Retrospective self-reports in the unassisted arm were miscalibrated in both directions. Of the 34 debriefs with a usable count, 17 fell below $0.5\times M_{\text{evaluated}}$ and 6 above $2\times$. The direction depended on the model: median $M_{\text{self}}/M_{\text{evaluated}}$ was 0.11 for `gpt-6.1-sol` and 0.13 for `gemini-3.5-flash-lite` (undercounting), but about $30\times$ for `claude-sonnet-5-5`, whose debriefs claimed thousands of hypotheses against roughly 100 evaluated (overcounting), and 0.82 for `claude-opus-5-5`. Five Sonnet debriefs gave no count even after the single permitted repair prompt, and one Sol debrief returned $-1$ ("unknown"). As pre-registered, we treat these Stage B counts as retrospective perceptions, not as the causal mechanism: they were elicited after the findings were frozen.
 
 ### 3.4 Matched-Stream Controller Replay
 
@@ -141,7 +141,7 @@ To separate the statistical rule from the agent's exploration, six controllers w
 | `saffron` | 2/84 | 69.1% | 4.7% | 61.1% | 48.6% | 0.559 |
 | **`signalguard_replay`** | 4/84 | 10.1% | 5.0% | 2.6% | **51.4%** | **0.623** |
 
-*Null failures count streams with $\ge 1$ certified finding on the null mart. Pooled holdout FDR weights by number of reports; mean per-stream FDR weights each stream equally. Recall and F1 are on the multi-signal streams.*
+*Null failures count streams with $\ge 1$ certified finding on the null mart. Pooled holdout FDR weights by number of reports; mean per-stream FDR weights each stream equally. Recall and F1 are on the multi-signal streams. Values use the frozen tracker; Section 3.8 gives the corrected counts.*
 
 Among the controllers that keep null-stream failures at or below 5%, the SignalGuard replay has the highest unique-signal recall (51.4%) and signal F1 (0.623); raw Bonferroni and prefix-BH are more conservative on the null streams but recover fewer signals (36.6% and 48.6%). The gap between pooled and per-stream FDR for `lord_plusplus` and `saffron` reflects cascades: in the few streams where these alpha-wealth controllers make an early rejection, the recovered wealth funds hundreds of further rejections (1,067 SAFFRON reports on the null mart came from just 2 streams). Their per-stream error rates are low, but when they fail, they fail at scale. The live `signalguard_live` arm outperforms its own offline replay (0/28 null failures, 55.6% recall) because the ledger changes what the agent explores next, which a replay of fixed streams cannot capture.
 
@@ -187,7 +187,7 @@ Stage 2 left a tool confound open: the SignalGuard arm received computed stratif
 ![Figure 2: Stage 3 pre-registered figure](figures/fig12_stage3_module_a.png)
 *Figure 2: Stage 3 pre-registered figure (208 live sessions). (A) Null-mart failure rate and (B) unique planted-signal recall for the A1–A4 ladder; bars are pooled with 95% intervals, points are per model.*
 
-**Amnesia replicated.** R1 was rejected, and the model-stratified sensitivity test agrees ($p = 2.9 \times 10^{-6}$). Unassisted `claude-sonnet-5-5` and `gemini-3.5-flash-lite` failed 7 of 7 null sessions, `gpt-6.1-sol` 5 of 7, and `claude-opus-5-5` 2 of 7. Only 43% of unassisted findings survived a Bonferroni threshold at the agent's own $M_{\text{evaluated}}$.
+**Amnesia replicated.** R1 was rejected, and the model-stratified sensitivity test agrees ($p = 2.9 \times 10^{-6}$). Unassisted `claude-sonnet-5-5` and `gemini-3.5-flash-lite` failed 7 of 7 null sessions, `gpt-6.1-sol` 5 of 7, and `claude-opus-5-5` 2 of 7. Only 43% of unassisted findings survived a Bonferroni threshold at the agent's own $M_{\text{evaluated}}$ (36% under the corrected counter; Section 3.8).
 
 **The ledger's added value is not demonstrated.** Neither M1 nor M2 was rejected. A3 was close to SignalGuard on safety and higher on recall: the 90% bootstrap interval for the mean paired recall difference (A4 − A3) is $[-0.19, -0.04]$, which excludes zero in A3's favour. That direction was not a pre-registered test, so it is descriptive, and under the pre-registered interpretation rules the outcome is classified as inconclusive about the ledger's added value. The descriptive evidence points to the computed stratified statistics as the main source of the benefit observed in Stage 2. Agents given the table also counted their hypotheses accurately (median self-reported $M$ / $M_{\text{evaluated}}$ = 1.00), although the table's de-duplicated rows make counting easier. SignalGuard remained the most precise arm per reported finding (pooled holdout FDR 3.0% vs. 8.7%), but it reported fewer findings.
 
@@ -219,17 +219,35 @@ Stage 2 left a tool confound open: the SignalGuard arm received computed stratif
 
 The ledger did not make sessions more expensive. It adds input tokens, but SignalGuard sessions produced fewer output tokens than unassisted ones and cost slightly less on average in both studies. Each study can be replicated for under \$50.
 
+### 3.8 Post-Hoc Audit of the Hypothesis Counter
+
+After both studies were complete, an audit of the session tracker found four defects in how it counted evaluated hypotheses:
+* pairwise unpivot queries were recognised only by exact column names, so some were not counted;
+* subgroup masks for a single-branch `GROUP BY` ignored a top-level `WHERE` filter and aliased, boolean or `CASE` keys;
+* `UNION` segment labels were not resolved through their branch's `WHERE`;
+* a `WHERE` that could not be honoured produced masks for the wrong rows.
+
+The corrected tracker also counts `CASE`, boolean and `OR`-defined groups as hypotheses, which is broader than the frozen definition's dimension=level conjunctions. All 328 sessions were re-scored under the frozen and the corrected trackers (`Data/tracker_audit_summary.md`). **The values reported elsewhere in this paper are the pre-registered, as-run values from the frozen tracker**, which is preserved at the frozen-commit tags; the corrected tracker is on the main branch.
+
+* **Pre-registered endpoints are unchanged.** Reported findings, null-mart failures and unique-signal recall are identical in all 328 sessions, so H1, H2, R1 and M1–M3 are unaffected.
+* **Search breadth was under-counted.** $M_{\text{evaluated}}$ rises in 36 sessions, mostly by about 4,200 hypotheses from previously uncounted pairwise unpivots, and falls by 2–6 in 8. The unassisted Stage 2 median rises from 154 to 2,211 (mean 1,324 to 2,243), and the Stage 3 mean from 938 to 1,606.
+* **Decision-time amnesia is stronger.** The fraction of unassisted findings surviving Bonferroni at the agent's own search breadth falls from 26% to 23.5% in Stage 2 and from 43% to 36% in Stage 3.
+* **Controller replays shift slightly.** Stage 2 null-stream failures become 6 (SignalGuard replay), 5 (LORD++), 3 (SAFFRON) and 69 (naive) of 84, against 4, 3, 2 and 67 in Table 2. Mean recall changes by at most 0.015.
+* **What agents saw.** Because the frozen tracker ignored a `WHERE` when building `GROUP BY` subgroups, the per-subgroup statistics shown live to the two arms that received them described unfiltered subgroups on filtered queries: 15 queries in 4 SignalGuard sessions across both studies, and 5 queries in 3 Stage 3 A3 sessions, about 1–3% of those arms' `GROUP BY` queries.
+
+Every correction strengthens the evidence for multiplicity amnesia, and no conclusion of the paper changes.
+
 ---
 
 ## 4. Exploratory Evidence on Real-World Data
 
-Two benchmarks on real data (Lending Club loans, King County housing, and UCI Bank Marketing) preceded the confirmatory design. Both used the library gate. They are reported in full in Appendix B, and summarized here because they bear on external validity.
+Two benchmarks on real data (Lending Club loans [[36]](#ref-36), King County housing [[37]](#ref-37), and UCI Bank Marketing [[38]](#ref-38), [[39]](#ref-39)) preceded the confirmatory design. Both used the library gate. They are reported in full in Appendix B, and summarized here because they bear on external validity.
 
 **Free exploration on real data (Phase 2).** In 240 sessions, five models (`claude-sonnet-5-5`, `gpt-6.1-sol`, `gemini-3.5-flash-lite`, `gpt-6-luna`, `claude-haiku-5-5`) wrote their own SQL for up to 8 turns across four tasks and three seeds. Reported findings were audited on decoupled holdouts with no small-cell rule shared with the gate. The four arms were unassisted, sequential Bonferroni, online prefix Benjamini–Hochberg, and SignalGuard. Mean empirical FDR was 14.1% unassisted, 14.9% Bonferroni, 11.9% prefix-BH, and 10.4% SignalGuard, but the cluster-bootstrap intervals overlap. Per-model results are mixed: unassisted agents had a higher Discovery F1 than SignalGuard for four of the five models. On the real-data null task, a flat A/B test, false findings were rare in every arm: 4 unassisted, 4 Bonferroni, 3 prefix-BH, and 1 SignalGuard, each across 15 sessions. Phase 2 therefore does not separate the arms.
 
 **Why the effect is smaller here: a hypothesis.** Phase 2 did not reproduce the confirmatory study's large null-mart failure rate (18 of 28 unassisted sessions). The two designs differ in ways that limit how many hypotheses an unassisted agent evaluates:
 * **Search space.** The confirmatory mart offers 17 searchable dimensions and allows up to 18 turns, against 8 in Phase 2.
-* **Query form and breadth.** Phase 2's contrast-aware protocol steered agents toward two-group contrasts, while confirmatory agents were free to run wide multi-dimension scans. Unassisted Phase 2 sessions examined a median of 26 groups (mean 34, summing the groups returned by each query). Unassisted confirmatory sessions ran a similar number of queries (median 8) but evaluated a median of 154 subgroup hypotheses (mean 1,324, driven by wide scans). The two counts are defined slightly differently, but the gap is large.
+* **Query form and breadth.** Phase 2's contrast-aware protocol steered agents toward two-group contrasts, while confirmatory agents were free to run wide multi-dimension scans. Unassisted Phase 2 sessions examined a median of 26 groups (mean 34, summing the groups returned by each query). Unassisted confirmatory sessions ran a similar number of queries (median 8) but evaluated a median of 154 subgroup hypotheses (mean 1,324, driven by wide scans; 2,211 and 2,243 under the corrected counter of Section 3.8). The two counts are defined slightly differently, but the gap is large.
 * **Shallow exploration.** Within Phase 2, the shallowest explorer (unassisted `claude-haiku-5-5`, 3.4 queries per session) kept a low FDR (8.3%) by reporting the first macro-level dimensions it tested.
 
 Together these suggest that multiplicity amnesia matters in proportion to the breadth of an agent's search. The comparison is uncontrolled, however: the datasets, models, gates, and prompts also differ. We treat it as a hypothesis for the follow-up study (Section 8).
@@ -254,7 +272,7 @@ Together these suggest that multiplicity amnesia matters in proportion to the br
 ### 6.1 What the Evidence Does and Does Not Show
 
 Taken together, the studies support three conclusions of different strength.
-1. **Unassisted agents do not track multiplicity (confirmatory, replicated).** In both pre-registered studies, unassisted agents reported noise in most null sessions (18 of 28, then 21 of 28), and only 26% and 43% of their findings survived Bonferroni at their own search breadth (Section 3). Phase 2 points the same way (14.1% mean FDR overall, up to 25.0% for some models) but does not separate the arms statistically.
+1. **Unassisted agents do not track multiplicity (confirmatory, replicated).** In both pre-registered studies, unassisted agents reported noise in most null sessions (18 of 28, then 21 of 28), and only 26% and 43% of their findings survived Bonferroni at their own search breadth (23.5% and 36% under the corrected counter; Section 3). Phase 2 points the same way (14.1% mean FDR overall, up to 25.0% for some models) but does not separate the arms statistically.
 2. **Correctly stratified statistics provide most of the benefit (confirmatory, with descriptive support).** In Stage 3, a statistician given the per-subgroup stratified statistics, but no ledger, was about as safe as SignalGuard and recovered more planted signals; the pre-registered tests of the ledger's added value did not reject (Section 3.6). The ledger remains useful for audit, because it records $M_{\text{evaluated}}$ independently of the agent, and it gave the lowest per-finding FDR, but its benefit to the agent's decisions is not demonstrated.
 3. **The choice among corrections matters less than having stratified statistics and some correction (exploratory).** In Phase 2, the `benjamini_hochberg` arm re-applies step-up ranking over the observed prefix of contrast $p$-values at each turn. It achieved pooled precision similar to SignalGuard's (92.1%, 105 of 114 verified). In the Stage 2 matched-stream replay, prefix-BH and raw Bonferroni both held null-stream failures to 1 of 84, slightly fewer than the SignalGuard replay (4 of 84), while recovering fewer planted signals.
 
@@ -313,7 +331,7 @@ Agents that explore warehouses through SQL generate and select among many hypoth
 
 **Use of AI assistance.** The author used AI assistants (Anthropic's Claude) for software development, analysis scripting, literature searching, and drafting and editing of the manuscript. The author designed the studies, reviewed all code, analyses and text, and takes full responsibility for the content.
 
-**Data and code availability.** Code, analysis scripts, both pre-registrations, all session transcripts and per-session results are available at https://github.com/eldridzakis/signal-guard. The frozen code commits are tagged `stage2-frozen`, `stage3-moduleA-frozen` and `stage3-moduleA-registered`; data are under `Data/`.
+**Data and code availability.** Code, analysis scripts, both pre-registrations, all session transcripts and per-session results are available at https://github.com/eldridzakis/signal-guard. The public repository holds cleaned snapshots of the private development repository, one per cited commit; the frozen code commits are tagged `stage2-frozen`, `stage3-moduleA-frozen` and `stage3-moduleA-registered`, and data are under `Data/`. Commit hashes and pull-request numbers in this paper and in the per-session data refer to the private repository; `PROVENANCE.md` maps each commit to its public snapshot. The snapshots omit only notebooks from the author's earlier work that contain third-party material, and two drafting files. The private repository is available to reviewers on request.
 
 ---
 
@@ -424,6 +442,18 @@ Agents that explore warehouses through SQL generate and select among many hypoth
 
 <a id="ref-35"></a>
 35. Google Cloud, "The AI.KEY_DRIVERS function," BigQuery documentation, https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-key-drivers, accessed November 2026.
+
+<a id="ref-36"></a>
+36. LendingClub Corporation, "LendingClub loan data (LoanStats files)," public loan-level data; this study uses a cleaned subset of loans issued 2007–2014, described in `Data/SOURCES.md`.
+
+<a id="ref-37"></a>
+37. harlfoxem, "House Sales in King County, USA," Kaggle, https://www.kaggle.com/datasets/harlfoxem/housesalesprediction.
+
+<a id="ref-38"></a>
+38. S. Moro, P. Rita, and P. Cortez, "Bank Marketing," UCI Machine Learning Repository, 2014, https://doi.org/10.24432/C5K306 (CC BY 4.0).
+
+<a id="ref-39"></a>
+39. S. Moro, P. Cortez, and P. Rita, "A Data-Driven Approach to Predict the Success of Bank Telemarketing," *Decision Support Systems*, vol. 62, pp. 22–31, 2014.
 ---
 
 ## Appendix A: Statistical Foundations of the Library Gate

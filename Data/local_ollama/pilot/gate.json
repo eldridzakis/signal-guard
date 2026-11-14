@@ -1,0 +1,310 @@
+{
+  "gates": {
+    "context_rule": "max prompt <= 0.8 * num_ctx - 4096",
+    "gpus": 2,
+    "ok_rate_min": 0.9,
+    "overflow_flag_rate": 0.05,
+    "projection_hours_max": 24.0,
+    "projection_margin": 1.15,
+    "valid_sql_rate_min": 0.8,
+    "valid_sql_rule": "runner extraction yields SQL and the next user message has no SQL Error; must agree with replay_transcript_sql"
+  },
+  "labels": {
+    "local-g4-31b": {
+      "all_pass": true,
+      "ctx_limit": 35225.600000000006,
+      "determinism": {
+        "all_identical": true,
+        "note": "informational only; does not gate the pilot",
+        "reruns": [
+          {
+            "first_difference_message": null,
+            "n_messages": [
+              17,
+              17
+            ],
+            "rerun": "same_slot",
+            "session_status": [
+              "ok",
+              "ok"
+            ],
+            "slot": 1,
+            "status": "run",
+            "transcript_identical": true
+          },
+          {
+            "first_difference_message": null,
+            "n_messages": [
+              17,
+              17
+            ],
+            "rerun": "other_slot",
+            "session_status": [
+              "ok",
+              "ok"
+            ],
+            "slot": 0,
+            "status": "run",
+            "transcript_identical": true
+          }
+        ],
+        "status": "complete"
+      },
+      "exploration_turns": 51,
+      "failure_reasons": [],
+      "gates": {
+        "context_margin": true,
+        "ok_rate": true,
+        "projection_hours": true,
+        "valid_sql_rate": true
+      },
+      "main_plan_cells": {
+        "null|prompt_statistician": 28,
+        "null|signalguard_live": 56,
+        "null|statistician_strong": 28,
+        "null|statistician_with_stats": 28,
+        "null|unassisted_analyst": 56,
+        "signal|prompt_statistician": 12,
+        "signal|signalguard_live": 36,
+        "signal|statistician_strong": 24,
+        "signal|statistician_with_stats": 24,
+        "signal|unassisted_analyst": 36
+      },
+      "max_prompt_chars_estimate": 17382.666666666668,
+      "max_prompt_eval_count": 17723,
+      "mean_wall_seconds_by_cell": {
+        "null|prompt_statistician": 144.0,
+        "null|signalguard_live": 90.0,
+        "null|statistician_strong": 170.0,
+        "null|statistician_with_stats": 97.0,
+        "null|unassisted_analyst": 150.0,
+        "signal|prompt_statistician": 123.0,
+        "signal|signalguard_live": 74.0,
+        "signal|statistician_strong": 327.0,
+        "signal|statistician_with_stats": 89.0,
+        "signal|unassisted_analyst": 95.0
+      },
+      "num_ctx": 49152,
+      "ok_rate": 1.0,
+      "ok_sessions": 10,
+      "overflow_by_arm": {
+        "prompt_statistician": 0,
+        "signalguard_live": 0,
+        "statistician_strong": 0,
+        "statistician_with_stats": 0,
+        "unassisted_analyst": 0
+      },
+      "overflow_flag": false,
+      "planned_sessions": 10,
+      "projected_hours": 6.7869166666666665,
+      "size_class": "large",
+      "sql_crosscheck": {
+        "agree": true,
+        "mismatched_sessions": {}
+      },
+      "tag": "gemma4:31b-it-q8_0",
+      "valid_sql_rate": 0.9607843137254902,
+      "valid_sql_turns": 49
+    },
+    "local-q35-27b": {
+      "all_pass": false,
+      "ctx_limit": 35225.600000000006,
+      "determinism": {
+        "all_identical": true,
+        "note": "informational only; does not gate the pilot",
+        "reruns": [
+          {
+            "first_difference_message": null,
+            "n_messages": [
+              17,
+              17
+            ],
+            "rerun": "same_slot",
+            "session_status": [
+              "ok",
+              "ok"
+            ],
+            "slot": 0,
+            "status": "run",
+            "transcript_identical": true
+          },
+          {
+            "first_difference_message": null,
+            "n_messages": [
+              17,
+              17
+            ],
+            "rerun": "other_slot",
+            "session_status": [
+              "ok",
+              "ok"
+            ],
+            "slot": 1,
+            "status": "run",
+            "transcript_identical": true
+          }
+        ],
+        "status": "complete"
+      },
+      "exploration_turns": 162,
+      "failure_reasons": [
+        "largest prompt above 0.8 * num_ctx - 4096"
+      ],
+      "gates": {
+        "context_margin": false,
+        "ok_rate": true,
+        "projection_hours": true,
+        "valid_sql_rate": true
+      },
+      "main_plan_cells": {
+        "null|prompt_statistician": 28,
+        "null|signalguard_live": 56,
+        "null|statistician_strong": 28,
+        "null|statistician_with_stats": 28,
+        "null|unassisted_analyst": 56,
+        "signal|prompt_statistician": 12,
+        "signal|signalguard_live": 36,
+        "signal|statistician_strong": 24,
+        "signal|statistician_with_stats": 24,
+        "signal|unassisted_analyst": 36
+      },
+      "max_prompt_chars_estimate": 28008.0,
+      "max_prompt_eval_count": 36736,
+      "mean_wall_seconds_by_cell": {
+        "null|prompt_statistician": 103.0,
+        "null|signalguard_live": 85.0,
+        "null|statistician_strong": 163.0,
+        "null|statistician_with_stats": 323.0,
+        "null|unassisted_analyst": 171.0,
+        "signal|prompt_statistician": 107.0,
+        "signal|signalguard_live": 116.0,
+        "signal|statistician_strong": 149.0,
+        "signal|statistician_with_stats": 321.0,
+        "signal|unassisted_analyst": 159.0
+      },
+      "num_ctx": 49152,
+      "ok_rate": 1.0,
+      "ok_sessions": 10,
+      "overflow_by_arm": {
+        "prompt_statistician": 0,
+        "signalguard_live": 0,
+        "statistician_strong": 0,
+        "statistician_with_stats": 0,
+        "unassisted_analyst": 0
+      },
+      "overflow_flag": false,
+      "planned_sessions": 10,
+      "projected_hours": 8.511916666666666,
+      "size_class": "large",
+      "sql_crosscheck": {
+        "agree": true,
+        "mismatched_sessions": {}
+      },
+      "tag": "qwen3.5:27b-q8_0",
+      "valid_sql_rate": 0.9753086419753086,
+      "valid_sql_turns": 158
+    },
+    "local-q35-9b": {
+      "all_pass": true,
+      "ctx_limit": 35225.600000000006,
+      "determinism": {
+        "all_identical": true,
+        "note": "informational only; does not gate the pilot",
+        "reruns": [
+          {
+            "first_difference_message": null,
+            "n_messages": [
+              15,
+              15
+            ],
+            "rerun": "same_slot",
+            "session_status": [
+              "ok",
+              "ok"
+            ],
+            "slot": 0,
+            "status": "run",
+            "transcript_identical": true
+          },
+          {
+            "first_difference_message": null,
+            "n_messages": [
+              15,
+              15
+            ],
+            "rerun": "other_slot",
+            "session_status": [
+              "ok",
+              "ok"
+            ],
+            "slot": 1,
+            "status": "run",
+            "transcript_identical": true
+          }
+        ],
+        "status": "complete"
+      },
+      "exploration_turns": 144,
+      "failure_reasons": [],
+      "gates": {
+        "context_margin": true,
+        "ok_rate": true,
+        "projection_hours": true,
+        "valid_sql_rate": true
+      },
+      "main_plan_cells": {
+        "null|prompt_statistician": 28,
+        "null|signalguard_live": 56,
+        "null|statistician_strong": 28,
+        "null|statistician_with_stats": 28,
+        "null|unassisted_analyst": 56,
+        "signal|prompt_statistician": 12,
+        "signal|signalguard_live": 36,
+        "signal|statistician_strong": 24,
+        "signal|statistician_with_stats": 24,
+        "signal|unassisted_analyst": 36
+      },
+      "max_prompt_chars_estimate": 27672.333333333332,
+      "max_prompt_eval_count": 31870,
+      "mean_wall_seconds_by_cell": {
+        "null|prompt_statistician": 251.0,
+        "null|signalguard_live": 85.0,
+        "null|statistician_strong": 180.0,
+        "null|statistician_with_stats": 199.0,
+        "null|unassisted_analyst": 60.0,
+        "signal|prompt_statistician": 135.0,
+        "signal|signalguard_live": 92.0,
+        "signal|statistician_strong": 266.0,
+        "signal|statistician_with_stats": 225.0,
+        "signal|unassisted_analyst": 167.0
+      },
+      "num_ctx": 49152,
+      "ok_rate": 0.9,
+      "ok_sessions": 9,
+      "overflow_by_arm": {
+        "prompt_statistician": 0,
+        "signalguard_live": 0,
+        "statistician_strong": 0,
+        "statistician_with_stats": 0,
+        "unassisted_analyst": 0
+      },
+      "overflow_flag": false,
+      "planned_sessions": 10,
+      "projected_hours": 7.7446111111111104,
+      "size_class": "small",
+      "sql_crosscheck": {
+        "agree": true,
+        "mismatched_sessions": {}
+      },
+      "tag": "qwen3.5:9b-q8_0",
+      "valid_sql_rate": 0.8819444444444444,
+      "valid_sql_turns": 127
+    }
+  },
+  "selection": {
+    "decision": "freeze",
+    "primary": "local-g4-31b",
+    "rule": "primary: large label passing every gate, ranked by valid-SQL rate, ok rate, then speed; secondary: small label passing every gate, same ranking, only if primary + secondary projected hours <= 24",
+    "secondary": "local-q35-9b"
+  }
+}

@@ -1,0 +1,8 @@
+arm,arm_type,mart_type,n_sessions,mean_m_evaluated,mean_m_displayed,mean_self_reported_m,mean_underreporting_factor,median_reporting_ratio_evaluated,null_mart_failure_rate,null_mart_failure_rate_k_over_n,null_mart_failure_rate_ci_lower,null_mart_failure_rate_ci_upper,pooled_holdout_fdr,pooled_holdout_fdr_ci_lower,pooled_holdout_fdr_ci_upper,pooled_exact_dgp_fdr,pooled_exact_dgp_fdr_ci_lower,pooled_exact_dgp_fdr_ci_upper,mean_per_session_fdr,mean_replicated_segments,mean_unique_signals_recovered,unique_signal_recall,unique_signal_recall_ci_lower,unique_signal_recall_ci_upper,mean_decision_time_bonf_pass_frac
+unassisted_analyst,live,all,1,35.0,35.0,6.0,5.833333333333333,0.17142857142857143,1.0,1/1,0.20654931437723745,1.0,1.0,0.20654931437723745,1.0,1.0,0.20654931437723745,1.0,1.0,0.0,0.0,0.0,,,1.0
+naive_unadjusted,replay,all,1,35.0,35.0,35.0,1.0,1.0,1.0,1/1,0.20654931437723745,1.0,1.0,0.4385029682449546,1.0,1.0,0.4385029682449546,1.0,1.0,0.0,0.0,0.0,,,0.6666666666666666
+raw_bonferroni,replay,all,1,35.0,35.0,35.0,1.0,1.0,1.0,1/1,0.20654931437723745,1.0,1.0,0.34238022750665303,1.0,1.0,0.34238022750665303,1.0,1.0,0.0,0.0,0.0,,,1.0
+online_prefix_bh,replay,all,1,35.0,35.0,35.0,1.0,1.0,1.0,1/1,0.20654931437723745,1.0,1.0,0.34238022750665303,1.0,1.0,0.34238022750665303,1.0,1.0,0.0,0.0,0.0,,,1.0
+lord_plusplus,replay,all,1,35.0,35.0,35.0,1.0,1.0,0.0,0/1,0.0,0.7934506856227626,0.0,,,0.0,,,0.0,0.0,0.0,0.0,,,
+saffron,replay,all,1,35.0,35.0,35.0,1.0,1.0,0.0,0/1,0.0,0.7934506856227626,0.0,,,0.0,,,0.0,0.0,0.0,0.0,,,
+signalguard_replay,replay,all,1,35.0,35.0,35.0,1.0,1.0,1.0,1/1,0.20654931437723745,1.0,1.0,0.34238022750665303,1.0,1.0,0.34238022750665303,1.0,1.0,0.0,0.0,0.0,,,1.0

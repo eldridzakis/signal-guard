@@ -1,0 +1,36 @@
+{
+  "original_slot": 1,
+  "reruns": [
+    {
+      "first_difference_message": null,
+      "n_messages": [
+        17,
+        17
+      ],
+      "rerun": "same_slot",
+      "session_status": [
+        "ok",
+        "ok"
+      ],
+      "slot": 1,
+      "status": "run",
+      "transcript_identical": true
+    },
+    {
+      "first_difference_message": null,
+      "n_messages": [
+        17,
+        17
+      ],
+      "rerun": "other_slot",
+      "session_status": [
+        "ok",
+        "ok"
+      ],
+      "slot": 0,
+      "status": "run",
+      "transcript_identical": true
+    }
+  ],
+  "session_key": "local-g4-31b__deep_confounded_null_mart__seed90__unassisted_analyst__turns18"
+}

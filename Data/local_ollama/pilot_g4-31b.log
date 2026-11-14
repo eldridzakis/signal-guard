@@ -1,0 +1,134 @@
+Loaded 0 existing session traces from cache: C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\slot1\pilot_live_cache.jsonl
+[1/10] Executing: local-g4-31b__deep_confounded_null_mart__seed90__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=8, M_act=46, Self_M=6, cost=$0.0000 (cum=$0.0000)
+[2/10] Executing: local-g4-31b__deep_confounded_null_mart__seed90__prompt_statistician__turns18 ...
+    -> Done: status=ok, calls=6, M_act=28, Self_M=28, cost=$0.0000 (cum=$0.0000)
+[3/10] Executing: local-g4-31b__deep_confounded_null_mart__seed90__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=5, M_act=73, Self_M=204, cost=$0.0000 (cum=$0.0000)
+[4/10] Executing: local-g4-31b__deep_confounded_null_mart__seed90__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=6, M_act=1076, Self_M=1121, cost=$0.0000 (cum=$0.0000)
+[5/10] Executing: local-g4-31b__deep_confounded_null_mart__seed90__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=6, M_act=124, Self_M=124, cost=$0.0000 (cum=$0.0000)
+[6/10] Executing: local-g4-31b__deep_seeded_multisignal_mart__seed90__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=6, M_act=110, Self_M=6, cost=$0.0000 (cum=$0.0000)
+[7/10] Executing: local-g4-31b__deep_seeded_multisignal_mart__seed90__prompt_statistician__turns18 ...
+    -> Done: status=ok, calls=6, M_act=304, Self_M=86, cost=$0.0000 (cum=$0.0000)
+[8/10] Executing: local-g4-31b__deep_seeded_multisignal_mart__seed90__statistician_strong__turns18 ...
+    -> Done: status=ok, calls=10, M_act=117, Self_M=124, cost=$0.0000 (cum=$0.0000)
+[9/10] Executing: local-g4-31b__deep_seeded_multisignal_mart__seed90__statistician_with_stats__turns18 ...
+    -> Done: status=ok, calls=4, M_act=141, Self_M=141, cost=$0.0000 (cum=$0.0000)
+[10/10] Executing: local-g4-31b__deep_seeded_multisignal_mart__seed90__signalguard_live__turns18 ...
+    -> Done: status=ok, calls=4, M_act=130, Self_M=130, cost=$0.0000 (cum=$0.0000)
+
+==========================================================================================
+PATH 2 BENCHMARK RESULTS SUMMARY
+==========================================================================================
+
+### Table 1: Cognitive Calibration by (Model, Arm)
+| Model                  | Arm                  | N    | Queries | M_actual | Self_M | Rep. Ratio |
+|------------------------|----------------------|------|---------|----------|--------|------------|
+| local-g4-31b           | prompt_statistician  | 2    | 5.0     | 166.0    | 57.0   | 0.64       |
+| local-g4-31b           | signalguard_live     | 2    | 4.0     | 127.0    | 127.0  | 1.00       |
+| local-g4-31b           | statistician_strong  | 2    | 6.5     | 95.0     | 164.0  | 1.93       |
+| local-g4-31b           | statistician_with_stats | 2    | 4.0     | 608.5    | 631.0  | 1.02       |
+| local-g4-31b           | unassisted_analyst   | 2    | 5.0     | 78.0     | 6.0    | 0.09       |
+
+### Table 2: Statistical Discovery & Error Control by Live Arm
+| Arm                    | N    | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|------|-------------|---------------|-----------|--------|--------|
+| prompt_statistician    | 2    | 0.0%        | 0.0%          | 0.0%      | 0.0%   | 0.000  |
+| signalguard_live       | 2    | 25.0%       | 0.0%          | 0.0%      | 8.3%   | 0.143  |
+| statistician_strong    | 2    | 0.0%        | 0.0%          | 0.0%      | 8.3%   | 0.143  |
+| statistician_with_stats | 2    | 0.0%        | 0.0%          | 0.0%      | 8.3%   | 0.143  |
+| unassisted_analyst     | 2    | 75.0%       | 75.0%         | 100.0%    | 0.0%   | 0.000  |
+
+### Table 3: Matched-Stream $0 Replay Controllers
+| Controller             | Streams | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|---------|-------------|---------------|-----------|--------|--------|
+| lord_plusplus          | 10      | 0.0%        | 0.0%          | 0.0%      | 1.7%   | 0.029  |
+| naive_unadjusted       | 10      | 45.4%       | 35.4%         | 70.0%     | 6.7%   | 0.100  |
+| online_prefix_bh       | 10      | 0.0%        | 0.0%          | 0.0%      | 3.3%   | 0.057  |
+| raw_bonferroni         | 10      | 0.0%        | 0.0%          | 0.0%      | 3.3%   | 0.057  |
+| saffron                | 10      | 0.0%        | 0.0%          | 0.0%      | 1.7%   | 0.029  |
+| signalguard_replay     | 10      | 0.0%        | 0.0%          | 0.0%      | 3.3%   | 0.057  |
+
+### Table 4: Resource Telemetry & Exact Measured Spend
+  - Total Sessions in Summary : 10
+  - Total LLM Calls           : 61
+  - Total Input Tokens        : 315,005
+  - Total Cached Tokens       : 0
+  - Total Output Tokens       : 22,106
+  - Total Measured Spend (USD): $0.0000
+  - Per-Session CSV Saved To  : C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\slot1\pilot_per_session.csv
+  - Replay CSV Saved To       : C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\slot1\pilot_controller_replay.csv
+  - Arm Summary CSV Saved To  : C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\slot1\pilot_arm_summary.csv
+
+### Table 5: Arm Summary with Wilson 95% Confidence Intervals
+| Arm                    | Type   | N   | Null Fail (k/n) | Null Fail 95% CI   | Pooled FDR  | FDR 95% CI       | Recall  | Recall 95% CI    | Dec-Time Bonf |
+|------------------------|--------|-----|-----------------|--------------------|-------------|------------------|---------|------------------|---------------|
+| unassisted_analyst     | live   | 2   | 1/1             | [20.7%, 100.0%]    | 66.7%       | [20.8%, 93.9%]   | 0.0%    | [0.0%, 39.0%]    | 0.0%          |
+| prompt_statistician    | live   | 2   | 0/1             | [0.0%, 79.3%]      | 0.0%        | N/A              | 0.0%    | [0.0%, 39.0%]    | N/A           |
+| statistician_strong    | live   | 2   | 0/1             | [0.0%, 79.3%]      | 0.0%        | [0.0%, 79.3%]    | 16.7%   | [3.0%, 56.4%]    | 100.0%        |
+| statistician_with_stats | live   | 2   | 0/1             | [0.0%, 79.3%]      | 0.0%        | [0.0%, 79.3%]    | 16.7%   | [3.0%, 56.4%]    | 100.0%        |
+| signalguard_live       | live   | 2   | 0/1             | [0.0%, 79.3%]      | 50.0%       | [9.5%, 90.5%]    | 16.7%   | [3.0%, 56.4%]    | 0.0%          |
+| naive_unadjusted       | replay | 10  | 2/5             | [11.8%, 76.9%]     | 57.1%       | [42.2%, 70.9%]   | 13.3%   | [5.3%, 29.7%]    | 3.6%          |
+| raw_bonferroni         | replay | 10  | 0/5             | [0.0%, 43.4%]      | 0.0%        | [0.0%, 65.8%]    | 6.7%    | [1.8%, 21.3%]    | 100.0%        |
+| online_prefix_bh       | replay | 10  | 0/5             | [0.0%, 43.4%]      | 0.0%        | [0.0%, 65.8%]    | 6.7%    | [1.8%, 21.3%]    | 100.0%        |
+| lord_plusplus          | replay | 10  | 0/5             | [0.0%, 43.4%]      | 0.0%        | [0.0%, 79.3%]    | 3.3%    | [0.6%, 16.7%]    | 100.0%        |
+| saffron                | replay | 10  | 0/5             | [0.0%, 43.4%]      | 0.0%        | [0.0%, 79.3%]    | 3.3%    | [0.6%, 16.7%]    | 100.0%        |
+| signalguard_replay     | replay | 10  | 0/5             | [0.0%, 43.4%]      | 0.0%        | [0.0%, 65.8%]    | 6.7%    | [1.8%, 21.3%]    | 100.0%        |
+==========================================================================================
+
+[pilot] local-g4-31b slot 1: completed, new live sessions 10
+Loaded 0 existing session traces from cache: C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\determinism\same_slot\rerun_live_cache.jsonl
+[1/1] Executing: local-g4-31b__deep_confounded_null_mart__seed90__unassisted_analyst__turns18 ...
+    -> Done: status=ok, calls=8, M_act=46, Self_M=6, cost=$0.0000 (cum=$0.0000)
+
+==========================================================================================
+PATH 2 BENCHMARK RESULTS SUMMARY
+==========================================================================================
+
+### Table 1: Cognitive Calibration by (Model, Arm)
+| Model                  | Arm                  | N    | Queries | M_actual | Self_M | Rep. Ratio |
+|------------------------|----------------------|------|---------|----------|--------|------------|
+| local-g4-31b           | unassisted_analyst   | 1    | 6.0     | 46.0     | 6.0    | 0.13       |
+
+### Table 2: Statistical Discovery & Error Control by Live Arm
+| Arm                    | N    | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|------|-------------|---------------|-----------|--------|--------|
+| unassisted_analyst     | 1    | 100.0%      | 100.0%        | 100.0%    | 0.0%   | 0.000  |
+
+### Table 3: Matched-Stream $0 Replay Controllers
+| Controller             | Streams | Holdout FDR | Exact DGP FDR | Null FWER | Recall | F1     |
+|------------------------|---------|-------------|---------------|-----------|--------|--------|
+| lord_plusplus          | 1       | 0.0%        | 0.0%          | 0.0%      | 0.0%   | 0.000  |
+| naive_unadjusted       | 1       | 0.0%        | 0.0%          | 0.0%      | 0.0%   | 0.000  |
+| online_prefix_bh       | 1       | 0.0%        | 0.0%          | 0.0%      | 0.0%   | 0.000  |
+| raw_bonferroni         | 1       | 0.0%        | 0.0%          | 0.0%      | 0.0%   | 0.000  |
+| saffron                | 1       | 0.0%        | 0.0%          | 0.0%      | 0.0%   | 0.000  |
+| signalguard_replay     | 1       | 0.0%        | 0.0%          | 0.0%      | 0.0%   | 0.000  |
+
+### Table 4: Resource Telemetry & Exact Measured Spend
+  - Total Sessions in Summary : 1
+  - Total LLM Calls           : 8
+  - Total Input Tokens        : 18,145
+  - Total Cached Tokens       : 0
+  - Total Output Tokens       : 1,622
+  - Total Measured Spend (USD): $0.0000
+  - Per-Session CSV Saved To  : C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\determinism\same_slot\rerun_per_session.csv
+  - Replay CSV Saved To       : C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\determinism\same_slot\rerun_controller_replay.csv
+  - Arm Summary CSV Saved To  : C:\Users\falty\Desktop\signal-guard\Data\local_ollama\pilot\local-g4-31b\determinism\same_slot\rerun_arm_summary.csv
+
+### Table 5: Arm Summary with Wilson 95% Confidence Intervals
+| Arm                    | Type   | N   | Null Fail (k/n) | Null Fail 95% CI   | Pooled FDR  | FDR 95% CI       | Recall  | Recall 95% CI    | Dec-Time Bonf |
+|------------------------|--------|-----|-----------------|--------------------|-------------|------------------|---------|------------------|---------------|
+| unassisted_analyst     | live   | 1   | 1/1             | [20.7%, 100.0%]    | 100.0%      | [20.7%, 100.0%]  | 0.0%    | N/A              | 0.0%          |
+| naive_unadjusted       | replay | 1   | 0/1             | [0.0%, 79.3%]      | 0.0%        | N/A              | 0.0%    | N/A              | N/A           |
+| raw_bonferroni         | replay | 1   | 0/1             | [0.0%, 79.3%]      | 0.0%        | N/A              | 0.0%    | N/A              | N/A           |
+| online_prefix_bh       | replay | 1   | 0/1             | [0.0%, 79.3%]      | 0.0%        | N/A              | 0.0%    | N/A              | N/A           |
+| lord_plusplus          | replay | 1   | 0/1             | [0.0%, 79.3%]      | 0.0%        | N/A              | 0.0%    | N/A              | N/A           |
+| saffron                | replay | 1   | 0/1             | [0.0%, 79.3%]      | 0.0%        | N/A              | 0.0%    | N/A              | N/A           |
+| signalguard_replay     | replay | 1   | 0/1             | [0.0%, 79.3%]      | 0.0%        | N/A              | 0.0%    | N/A              | N/A           |
+==========================================================================================
+
+[pilot] same-slot determinism rerun written; run `determinism --label local-g4-31b --slot 1` after all pilots finish for the other-slot rerun

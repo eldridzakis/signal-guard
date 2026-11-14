@@ -16,6 +16,11 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
+    # Windows checkout with core.autocrlf=true rewrites LF text (the Data/ inputs the golden test hashes) to CRLF.
+    # The tests compare working-tree bytes with the committed blobs, so checkout must keep LF.
+    - name: Keep committed line endings on checkout
+      run: git config --global core.autocrlf false
+
     - uses: actions/checkout@v4
 
     - name: Set up Python ${{ matrix.python-version }}

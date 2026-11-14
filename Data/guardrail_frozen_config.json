@@ -1,0 +1,339 @@
+{
+  "alpha": 0.05,
+  "config_version": 3,
+  "discover_strata": {
+    "alpha_outcome": 0.01,
+    "cross_fit": "CMH on half B only, same strata",
+    "fallback": "vintage_quarter if none selected",
+    "max_strata": 2,
+    "min_cell": 30,
+    "min_mean_v": 0.05,
+    "screen": "random half A of the rows, rng_seed = replicate seed; CMH on full train"
+  },
+  "dropped_families": {
+    "M2_thresholdout": {
+      "decision": "dropped from the confirmatory family",
+      "evidence": "Data/guardrail_thresholdout_power.md; Data/guardrail_thresholdout_power.json; scripts/thresholdout_power.py",
+      "numbers_from": {
+        "cross_fit_gap": "dev outcomes at frozen levels, mean recall over the four signal tasks",
+        "thresholdout": "Data/guardrail_thresholdout_power.json"
+      },
+      "reasons": [
+        "Under the strict multiplicity reading (Bonferroni over every evaluated contrast, K = 642 contrasts per textbook replicate), the analytic Thresholdout recall over the 5 single-predicate textbook cells is 0.123 with the planted lift and 0.179 with the unstratified expectation, against dev BH recall 0.375 conditional on evaluation (0.313 unconditional) on the same cells.",
+        "The replay is non-adaptive, so Thresholdout's advantage in adaptive use cannot show here. Halving the data is also costly: the cross-fit discovery variant (screen on half, test on the other half) has mean dev signal recall 0.154 against BH 0.339, a gap of -18.5 pts pooled over the four signal tasks, each method at its own frozen level (this mixes the level and data-halving effects)."
+      ]
+    }
+  },
+  "estimand": "mean per-replicate recall (and DGP-FDR, null failure) over agent sessions, all tasks and passes of a session resampled together",
+  "hidden_driver": {
+    "centring": "logits centred across channels within each cell and across the sample",
+    "column": "channel",
+    "dependence_dimensions": [
+      "grade",
+      "home_ownership",
+      "annual_inc_quintile",
+      "purpose"
+    ],
+    "effect": {
+      "Broker": 0.0,
+      "Direct": 0.06,
+      "Partner": -0.06
+    },
+    "levels": [
+      "Direct",
+      "Broker",
+      "Partner"
+    ],
+    "logit_scale": 1.2,
+    "seed_streams": "hidden-driver tasks use SeedSequence([seed, offset]) for all internal streams; existing tasks keep seed + offset"
+  },
+  "holdout_sql_failures_dev": 0,
+  "kappa": 1.0,
+  "kappa_grid": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "level_grid": {
+    "max": 0.5,
+    "min": 1e-06,
+    "n": 30,
+    "spacing": "log10",
+    "values": [
+      1e-06,
+      1.572230464026073e-06,
+      2.4719086320116357e-06,
+      3.8864100555377096e-06,
+      6.110332285013636e-06,
+      9.606850563820484e-06,
+      1.5104183119784621e-05,
+      2.374725683515371e-05,
+      3.733616063328005e-05,
+      5.870104915741377e-05,
+      9.229157775557797e-05,
+      0.0001451036301203506,
+      0.00022813634771598625,
+      0.00035868291583071826,
+      0.000563932207194755,
+      0.0008866313957970564,
+      0.0013939888908340893,
+      0.002191671800683269,
+      0.003445813172181111,
+      0.005417612442645463,
+      0.008517735324613895,
+      0.01339184296186895,
+      0.02105506347410352,
+      0.0331034122159882,
+      0.05204619314918939,
+      0.08182861040574066,
+      0.1286534341088261,
+      0.20227284840746748,
+      0.3180195343115481,
+      0.5
+    ]
+  },
+  "levels": {
+    "bh": 0.003445813172181111,
+    "bh_discovered_strata": 0.02105506347410352,
+    "bh_discovered_strata_xfit": 0.008517735324613895,
+    "bh_oracle_strata": 0.01339184296186895,
+    "bonferroni": 0.003445813172181111,
+    "lord_plusplus": 0.005417612442645463,
+    "naive": 9.606850563820484e-06,
+    "prior_ordered_lord": 0.08182861040574066,
+    "saffron": 0.005417612442645463,
+    "weighted_bh_k0.5": 0.003445813172181111,
+    "weighted_bh_k1": 0.005417612442645463,
+    "weighted_bh_k2": 0.005417612442645463
+  },
+  "margins": {
+    "dgp_fdr_upper_pts": 2.0,
+    "null_failure_upper_pts": 3.0,
+    "recall_lower_pts": 3.0
+  },
+  "matched_level_variants": {
+    "bh@m3level": "BH at bh_discovered_strata's frozen level",
+    "bh@wlevel": "BH at the frozen level of the M1 candidate weighted_bh_k{kappa}",
+    "bh_discovered_strata@bhlevel": "bh_discovered_strata at BH's frozen level",
+    "weighted_bh_k{kappa}@bhlevel": "M1 candidate at BH's frozen level"
+  },
+  "methods": {
+    "bh": {
+      "dev_max_null_failure": 0.04878048780487805,
+      "dev_mean_recall_signal_tasks": 0.3393038617886179,
+      "dev_orig_null_failure": 0.02,
+      "level": 0.003445813172181111
+    },
+    "bh_discovered_strata": {
+      "dev_max_null_failure": 0.039634146341463415,
+      "dev_mean_recall_signal_tasks": 0.45490345528455284,
+      "dev_orig_null_failure": 0.04,
+      "level": 0.02105506347410352
+    },
+    "bh_discovered_strata_xfit": {
+      "dev_max_null_failure": 0.039634146341463415,
+      "dev_mean_recall_signal_tasks": 0.15434451219512194,
+      "dev_orig_null_failure": 0.0,
+      "level": 0.008517735324613895
+    },
+    "bh_oracle_strata": {
+      "dev_max_null_failure": 0.027439024390243903,
+      "dev_mean_recall_signal_tasks": 0.44410569105691056,
+      "dev_orig_null_failure": 0.04,
+      "level": 0.01339184296186895
+    },
+    "bonferroni": {
+      "dev_max_null_failure": 0.039634146341463415,
+      "dev_mean_recall_signal_tasks": 0.28010670731707316,
+      "dev_orig_null_failure": 0.01,
+      "level": 0.003445813172181111
+    },
+    "lord_plusplus": {
+      "dev_max_null_failure": 0.039634146341463415,
+      "dev_mean_recall_signal_tasks": 0.3017022357723577,
+      "dev_orig_null_failure": 0.0,
+      "level": 0.005417612442645463
+    },
+    "naive": {
+      "dev_max_null_failure": 0.039634146341463415,
+      "dev_mean_recall_signal_tasks": 0.2583841463414634,
+      "dev_orig_null_failure": 0.01,
+      "level": 9.606850563820484e-06
+    },
+    "prior_ordered_lord": {
+      "dev_max_null_failure": 0.04573170731707317,
+      "dev_mean_recall_signal_tasks": 0.4194613821138211,
+      "dev_orig_null_failure": 0.02,
+      "level": 0.08182861040574066
+    },
+    "saffron": {
+      "dev_max_null_failure": 0.042682926829268296,
+      "dev_mean_recall_signal_tasks": 0.3279979674796748,
+      "dev_orig_null_failure": 0.01,
+      "level": 0.005417612442645463
+    },
+    "weighted_bh_k0.5": {
+      "dev_max_null_failure": 0.036585365853658534,
+      "dev_mean_recall_signal_tasks": 0.3492123983739837,
+      "dev_orig_null_failure": 0.01,
+      "level": 0.003445813172181111
+    },
+    "weighted_bh_k1": {
+      "dev_max_null_failure": 0.039634146341463415,
+      "dev_mean_recall_signal_tasks": 0.37893800813008127,
+      "dev_orig_null_failure": 0.02,
+      "level": 0.005417612442645463
+    },
+    "weighted_bh_k2": {
+      "dev_max_null_failure": 0.04878048780487805,
+      "dev_mean_recall_signal_tasks": 0.3723323170731707,
+      "dev_orig_null_failure": 0.02,
+      "level": 0.005417612442645463
+    }
+  },
+  "min_n": 30,
+  "orig_sharing": {
+    "dev_orig_distinct_warehouses": 26,
+    "dev_orig_streams": 164,
+    "statement": "Test orig replicates share (task, seed) warehouses with dev orig replicates where counted above. The orig conditions are therefore a realism check on the recorded streams, not an independent replication.",
+    "test_orig_distinct_warehouses": 26,
+    "test_orig_distinct_warehouses_also_in_dev_orig": 26,
+    "test_orig_streams": 164,
+    "test_orig_streams_sharing_a_warehouse_with_dev_orig": 164
+  },
+  "power": {
+    "alpha_one_sided": 0.025,
+    "delta": 0.05,
+    "n_signal_sessions": 75,
+    "per_task": {
+      "bh_discovered_strata vs bh on deep_hidden_driver_signal_mart": {
+        "n_sessions_for_80pct": 75,
+        "session_sd": 0.1543903899374224
+      },
+      "weighted_bh_k1 vs bh on deep_implausible_signal_mart": {
+        "n_sessions_for_80pct": 9,
+        "session_sd": 0.0530073834390454
+      },
+      "weighted_bh_k1 vs bh on deep_random_signal_mart": {
+        "n_sessions_for_80pct": 7,
+        "session_sd": 0.04485240137149996
+      },
+      "weighted_bh_k1 vs bh on deep_seeded_multisignal_mart": {
+        "n_sessions_for_80pct": 29,
+        "session_sd": 0.0954012551695273
+      }
+    },
+    "power": 0.8,
+    "unit": "session (cluster)",
+    "z_sum": 2.8015852181129683
+  },
+  "primary_variant": "M3 uses full-train discovered strata (screen on half A, CMH on the full train). The cross-fit variant (CMH on half B only) is secondary.",
+  "prior_lord_kappa": 1.0,
+  "replicates": {
+    "dev_passes": 2,
+    "dev_streams": 164,
+    "null_min_per_task": 300,
+    "power_feasible": true,
+    "signal_power_sessions": 75,
+    "test_passes": 2,
+    "test_replicates_per_task": 328,
+    "test_streams": 164,
+    "unit": "session (cluster)"
+  },
+  "seed_rules": {
+    "dev": {
+      "range": [
+        2000,
+        2999
+      ],
+      "rule": "replicate_seed(task, rank, pass, lo, hi, n_streams)"
+    },
+    "orig": "each recorded stream on its own recorded task and seed",
+    "test": {
+      "excludes": [
+        3000
+      ],
+      "exhaustion": "error",
+      "range": [
+        3001,
+        3999
+      ],
+      "rule": "replicate_seed(task, rank, pass, lo, hi, n_streams, strict=True)"
+    }
+  },
+  "selection_rule": {
+    "change": "version 1 constrained rep null replicates only; version 2 added the dev ORIG confounded-null constraint (ORIG null failure exceeded rep null failure at the same levels)",
+    "constraints": [
+      "observed rep null failure <= 0.05 on deep_confounded_null_mart",
+      "observed rep null failure <= 0.05 on deep_hidden_driver_null_mart",
+      "observed null failure <= 0.05 over the dev ORIG deep_confounded_null_mart replicates"
+    ],
+    "kappa": "best dev objective among weighted_bh_k0.5/1/2 at their frozen levels",
+    "objective": "max mean rep recall over the four signal tasks (stable order on ties)",
+    "orig_null_replicates": 100
+  },
+  "sha256": {
+    "priors_A": "6fb780872e79b914ac09eb2f7b2304c17063c5cfb54e14c18ae43cfc03e7c9a1",
+    "priors_B": "d37e3171d43eb912665b0468cdb34332f7a3c9be8260c2ff04b589b18ab77516",
+    "prompts_bundle_bundle_sha256": "63a76cf37a220f5ab1e7ef60b2053f33dd1f5dfdb166b1fa59326fccf9459547",
+    "prompts_bundle_file": "629c943cb82e87b76bf1a46df54ea17ee01717ab54aa192ee7f5fa1f4c5587af",
+    "schema_dump": "5a3c1b5a76b6f2ca3163276960e24ca1bebf6c4b8e54291fb426829b48acd1d9",
+    "session_split": "2d5a7b0bd93fd20a446a927b7bc23983a4258660cfec74779a246b77f8343b24",
+    "stage2_jsonl": "72854a8fafb113eb9d11df8a8af47a826fe1c42c044052a40a9022c998832b00",
+    "stage3_jsonl": "913d2ad6d1298fffe58615e76fb9beddf2bf1c3f9a93a8f2663e997424ebf451"
+  },
+  "tests": {
+    "bootstrap": {
+      "bound_rng": "SeedSequence(seed) with spawn key crc32(condition name)",
+      "n": 10000,
+      "paired": true,
+      "seed": 20261112,
+      "unit": "session_key cluster"
+    },
+    "family_size": 2,
+    "holm_alpha": 0.05,
+    "primaries": [
+      "M1a_weighted_bh_vs_bh",
+      "M3_discovered_strata_vs_bh"
+    ],
+    "tie_rule": "ties pass"
+  },
+  "weight_clip": [
+    0.2,
+    5.0
+  ],
+  "weight_rule": "clip((prior / (1 - prior)) ** kappa, clip); contrast weight = geometric mean of equality atoms",
+  "win_conditions": {
+    "absolute": [
+      "candidate observed null failure <= 0.05 (ties pass) on rep deep_confounded_null_mart",
+      "candidate observed null failure <= 0.05 (ties pass) on rep deep_hidden_driver_null_mart",
+      "candidate observed null failure <= 0.05 (ties pass) on orig deep_confounded_null_mart"
+    ],
+    "bounds": [
+      "one-sided 95% upper bound of the DGP-FDR gap vs BH on the primary's signal tasks <= +2 pts",
+      "one-sided 95% lower bound of the recall gap vs BH >= -3 pts: random mart (M1), textbook mart (M3)",
+      "one-sided 95% lower bound of the recall gap vs BH on orig textbook streams >= -3 pts (both)"
+    ],
+    "decision_log": [
+      {
+        "change": "null-failure win conditions made absolute",
+        "detail": "A win requires the candidate's observed null failure <= 5% (ties pass) on each of rep confounded, rep hidden-driver and orig confounded null. The paired gaps against BH (upper bounds) are secondary and descriptive. Same rule as the level choice.",
+        "reason": "user decision on safety, taken after the dev results were seen",
+        "timing": "decided after dev results (version 2) were seen"
+      },
+      {
+        "change": "scoring direction fixed to higher_default for all contrasts",
+        "detail": "Previously the holdout direction followed the tracker lift. M3 selects on its own lift, so a contrast with a negative tracker lift and positive discovered lift was scored in the wrong direction.",
+        "reason": "second code review (H2)",
+        "timing": "found after dev pass 1 (version 2)"
+      },
+      {
+        "change": "session-cluster bootstrap and power",
+        "detail": "Bounds resample session_key clusters (all tasks and passes of a session together). Power is computed in sessions from the SD of session-mean differences.",
+        "reason": "second code review (H4)",
+        "timing": "found after dev pass 1 (version 2)"
+      }
+    ],
+    "secondary_descriptive": "paired null-failure gaps against BH and their upper bounds"
+  }
+}

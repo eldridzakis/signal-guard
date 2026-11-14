@@ -1,0 +1,74 @@
+{
+  "decoding": {
+    "backoff_s": [
+      5.0,
+      10.0,
+      15.0
+    ],
+    "http_retries": 3,
+    "keep_alive": -1,
+    "num_predict": 4096,
+    "request_timeout_s": 600,
+    "seed": 0,
+    "stream": false,
+    "temperature": 0,
+    "think": false,
+    "truncate": false
+  },
+  "gate_json_sha256": "652bfb46b3afc505e85dcb9a396f146aff062d665e0666c40acfe6d8392c6da6",
+  "labels": {
+    "local-g4-31b": {
+      "digest": "ac97b596ee1f1eca8cc5e35b7aab3226051c0204cd8324f3de4e0bb46b00c533",
+      "num_ctx": 49152,
+      "ollama_version": "0.40.13",
+      "role": "primary",
+      "size_class": "large",
+      "tag": "gemma4:31b-it-q8_0"
+    },
+    "local-q35-9b": {
+      "digest": "a8ee95bc3592ebaa624014ca8b429d25e0ef5f45030dc35786da7ff7e9e1b60a",
+      "num_ctx": 49152,
+      "ollama_version": "0.40.13",
+      "role": "secondary",
+      "size_class": "small",
+      "tag": "qwen3.5:9b-q8_0"
+    }
+  },
+  "ports": {
+    "slot0": 11435,
+    "slot1": 11436
+  },
+  "schema": 1,
+  "seed_ranges": {
+    "pilot": [
+      90,
+      90
+    ],
+    "stage2_null": [
+      100,
+      127
+    ],
+    "stage2_signal": [
+      130,
+      141
+    ],
+    "stage3_null": [
+      150,
+      177
+    ],
+    "stage3_signal": [
+      180,
+      203
+    ],
+    "transfer_replicates": [
+      5000,
+      6999
+    ]
+  },
+  "selection": {
+    "decision": "freeze",
+    "primary": "local-g4-31b",
+    "rule": "primary: large label passing every gate, ranked by valid-SQL rate, ok rate, then speed; secondary: small label passing every gate, same ranking, only if primary + secondary projected hours <= 24",
+    "secondary": "local-q35-9b"
+  }
+}

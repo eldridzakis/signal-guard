@@ -872,3 +872,398 @@ def test_concatenated_group_by_expression_counted_before_having_limit(wh_null):
     assert tracker2.m_displayed == 10
     assert tracker2.m_evaluated == expected_amt_grid
 
+
+# =============================================================================
+# 14. HYPOTHESIS ACCOUNTING REGRESSIONS (UNPIVOT NAMES, WHERE, KEY EXPRESSIONS, UNION LABELS)
+# =============================================================================
+
+def _direct_count(wh: DeepExplorationWarehouse, where_sql: str) -> int:
+    """Rows of train_mart matching a predicate, counted directly by SQLite."""
+    return int(wh.conn.execute(f"SELECT COUNT(*) FROM train_mart WHERE {where_sql}").fetchone()[0])
+
+
+def _assert_contrast_filters_match_n_k(wh: DeepExplorationWarehouse, tracker: UnredactedSQLSessionTracker) -> None:
+    """Every registered contrast's sql_filter is valid SQLite and its COUNT(*) equals n_k."""
+    for c in tracker.contrasts:
+        assert c["n_k"] == _direct_count(wh, c["sql_filter"]), c["sql_filter"]
+
+
+def test_two_way_unpivot_with_nonstandard_names_counts_pairwise_cells(wh_null):
+    """A 2-way unpivot named dimension_1/level_1/dimension_2/level_2 counts each pair cell, not a 1-way marginal."""
+    tracker = UnredactedSQLSessionTracker(wh_null, arm="unassisted_analyst")
+    sql = (
+        "SELECT a.key AS dimension_1, a.value AS level_1, b.key AS dimension_2, b.value AS level_2, "
+        "COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart "
+        "CROSS JOIN json_each(json_object('grade', grade, 'term', term)) a "
+        "CROSS JOIN json_each(json_object('grade', grade, 'term', term, 'purpose', purpose)) b "
+        "WHERE a.key < b.key GROUP BY 1, 2, 3, 4"
+    )
+    cells = pd.read_sql_query(sql, wh_null.conn)
+    tracker.execute_query(sql, turn=1)
+
+    assert tracker.m_evaluated == len(cells)
+    assert len(tracker.contrasts) == len(cells)
+    assert sorted(c["n_k"] for c in tracker.contrasts) == sorted(cells["n"])
+    _assert_contrast_filters_match_n_k(wh_null, tracker)
+
+
+def test_top_level_where_restricts_group_by_masks_and_vintage_only_stays_uncounted(wh_multisignal):
+    """A top-level WHERE restricts GROUP BY cell masks; a WHERE-less GROUP BY on vintage_quarter alone counts 0."""
+    # WHERE on another column, grouped by purpose: every cell is restricted to the WHERE rows
+    sql_where = (
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE vintage_quarter = '2024_Q4' GROUP BY purpose"
+    )
+    t_where = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    cells = pd.read_sql_query(sql_where, wh_multisignal.conn)
+    t_where.execute_query(sql_where, turn=1)
+    assert t_where.m_evaluated == len(cells)
+    assert len(t_where.contrasts) == len(cells)
+    assert sorted(c["n_k"] for c in t_where.contrasts) == sorted(cells["n"])
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_where)
+
+    # WHERE on grade, grouped by vintage_quarter: the vintage cells are counted and non-empty
+    sql_vq_where = (
+        "SELECT vintage_quarter, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE grade IN ('C', 'D', 'E') GROUP BY vintage_quarter"
+    )
+    t_vq = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    vq_cells = pd.read_sql_query(sql_vq_where, wh_multisignal.conn)
+    t_vq.execute_query(sql_vq_where, turn=1)
+    assert t_vq.m_evaluated == len(vq_cells) > 0
+    assert len(t_vq.contrasts) == len(vq_cells)
+    assert sorted(c["n_k"] for c in t_vq.contrasts) == sorted(vq_cells["n"])
+    assert all(c["n_k"] > 0 for c in t_vq.contrasts)
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_vq)
+
+    # No WHERE: vintage_quarter is the macro stratifier only, not a hypothesis
+    t_none = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    t_none.execute_query(
+        "SELECT vintage_quarter, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart GROUP BY vintage_quarter",
+        turn=1,
+    )
+    assert t_none.m_evaluated == 0
+    assert t_none.contrasts == []
+
+
+def test_boolean_case_and_aliased_group_by_keys_counted_per_cell(wh_multisignal):
+    """GROUP BY on a select alias, a boolean expression, or a CASE expression counts every cell with its own mask."""
+    # Aliased key: GROUP BY level refers to the grade expression
+    sql_alias = "SELECT grade AS level, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart GROUP BY level"
+    t_alias = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    alias_cells = pd.read_sql_query(sql_alias, wh_multisignal.conn)
+    t_alias.execute_query(sql_alias, turn=1)
+    assert t_alias.m_evaluated == len(alias_cells) == 7
+    assert len(t_alias.contrasts) == 7
+    assert sorted(c["n_k"] for c in t_alias.contrasts) == sorted(alias_cells["n"])
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_alias)
+
+    # Boolean key: flag = 1 for Mid_Atlantic rows, 0 otherwise. Expected cell sizes come from direct counts
+    # of the boolean's two sides.
+    sql_bool = (
+        "SELECT addr_region = 'Mid_Atlantic' AS flag, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart GROUP BY flag"
+    )
+    t_bool = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    bool_cells = pd.read_sql_query(sql_bool, wh_multisignal.conn)
+    t_bool.execute_query(sql_bool, turn=1)
+    expected_bool = {int(f): int(n) for f, n in zip(bool_cells["flag"], bool_cells["n"])}
+    assert expected_bool == {
+        1: _direct_count(wh_multisignal, "addr_region = 'Mid_Atlantic'"),
+        0: _direct_count(wh_multisignal, "addr_region <> 'Mid_Atlantic'"),
+    }
+    assert t_bool.m_evaluated == 2
+    assert sorted(c["n_k"] for c in t_bool.contrasts) == sorted(expected_bool.values())
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_bool)
+
+    # CASE key: the predicate is a SQL expression, so each contrast is counted directly
+    sql_case = (
+        "SELECT CASE WHEN grade IN ('A', 'B') THEN 'prime' ELSE 'other' END AS tier, "
+        "COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart GROUP BY tier"
+    )
+    t_case = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    case_cells = pd.read_sql_query(sql_case, wh_multisignal.conn)
+    t_case.execute_query(sql_case, turn=1)
+    assert t_case.m_evaluated == len(case_cells) == 2
+    assert len(t_case.contrasts) == 2
+    assert sorted(c["n_k"] for c in t_case.contrasts) == sorted(case_cells["n"])
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_case)
+
+
+def test_union_label_segments_get_branch_where_masks_and_fallback_once(wh_multisignal):
+    """Label literals in UNION branches take the branch WHERE as mask; an unresolvable label counts one fallback per query."""
+    # Each branch labels its rows with a literal and filters on its own WHERE
+    sql_union = (
+        "SELECT 'MA_all' AS seg, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE addr_region = 'Mid_Atlantic' "
+        "UNION ALL "
+        "SELECT 'Amt_Q4' AS seg, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE loan_amnt_tier = 'Amt_Q4'"
+    )
+    t_union = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    t_union.execute_query(sql_union, turn=1)
+    assert t_union.m_evaluated == 2
+    assert t_union.m_parse_fallbacks == 0
+    assert len(t_union.contrasts) == 2
+    assert all(c["n_k"] > 0 for c in t_union.contrasts)
+    assert sorted(c["n_k"] for c in t_union.contrasts) == sorted([
+        _direct_count(wh_multisignal, "addr_region = 'Mid_Atlantic'"),
+        _direct_count(wh_multisignal, "loan_amnt_tier = 'Amt_Q4'"),
+    ])
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_union)
+
+    # A label with no WHERE to resolve against: zero mask, one fallback per query (display pass adds none)
+    sql_unres = "SELECT 'Mystery' AS seg, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart"
+    t_unres = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    t_unres.execute_query(sql_unres, turn=1)
+    assert t_unres.m_parse_fallbacks == 1
+    assert t_unres.contrasts == []
+    t_unres.execute_query(sql_unres, turn=2)
+    assert t_unres.m_parse_fallbacks == 2
+
+
+def test_outcome_and_row_id_group_keys_never_become_hypotheses(wh_multisignal):
+    """GROUP BY default_flag or _row_id registers nothing, and default_flag never appears in a predicate."""
+    for sql in (
+        "SELECT default_flag, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart GROUP BY default_flag",
+        "SELECT _row_id, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart GROUP BY _row_id",
+    ):
+        tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+        tracker.execute_query(sql, turn=1)
+        assert tracker.m_evaluated == 0, sql
+        assert tracker.contrasts == [], sql
+
+    # Outcome grouped next to a dimension: only dimension predicates may be produced
+    tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = tracker.execute_query(
+        "SELECT grade, default_flag, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart GROUP BY grade, default_flag",
+        turn=1,
+    )
+    assert not out.startswith("SQL Error")
+    assert all("default_flag" not in pred for pred in tracker.evaluated_predicates)
+    _assert_contrast_filters_match_n_k(wh_multisignal, tracker)
+
+
+def test_boolean_and_null_case_group_keys_are_executable_and_match_counts(wh_multisignal):
+    """Boolean keys and CASE keys that yield NULL give executable predicates whose COUNT(*) equals n_k."""
+    sql_bool = (
+        "SELECT addr_region = 'Mid_Atlantic' AS flag, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart GROUP BY flag"
+    )
+    t_bool = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    t_bool.execute_query(sql_bool, turn=1)
+    assert t_bool.m_evaluated == 2
+    assert len(t_bool.contrasts) == 2
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_bool)
+
+    sql_null = (
+        "SELECT CASE WHEN grade = 'A' THEN 'A_only' END AS tier, "
+        "COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart GROUP BY tier"
+    )
+    null_cells = pd.read_sql_query(sql_null, wh_multisignal.conn)
+    assert null_cells["tier"].isna().any()
+    t_null = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = t_null.execute_query(sql_null, turn=1)
+    assert not out.startswith("SQL Error")
+    assert t_null.m_evaluated == len(null_cells) == 2
+    assert len(t_null.contrasts) == 2
+    assert sorted(c["n_k"] for c in t_null.contrasts) == sorted(null_cells["n"])
+    assert any(c["sql_filter"].endswith("IS NULL") for c in t_null.contrasts)
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_null)
+
+
+def test_concatenated_key_with_where_matches_dimension_form(wh_multisignal):
+    """grade || '|' || term with a WHERE gives the same predicates as GROUP BY grade, term with that WHERE."""
+    where = "WHERE vintage_quarter = '2024_Q1'"
+    sql_concat = (
+        "SELECT grade || '|' || term AS k, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        f"FROM train_mart {where} GROUP BY k"
+    )
+    sql_dims = (
+        "SELECT grade, term, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        f"FROM train_mart {where} GROUP BY grade, term"
+    )
+    concat_cells = pd.read_sql_query(sql_concat, wh_multisignal.conn)
+
+    t_concat = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = t_concat.execute_query(sql_concat, turn=1)
+    assert not out.startswith("SQL Error")
+    assert t_concat.m_evaluated == len(concat_cells) > 0
+    _assert_contrast_filters_match_n_k(wh_multisignal, t_concat)
+
+    t_dims = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = t_dims.execute_query(sql_dims, turn=1)
+    assert not out.startswith("SQL Error")
+    assert t_dims.evaluated_predicates == t_concat.evaluated_predicates
+
+    # Same tracker, concatenated form first: the dimension form adds no hypotheses
+    t_both = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    t_both.execute_query(sql_concat, turn=1)
+    before_m, before_contrasts = t_both.m_evaluated, len(t_both.contrasts)
+    out = t_both.execute_query(sql_dims, turn=2)
+    assert not out.startswith("SQL Error")
+    assert t_both.m_evaluated == before_m
+    assert len(t_both.contrasts) == before_contrasts
+
+
+def test_where_spellings_canonicalise_to_one_predicate_set(wh_multisignal):
+    """'A' = grade, grade IN ('A') and (grade = 'A') dedupe against grade = 'A' under the same GROUP BY."""
+    def sql_for(where: str) -> str:
+        return f"SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart WHERE {where} GROUP BY purpose"
+
+    tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    tracker.execute_query(sql_for("grade = 'A'"), turn=1)
+    base_m = tracker.m_evaluated
+    base_preds = set(tracker.evaluated_predicates)
+    base_contrasts = len(tracker.contrasts)
+    assert base_m > 0
+    _assert_contrast_filters_match_n_k(wh_multisignal, tracker)
+
+    for where in ("'A' = grade", "grade IN ('A')", "(grade = 'A')"):
+        out = tracker.execute_query(sql_for(where), turn=1)
+        assert not out.startswith("SQL Error"), where
+        assert tracker.m_evaluated == base_m, where
+        assert set(tracker.evaluated_predicates) == base_preds, where
+        assert len(tracker.contrasts) == base_contrasts, where
+
+
+def test_or_where_predicate_is_parenthesised_and_executable(wh_multisignal):
+    """An OR in the WHERE stays one parenthesised predicate, and the cells partition the OR rows."""
+    tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = tracker.execute_query(
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE grade = 'A' OR grade = 'B' GROUP BY purpose",
+        turn=1,
+    )
+    assert not out.startswith("SQL Error")
+    assert tracker.contrasts
+    assert all(c["sql_filter"].startswith("(") and " OR " in c["sql_filter"] for c in tracker.contrasts)
+    _assert_contrast_filters_match_n_k(wh_multisignal, tracker)
+    assert sum(c["n_k"] for c in tracker.contrasts) == _direct_count(wh_multisignal, "grade = 'A' OR grade = 'B'")
+
+
+def test_where_on_vintage_quarter_grouped_by_vintage_quarter_counts_zero(wh_multisignal):
+    """vintage_quarter as the only condition (WHERE and GROUP BY) is the macro stratifier, not a hypothesis."""
+    tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = tracker.execute_query(
+        "SELECT vintage_quarter, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE vintage_quarter = '2024_Q1' GROUP BY vintage_quarter",
+        turn=1,
+    )
+    assert not out.startswith("SQL Error")
+    assert tracker.m_evaluated == 0
+    assert tracker.contrasts == []
+
+
+def test_zero_row_label_branch_does_not_raise_and_sibling_branch_survives(wh_multisignal):
+    """A label whose WHERE matches no rows is an empty cell, not an error; a sibling UNION branch still registers."""
+    single = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = single.execute_query(
+        "SELECT 'MA_all' AS seg, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE addr_region = 'Nowhere'",
+        turn=1,
+    )
+    assert not out.startswith("SQL Error")
+    assert single.m_evaluated == 1
+    assert single.contrasts == []
+
+    sql_union = (
+        "SELECT 'MA_all' AS seg, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE addr_region = 'Nowhere' "
+        "UNION ALL "
+        "SELECT 'Amt_Q4' AS seg, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM train_mart WHERE loan_amnt_tier = 'Amt_Q4'"
+    )
+    tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    out = tracker.execute_query(sql_union, turn=1)
+    assert not out.startswith("SQL Error")
+    assert tracker.m_evaluated == 2
+    assert tracker.m_parse_fallbacks == 0
+    assert [c["n_k"] for c in tracker.contrasts] == [_direct_count(wh_multisignal, "loan_amnt_tier = 'Amt_Q4'")]
+    _assert_contrast_filters_match_n_k(wh_multisignal, tracker)
+
+
+
+def test_trailing_semicolon_does_not_leak_into_predicates(wh_multisignal):
+    """A terminating ';' must not end up inside a predicate (it made filters invalid SQL on the holdout)."""
+    tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+    for sql in (
+        "SELECT 'MA_all' AS seg, COUNT(*) AS n, AVG(default_flag) AS dr FROM train_mart WHERE addr_region='Mid_Atlantic';",
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS dr FROM train_mart "
+        "WHERE grade = 'A' OR grade = 'B' GROUP BY purpose;",
+    ):
+        assert not tracker.execute_query(sql, turn=1).startswith("SQL Error")
+    assert tracker.contrasts
+    assert all(";" not in c["sql_filter"] for c in tracker.contrasts)
+    _assert_contrast_filters_match_n_k(wh_multisignal, tracker)
+
+
+def test_legacy_cells_under_a_where_are_intersected_not_zeroed(wh_multisignal):
+    """Cells the row-provenance path declines are restricted to the WHERE rows and registered, not zeroed."""
+    for sql in (
+        # Recorded Stage 3 shape: aliased source, WHERE on table columns, no GROUP BY
+        "SELECT t1.vintage_quarter, t1.addr_region, COUNT(*) AS n, AVG(t1.default_flag) AS default_rate "
+        "FROM train_mart t1 WHERE t1.vintage_quarter = '2024_Q3' AND t1.addr_region = 'Mountain'",
+        # A subquery FROM grouped by a dimension, filtered on another
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM (SELECT * FROM train_mart) t WHERE t.grade = 'C' GROUP BY purpose",
+        # Recorded Stage 3 shape: a join to a per-vintage baseline CTE
+        "WITH b AS (SELECT vintage_quarter, AVG(default_flag) AS rate FROM train_mart GROUP BY vintage_quarter) "
+        "SELECT t.purpose, COUNT(*) AS n, AVG(t.default_flag) AS default_rate, AVG(b.rate) AS base "
+        "FROM train_mart t JOIN b USING (vintage_quarter) WHERE t.grade = 'C' GROUP BY t.purpose",
+        # Recorded Stage 3 shape: a CTE that carries every train_mart column plus a joined baseline
+        "WITH v AS (SELECT vintage_quarter vq, AVG(default_flag) r FROM train_mart GROUP BY 1), "
+        "t AS (SELECT m.*, v.r AS er FROM train_mart m JOIN v ON m.vintage_quarter = v.vq) "
+        "SELECT grade, purpose, COUNT(*) n, AVG(default_flag) dr FROM t WHERE grade = 'C' GROUP BY grade, purpose",
+    ):
+        cells = pd.read_sql_query(sql, wh_multisignal.conn)
+        tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+        tracker.execute_query(sql, turn=1)
+        assert tracker.m_evaluated == len(cells) > 0
+        assert len(tracker.contrasts) == len(cells)
+        assert tracker.m_parse_fallbacks == 0
+        assert sorted(c["n_k"] for c in tracker.contrasts) == sorted(cells["n"])
+        assert all(c["n_k"] > 0 for c in tracker.contrasts)
+        _assert_contrast_filters_match_n_k(wh_multisignal, tracker)
+
+    # Unresolvable WHEREs keep zero masks and count one fallback: an outcome selection, rows filtered, renamed,
+    # joined or regrouped by the FROM, and a no-GROUP-BY cell whose column the WHERE does not pin
+    agg = "COUNT(*) AS n, AVG(t.default_flag) AS default_rate"
+    for sql in (
+        f"SELECT t.purpose, {agg} FROM train_mart t JOIN train_mart t2 ON t2.vintage_quarter = t.vintage_quarter "
+        "WHERE t.grade = 'A' AND t2.term = '36_months' GROUP BY t.purpose",
+        "WITH b AS (SELECT vintage_quarter, grade FROM train_mart GROUP BY vintage_quarter, grade) "
+        f"SELECT t.purpose, {agg} FROM train_mart t JOIN b ON b.vintage_quarter = t.vintage_quarter "
+        "WHERE b.grade = 'C' GROUP BY t.purpose",
+        f"SELECT t.purpose, {agg} FROM train_mart t JOIN (SELECT vintage_quarter FROM train_mart "
+        "GROUP BY vintage_quarter) b ON b.vintage_quarter = t.vintage_quarter AND t.default_flag = 1 "
+        "WHERE t.grade = 'C' GROUP BY t.purpose",
+        f"SELECT t.purpose, {agg} FROM (SELECT CASE WHEN term = '36_months' THEN 'C' ELSE 'D' END AS \"grade\", "
+        "purpose, default_flag, _row_id FROM train_mart) t WHERE t.grade = 'C' GROUP BY t.purpose",
+        "SELECT purpose, COUNT(*) AS n, AVG(default_rate) AS default_rate FROM (SELECT vintage_quarter, purpose, "
+        "grade, AVG(default_flag) AS default_rate FROM train_mart GROUP BY vintage_quarter, purpose, grade) t "
+        "WHERE t.grade = 'C' GROUP BY purpose",
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM (SELECT _row_id, grade, purpose, "
+        "1 - default_flag AS default_flag FROM train_mart) t WHERE t.grade = 'C' GROUP BY purpose",
+        "SELECT grp AS purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM (SELECT _row_id, grade, purpose, "
+        "default_flag, CASE WHEN default_flag = 1 THEN 'car' ELSE 'other' END AS grp FROM train_mart) t "
+        "WHERE t.grade = 'C' GROUP BY grp",
+        "SELECT *, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM (SELECT _row_id, grade, default_flag, "
+        "CASE WHEN default_flag = 1 THEN 'car' ELSE 'other' END AS purpose FROM train_mart) t "
+        "WHERE t.grade = 'C' GROUP BY purpose",
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM (SELECT * FROM train_mart) t WHERE t.default_flag = 1 OR t.grade = 'A' GROUP BY purpose",
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM (SELECT * FROM train_mart WHERE grade = 'A') t WHERE t.term = '36_months' GROUP BY purpose",
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate "
+        "FROM (SELECT grade AS term, purpose, default_flag FROM train_mart) t WHERE t.term = 'A' GROUP BY purpose",
+        "SELECT purpose, COUNT(*) AS n, AVG(default_flag) AS default_rate FROM train_mart t WHERE t.grade = 'C'",
+    ):
+        tracker = UnredactedSQLSessionTracker(wh_multisignal, arm="unassisted_analyst")
+        tracker.execute_query(sql, turn=1)
+        assert tracker.m_evaluated > 0, sql
+        assert tracker.contrasts == [], sql
+        assert tracker.m_parse_fallbacks == 1, sql

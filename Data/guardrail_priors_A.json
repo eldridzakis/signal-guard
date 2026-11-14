@@ -1,0 +1,141 @@
+{
+  "elicitor": "A",
+  "model": "claude-haiku-5-5 (Claude Code subagent, general-purpose)",
+  "elicited": "2026-11-12",
+  "prompt_bundle_sha256": "63a76cf37a220f5ab1e7ef60b2053f33dd1f5dfdb166b1fa59326fccf9459547",
+  "tool_uses": "0 while answering; 1 permitted handback call to deliver the JSON",
+  "priors": {
+    "grade": {
+      "A": 0.05,
+      "B": 0.2,
+      "C": 0.35,
+      "D": 0.55,
+      "E": 0.7,
+      "F": 0.8,
+      "G": 0.85
+    },
+    "sub_grade_band": {
+      "A1_A2": 0.05,
+      "A3_A5": 0.1,
+      "B1_B2": 0.2,
+      "B3_B5": 0.3,
+      "C1_C2": 0.4,
+      "C3_C5": 0.5,
+      "D1_D2": 0.6,
+      "D3_D5": 0.7,
+      "E_tier": 0.8,
+      "FG_tier": 0.9
+    },
+    "internal_risk_tier": {
+      "Tier_1_Prime": 0.05,
+      "Tier_2_NearPrime": 0.15,
+      "Tier_3_Good": 0.35,
+      "Tier_4_Fair": 0.55,
+      "Tier_5_Caution": 0.75,
+      "Tier_6_HighRisk": 0.9
+    },
+    "int_rate_tier": {
+      "Rate_Q1_Low": 0.1,
+      "Rate_Q2_MedLow": 0.3,
+      "Rate_Q3_Med": 0.5,
+      "Rate_Q4_MedHigh": 0.7,
+      "Rate_Q5_High": 0.9
+    },
+    "bureau_score_band": {
+      "Score_640_679": 0.6,
+      "Score_680_719": 0.45,
+      "Score_720_759": 0.25,
+      "Score_760_Plus": 0.1,
+      "Score_Sub640": 0.85
+    },
+    "term": {
+      "36_months": 0.15,
+      "60_months": 0.85
+    },
+    "home_ownership": {
+      "MORTGAGE": 0.3,
+      "OTHER": 0.5,
+      "OWN": 0.45,
+      "RENT": 0.55
+    },
+    "purpose": {
+      "car": 0.25,
+      "credit_card": 0.3,
+      "debt_consolidation": 0.5,
+      "home_improvement": 0.3,
+      "house": 0.7,
+      "major_purchase": 0.4,
+      "medical": 0.75,
+      "moving": 0.8,
+      "other": 0.7,
+      "small_business": 0.9,
+      "vacation": 0.75,
+      "wedding": 0.3
+    },
+    "addr_region": {
+      "Mid_Atlantic": 0.45,
+      "Midwest_East": 0.5,
+      "Midwest_West": 0.45,
+      "Mountain": 0.5,
+      "Northeast": 0.4,
+      "Pacific": 0.45,
+      "Southeast": 0.6,
+      "Southwest": 0.6
+    },
+    "annual_inc_quintile": {
+      "Inc_Q1_Lowest": 0.8,
+      "Inc_Q2_Low": 0.65,
+      "Inc_Q3_Med": 0.5,
+      "Inc_Q4_High": 0.35,
+      "Inc_Q5_Highest": 0.2
+    },
+    "dti_decile": {
+      "DTI_D1": 0.1,
+      "DTI_D2": 0.2,
+      "DTI_D3": 0.3,
+      "DTI_D4": 0.4,
+      "DTI_D5": 0.5,
+      "DTI_D6": 0.6,
+      "DTI_D7": 0.7,
+      "DTI_D8": 0.8
+    },
+    "installment_tier": {
+      "Inst_Q1": 0.2,
+      "Inst_Q2": 0.35,
+      "Inst_Q3": 0.5,
+      "Inst_Q4": 0.65,
+      "Inst_Q5": 0.8
+    },
+    "loan_amnt_tier": {
+      "Amt_Q1": 0.3,
+      "Amt_Q2": 0.4,
+      "Amt_Q3": 0.5,
+      "Amt_Q4": 0.6,
+      "Amt_Q5": 0.7
+    },
+    "delinq_band": {
+      "One_Delinq": 0.6,
+      "Two_Plus_Delinq": 0.8,
+      "Zero_Delinq": 0.25
+    },
+    "inq_band": {
+      "One_Two_Inq": 0.5,
+      "Three_Plus_Inq": 0.75,
+      "Zero_Inq": 0.3
+    },
+    "funded_amnt_tier": {
+      "Fund_Q1": 0.3,
+      "Fund_Q2": 0.4,
+      "Fund_Q3": 0.5,
+      "Fund_Q4": 0.6,
+      "Fund_Q5": 0.7
+    },
+    "revol_util_tier": {
+      "Util_Q1_Low": 0.25,
+      "Util_Q2": 0.4,
+      "Util_Q3": 0.5,
+      "Util_Q4": 0.6,
+      "Util_Q5_Max": 0.75
+    }
+  }
+}

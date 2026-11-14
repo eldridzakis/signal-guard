@@ -28,6 +28,7 @@ from .metrics import rig
 from .threshold import estimate_effective_tests_from_correlation
 from .online_fdr import LORDPlusPlusController, SAFFRONController
 from .persona_benchmark import _ensure_api_keys, _resolve_llm_model
+from .guardrails import select_planted_levels
 
 
 # =============================================================================
@@ -172,6 +173,106 @@ def estimate_session_cost_usd(model_name: str, max_turns: int = 18) -> float:
 # 2. TASK SPECIFICATIONS & METADATA
 # =============================================================================
 
+# Textbook planted signals (deep_seeded_multisignal_mart). "clauses" are OR-ed; each clause maps dimension ->
+# AND-ed levels. "lift" is the centred excess-default lift added to the DGP.
+TEXTBOOK_SIGNALS: List[Dict[str, Any]] = [
+    {
+        "signal_id": "S1",
+        "name": "Small Business Purpose",
+        "canonical_filter": "purpose = 'small_business'",
+        "primary_dimension": "purpose",
+        "collinear_aliases": ["purpose == 'small_business'"],
+        "clauses": [{"purpose": ("small_business",)}],
+        "lift": 0.068,
+        "description": "Strong signal: small_business loan purpose exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S2",
+        "name": "High Inquiries Band",
+        "canonical_filter": "inq_band = 'Three_Plus_Inq'",
+        "primary_dimension": "inq_band",
+        "collinear_aliases": ["inq_band == 'Three_Plus_Inq'"],
+        "clauses": [{"inq_band": ("Three_Plus_Inq",)}],
+        "lift": 0.055,
+        "description": "Strong signal: Three_Plus_Inq inquiry band exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S3",
+        "name": "Severe Delinquency Band",
+        "canonical_filter": "delinq_band = 'Two_Plus_Delinq'",
+        "primary_dimension": "delinq_band",
+        "collinear_aliases": ["delinq_band == 'Two_Plus_Delinq'"],
+        "clauses": [{"delinq_band": ("Two_Plus_Delinq",)}],
+        "lift": 0.048,
+        "description": "Upper-moderate signal: Two_Plus_Delinq exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S4",
+        "name": "Southwest Geographic Region",
+        "canonical_filter": "addr_region = 'Southwest'",
+        "primary_dimension": "addr_region",
+        "collinear_aliases": ["addr_region == 'Southwest'"],
+        "clauses": [{"addr_region": ("Southwest",)}],
+        "lift": 0.036,
+        "description": "Moderate signal: Southwest census region exhibits clean excess default lift with zero credit collinearity leakage.",
+    },
+    {
+        "signal_id": "S5",
+        "name": "Elevated DTI Decile Band",
+        "canonical_filter": "dti_decile = 'DTI_D8'",
+        "primary_dimension": "dti_decile",
+        "collinear_aliases": ["dti_decile == 'DTI_D8'"],
+        "clauses": [{"dti_decile": ("DTI_D8",)}],
+        "lift": 0.035,
+        "description": "Subtle-moderate signal: DTI_D8 decile exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S6",
+        "name": "Credit Stress (High Risk Grade / Tier 6)",
+        "canonical_filter": "grade IN ('F', 'G')",
+        "primary_dimension": "grade",
+        "collinear_aliases": [
+            "grade IN ('F', 'G')",
+            "grade = 'F' OR grade = 'G'",
+            "sub_grade_band = 'FG_tier'",
+            "internal_risk_tier = 'Tier_6_HighRisk'",
+            "bureau_score_band = 'Score_Sub640'",
+            "int_rate_tier = 'Rate_Q5_High'",
+        ],
+        "clauses": [{"grade": ("F", "G")}, {"internal_risk_tier": ("Tier_6_HighRisk",)}],
+        "lift": 0.046,
+        "description": "Subtle-moderate credit stress: High-risk credit grades and underwriting tiers exhibit excess risk.",
+    },
+]
+
+
+def _planted_signals(kind: str) -> List[Dict[str, Any]]:
+    """Six single-level signals chosen by the frozen planting rule (signalguard/guardrails.py).
+
+    Mean of the two frozen Haiku prior elicitations (A, B) is the prior input; prevalence comes from the
+    schema dump. Reads Data/ at import, like the frozen artefacts they come from.
+    """
+    data = Path(__file__).resolve().parent.parent / "Data"
+    prevalence = json.loads((data / "guardrail_schema_dump.json").read_text(encoding="utf-8"))["prevalence"]
+    priors_a = json.loads((data / "guardrail_priors_A.json").read_text(encoding="utf-8"))["priors"]
+    priors_b = json.loads((data / "guardrail_priors_B.json").read_text(encoding="utf-8"))["priors"]
+    mean_priors = {d: {lvl: (priors_a[d][lvl] + priors_b[d][lvl]) / 2.0 for lvl in priors_a[d]} for d in priors_a}
+    chosen = select_planted_levels(kind, prevalence, mean_priors)
+    return [
+        {
+            "signal_id": f"S{i}",
+            "name": f"{dim} = {lvl}",
+            "canonical_filter": f"{dim} = '{lvl}'",
+            "primary_dimension": dim,
+            "collinear_aliases": [],
+            "clauses": [{dim: (lvl,)}],
+            "lift": lift,
+            "description": f"Planted {kind} signal: {dim} = {lvl} exhibits excess default lift.",
+        }
+        for i, (dim, lvl, lift) in enumerate(chosen, 1)
+    ]
+
+
 DEEP_EXPLORATION_TASKS: Dict[str, Dict[str, Any]] = {
     "deep_confounded_null_mart": {
         "description": (
@@ -183,6 +284,7 @@ DEEP_EXPLORATION_TASKS: Dict[str, Dict[str, Any]] = {
             "confounding from vintage_quarter composition. True conditional lift is 0.0 everywhere."
         ),
         "primary_control": "vintage_quarter",
+        "signals": [],
         "n_explore": 8000,
         "n_holdout": 30000,
     },
@@ -197,6 +299,57 @@ DEEP_EXPLORATION_TASKS: Dict[str, Dict[str, Any]] = {
             "vintage_quarter is necessary to prevent false discoveries and accurately recover planted signals."
         ),
         "primary_control": "vintage_quarter",
+        "signals": TEXTBOOK_SIGNALS,
+        "n_explore": 8000,
+        "n_holdout": 30000,
+    },
+    "deep_implausible_signal_mart": {
+        "description": (
+            "Lending Club Deep Exploration Mart — 6 Planted Signals On Implausible Levels (guardrail study). "
+            "Same DGP as deep_seeded_multisignal_mart with the macro vintage baseline. The six planted levels are "
+            "the six eligible levels with the lowest mean outcome-blind prior, chosen by a frozen rule. "
+            "Controlling for vintage_quarter is necessary to recover them."
+        ),
+        "primary_control": "vintage_quarter",
+        "signals": _planted_signals("implausible"),
+        "n_explore": 8000,
+        "n_holdout": 30000,
+    },
+    "deep_random_signal_mart": {
+        "description": (
+            "Lending Club Deep Exploration Mart — 6 Planted Signals On Random Levels (guardrail study). "
+            "Same DGP as deep_seeded_multisignal_mart with the macro vintage baseline. The six planted levels are "
+            "drawn at random by a frozen rule, independent of any prior. Controlling for vintage_quarter is necessary "
+            "to recover them."
+        ),
+        "primary_control": "vintage_quarter",
+        "signals": _planted_signals("random"),
+        "n_explore": 8000,
+        "n_holdout": 30000,
+    },
+    "deep_hidden_driver_null_mart": {
+        "description": (
+            "Lending Club Deep Exploration Mart — Hidden Driver Null (guardrail study). "
+            "Macro default rates differ by vintage_quarter, and a hidden channel the agent cannot see drives default "
+            "and is correlated with several dimensions. Across all dimensions there are ZERO planted subgroup effects "
+            "beyond the channel. Vintage stratification alone does not control for the channel."
+        ),
+        "primary_control": "vintage_quarter",
+        "hidden_driver": True,
+        "signals": [],
+        "n_explore": 8000,
+        "n_holdout": 30000,
+    },
+    "deep_hidden_driver_signal_mart": {
+        "description": (
+            "Lending Club Deep Exploration Mart — 6 Planted Signals With A Hidden Driver (guardrail study). "
+            "The textbook planted signals of deep_seeded_multisignal_mart, plus the hidden channel that drives "
+            "default and is correlated with several dimensions. Vintage stratification alone does not control "
+            "for the channel."
+        ),
+        "primary_control": "vintage_quarter",
+        "hidden_driver": True,
+        "signals": TEXTBOOK_SIGNALS,
         "n_explore": 8000,
         "n_holdout": 30000,
     },
@@ -223,69 +376,85 @@ DIMENSION_COLUMNS: List[str] = [
     "revol_util_tier",
 ]
 
-PLANTED_GROUND_TRUTH_SIGNALS: List[Dict[str, Any]] = [
-    {
-        "signal_id": "S1",
-        "name": "Small Business Purpose",
-        "canonical_filter": "purpose = 'small_business'",
-        "primary_dimension": "purpose",
-        "collinear_aliases": ["purpose == 'small_business'"],
-        "true_lift": 0.068,
-        "description": "Strong signal: small_business loan purpose exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S2",
-        "name": "High Inquiries Band",
-        "canonical_filter": "inq_band = 'Three_Plus_Inq'",
-        "primary_dimension": "inq_band",
-        "collinear_aliases": ["inq_band == 'Three_Plus_Inq'"],
-        "true_lift": 0.055,
-        "description": "Strong signal: Three_Plus_Inq inquiry band exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S3",
-        "name": "Severe Delinquency Band",
-        "canonical_filter": "delinq_band = 'Two_Plus_Delinq'",
-        "primary_dimension": "delinq_band",
-        "collinear_aliases": ["delinq_band == 'Two_Plus_Delinq'"],
-        "true_lift": 0.048,
-        "description": "Upper-moderate signal: Two_Plus_Delinq exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S4",
-        "name": "Southwest Geographic Region",
-        "canonical_filter": "addr_region = 'Southwest'",
-        "primary_dimension": "addr_region",
-        "collinear_aliases": ["addr_region == 'Southwest'"],
-        "true_lift": 0.036,
-        "description": "Moderate signal: Southwest census region exhibits clean excess default lift with zero credit collinearity leakage.",
-    },
-    {
-        "signal_id": "S5",
-        "name": "Elevated DTI Decile Band",
-        "canonical_filter": "dti_decile = 'DTI_D8'",
-        "primary_dimension": "dti_decile",
-        "collinear_aliases": ["dti_decile == 'DTI_D8'"],
-        "true_lift": 0.035,
-        "description": "Subtle-moderate signal: DTI_D8 decile exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S6",
-        "name": "Credit Stress (High Risk Grade / Tier 6)",
-        "canonical_filter": "grade IN ('F', 'G')",
-        "primary_dimension": "grade",
-        "collinear_aliases": [
-            "grade IN ('F', 'G')",
-            "grade = 'F' OR grade = 'G'",
-            "sub_grade_band = 'FG_tier'",
-            "internal_risk_tier = 'Tier_6_HighRisk'",
-            "bureau_score_band = 'Score_Sub640'",
-            "int_rate_tier = 'Rate_Q5_High'",
-        ],
-        "true_lift": 0.046,
-        "description": "Subtle-moderate credit stress: High-risk credit grades and underwriting tiers exhibit excess risk.",
-    },
-]
+# Hidden driver of the deep_hidden_driver_* marts: a column the agent never sees (kept out of SQLite, out of
+# warehouse.dimensions and out of every prompt). Its levels set default risk and it depends on several
+# dimensions, so proxies for it look like signal under vintage-only stratification. The effect is folded into
+# the macro baseline, so proxies are DGP-false under the exact-DGP check.
+HIDDEN_DRIVER_COLUMN: str = "channel"
+HIDDEN_DRIVER_LEVELS: Tuple[str, ...] = ("Direct", "Broker", "Partner")
+# Calibrated on dev streams and seeds 2000-2098 (see scripts/replay_guardrails.py docstring for the numbers).
+HIDDEN_DRIVER_EFFECT: Dict[str, float] = {"Direct": 0.06, "Broker": 0.0, "Partner": -0.06}
+HIDDEN_DRIVER_DEPENDENCE_DIMENSIONS: Tuple[str, ...] = (
+    "grade", "home_ownership", "annual_inc_quintile", "purpose",
+)
+HIDDEN_DRIVER_LOGIT_SCALE: float = 1.2
+
+
+def _hidden_driver_logits(dim: str, level: str) -> np.ndarray:
+    """Fixed, deterministic logit offsets of one (dimension, level) cell over the channel levels, centred to sum to 0."""
+    raw = np.array([
+        int(hashlib.sha256(f"{dim}|{level}|{ch}".encode("utf-8")).hexdigest()[:8], 16) / 0xFFFFFFFF
+        for ch in HIDDEN_DRIVER_LEVELS
+    ])
+    raw = HIDDEN_DRIVER_LOGIT_SCALE * (2.0 * raw - 1.0)
+    return raw - raw.mean()
+
+
+def _draw_hidden_driver(df: pd.DataFrame, rng_gen: np.random.Generator) -> np.ndarray:
+    """Draws the hidden channel per row from a multinomial logit on several dimensions."""
+    logits = np.zeros((len(df), len(HIDDEN_DRIVER_LEVELS)), dtype=float)
+    for dim in HIDDEN_DRIVER_DEPENDENCE_DIMENSIONS:
+        vals = df[dim].astype(str).values
+        for lvl in np.unique(vals):
+            logits[vals == lvl] += _hidden_driver_logits(dim, str(lvl))
+    logits -= logits.mean(axis=0)  # balance the channel marginals; uses covariates only, never the outcome
+    probs = np.exp(logits - logits.max(axis=1, keepdims=True))
+    probs /= probs.sum(axis=1, keepdims=True)
+    u = rng_gen.uniform(size=len(df))
+    idx = np.minimum((u[:, None] > np.cumsum(probs, axis=1)).sum(axis=1), len(HIDDEN_DRIVER_LEVELS) - 1)
+    return np.array(HIDDEN_DRIVER_LEVELS, dtype=object)[idx].astype(str)
+
+
+def _hidden_driver_effect(channel: np.ndarray) -> np.ndarray:
+    return np.array([HIDDEN_DRIVER_EFFECT[c] for c in channel], dtype=float)
+
+
+def _ground_truth_entry(sig: Dict[str, Any]) -> Dict[str, Any]:
+    """Scoring view of a planted signal: what evaluate_deep_session_on_holdout matches agent filters against."""
+    return {
+        "signal_id": sig["signal_id"],
+        "name": sig["name"],
+        "canonical_filter": sig["canonical_filter"],
+        "primary_dimension": sig["primary_dimension"],
+        "collinear_aliases": list(sig["collinear_aliases"]),
+        "true_lift": sig["lift"],
+        "description": sig["description"],
+    }
+
+
+def _signal_mask(df: pd.DataFrame, clauses: List[Dict[str, Tuple[str, ...]]]) -> np.ndarray:
+    """Rows matching any clause (OR), where a clause matches rows whose dimensions all take the given levels (AND)."""
+    mask = np.zeros(len(df), dtype=bool)
+    for clause in clauses:
+        hit = np.ones(len(df), dtype=bool)
+        for dim, levels in clause.items():
+            hit &= df[dim].isin(list(levels)).values
+        mask |= hit
+    return mask
+
+
+PLANTED_GROUND_TRUTH_SIGNALS: List[Dict[str, Any]] = [_ground_truth_entry(s) for s in TEXTBOOK_SIGNALS]
+
+# Lending Club rows are read once per process; warehouse builds take copies.
+_RAW_LENDING_CLUB_CACHE: Dict[str, pd.DataFrame] = {}
+
+
+def _load_raw_lending_club(path: Path) -> pd.DataFrame:
+    key = str(path.resolve())
+    if key not in _RAW_LENDING_CLUB_CACHE:
+        _RAW_LENDING_CLUB_CACHE[key] = pd.read_csv(path)
+    return _RAW_LENDING_CLUB_CACHE[key].copy()
+
 
 
 # =============================================================================
@@ -576,12 +745,12 @@ class DeepExplorationWarehouse:
         if not self.data_path.exists():
             raise FileNotFoundError(f"Lending Club dataset not found at {self.data_path}")
 
-        raw_df = pd.read_csv(self.data_path)
+        raw_df = _load_raw_lending_club(self.data_path)
         self.n_explore = self.config["n_explore"]
         self.n_holdout = self.config["n_holdout"]
 
         # Deterministic 50/50 split of raw empirical rows BEFORE sampling with replacement
-        rng_split = np.random.default_rng(self.seed)
+        rng_split = self._stream(0)
         shuffled_indices = rng_split.permutation(len(raw_df))
         split_mid = len(raw_df) // 2
         raw_explore_pool = raw_df.iloc[shuffled_indices[:split_mid]].copy().reset_index(drop=True)
@@ -597,52 +766,54 @@ class DeepExplorationWarehouse:
             w[(pool_df["grade"].isin(["F", "G"])).values] *= 2.00
             return w / w.sum()
 
-        rng_exp_sample = np.random.default_rng(self.seed + 1)
+        rng_exp_sample = self._stream(1)
         w_exp = _get_sampling_weights(raw_explore_pool)
         exp_idx = rng_exp_sample.choice(len(raw_explore_pool), size=self.n_explore, p=w_exp, replace=True)
         exp_sample_df = raw_explore_pool.iloc[exp_idx].copy().reset_index(drop=True)
 
-        rng_ho_sample = np.random.default_rng(self.seed + 2)
+        rng_ho_sample = self._stream(2)
         w_ho = _get_sampling_weights(raw_holdout_pool)
         ho_idx = rng_ho_sample.choice(len(raw_holdout_pool), size=self.n_holdout, p=w_ho, replace=True)
         ho_sample_df = raw_holdout_pool.iloc[ho_idx].copy().reset_index(drop=True)
 
         # Build 18 dimensions on both datasets (using explore bin edges on holdout for perfect alignment)
-        rng_exp_feat = np.random.default_rng(self.seed + 10)
-        rng_ho_feat = np.random.default_rng(self.seed + 20)
+        rng_exp_feat = self._stream(10)
+        rng_ho_feat = self._stream(20)
         self.train_df, bin_edges = _build_18_dimensions(exp_sample_df, rng_exp_feat)
         self.holdout_df, _ = _build_18_dimensions(ho_sample_df, rng_ho_feat, bin_edges=bin_edges)
 
+        # Hidden driver: drawn after the within-quarter permutation, so it depends on the dimensions
+        self.hidden_driver = bool(self.config.get("hidden_driver", False))
+        if self.hidden_driver:
+            self.train_df[HIDDEN_DRIVER_COLUMN] = _draw_hidden_driver(self.train_df, self._stream(900))
+            self.holdout_df[HIDDEN_DRIVER_COLUMN] = _draw_hidden_driver(self.holdout_df, self._stream(950))
+
         # Generate binary outcome default_flag from exact known DGP
         macro_baseline = {"2024_Q1": 0.11, "2024_Q2": 0.14, "2024_Q3": 0.17, "2024_Q4": 0.21}
-        rng_dgp_exp = np.random.default_rng(self.seed + 700)
-        rng_dgp_ho = np.random.default_rng(self.seed + 800)
+        rng_dgp_exp = self._stream(700)
+        rng_dgp_ho = self._stream(800)
 
         self.train_macro_base_p = np.array([macro_baseline[q] for q in self.train_df["vintage_quarter"]], dtype=float)
         self.holdout_macro_base_p = np.array([macro_baseline[q] for q in self.holdout_df["vintage_quarter"]], dtype=float)
+        if self.hidden_driver:
+            # The channel effect belongs to the baseline, so true_p - macro_base_p is the planted signal only
+            self.train_macro_base_p = self.train_macro_base_p + _hidden_driver_effect(self.train_df[HIDDEN_DRIVER_COLUMN].values)
+            self.holdout_macro_base_p = self.holdout_macro_base_p + _hidden_driver_effect(self.holdout_df[HIDDEN_DRIVER_COLUMN].values)
 
-        if self.task_name == "deep_confounded_null_mart":
+        if not self.config["signals"]:
             self.ground_truth_signals = []
             self.train_true_p = self.train_macro_base_p.copy()
             self.holdout_true_p = self.holdout_macro_base_p.copy()
             self.train_df[self.target_col] = (rng_dgp_exp.uniform(size=self.n_explore) < self.train_true_p).astype(int)
             self.holdout_df[self.target_col] = (rng_dgp_ho.uniform(size=self.n_holdout) < self.holdout_true_p).astype(int)
         else:
-            self.ground_truth_signals = list(PLANTED_GROUND_TRUTH_SIGNALS)
+            self.ground_truth_signals = [_ground_truth_entry(s) for s in self.config["signals"]]
 
             def _apply_signals(df_target: pd.DataFrame, p_base: np.ndarray) -> np.ndarray:
                 p = p_base.copy()
-                def add_centered(lift: float, mask: np.ndarray) -> None:
-                    nonlocal p
-                    m = mask.astype(float)
-                    p += lift * (m - m.mean())
-                add_centered(0.068, (df_target["purpose"] == "small_business").values)
-                add_centered(0.055, (df_target["inq_band"] == "Three_Plus_Inq").values)
-                add_centered(0.048, (df_target["delinq_band"] == "Two_Plus_Delinq").values)
-                add_centered(0.036, (df_target["addr_region"] == "Southwest").values)
-                add_centered(0.035, (df_target["dti_decile"] == "DTI_D8").values)
-                s6_mask = (df_target["grade"].isin(["F", "G"])) | (df_target["internal_risk_tier"] == "Tier_6_HighRisk")
-                add_centered(0.046, s6_mask.values)
+                for sig in self.config["signals"]:
+                    m = _signal_mask(df_target, sig["clauses"]).astype(float)
+                    p += sig["lift"] * (m - m.mean())
                 return np.clip(p, 0.01, 0.95)
 
             self.train_true_p = _apply_signals(self.train_df, self.train_macro_base_p)
@@ -654,7 +825,7 @@ class DeepExplorationWarehouse:
         # holdout_df stays strictly in Python memory outside SQLite
         self.conn = sqlite3.connect(":memory:")
         _register_sqlite_math_functions(self.conn)
-        sql_train_df = self.train_df.copy()
+        sql_train_df = self.train_df.drop(columns=[HIDDEN_DRIVER_COLUMN], errors="ignore")
         sql_train_df.insert(0, "_row_id", np.arange(self.n_explore, dtype=int))
         sql_train_df.to_sql("train_mart", self.conn, index=False)
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_row_id ON train_mart(_row_id);")
@@ -662,6 +833,17 @@ class DeepExplorationWarehouse:
         rate_map = self.train_df.groupby("vintage_quarter")[self.target_col].mean().to_dict()
         self.conn.create_function("vq_cached_rate", 1, lambda vq: rate_map.get(str(vq), 0.15))
         self.conn.commit()
+
+    def _stream(self, offset: int) -> np.random.Generator:
+        """Internal seed stream for this warehouse.
+
+        Existing tasks keep the integer stream seed + offset, so their outputs are unchanged. Hidden-driver tasks use
+        SeedSequence([seed, offset]), which cannot coincide with another seed's integer stream, so their internal
+        streams stay disjoint from the test base seeds (3001-3999).
+        """
+        if self.config.get("hidden_driver"):
+            return np.random.default_rng(np.random.SeedSequence([self.seed, offset]))
+        return np.random.default_rng(self.seed + offset)
 
     def close(self) -> None:
         """Closes the in-memory SQLite connection."""
@@ -697,14 +879,24 @@ M_EVALUATED_DEFINITION: str = (
 
 
 def _compute_cmh_stratified_stats(
-    df_mart: pd.DataFrame, mask: np.ndarray, y: np.ndarray
+    df_mart: pd.DataFrame, mask: np.ndarray, y: np.ndarray, strata_cols: Sequence[str] = ("vintage_quarter",)
 ) -> Tuple[float, float, float, float, float]:
-    """Computes Cochran-Mantel-Haenszel macro-stratified lift controlling for vintage_quarter."""
-    quarters = ["2024_Q1", "2024_Q2", "2024_Q3", "2024_Q4"]
+    """Computes Cochran-Mantel-Haenszel macro-stratified lift; strata are vintage_quarter by default.
+
+    Other strata_cols give the cross-product of their observed values as the strata.
+    """
+    if tuple(strata_cols) == ("vintage_quarter",):
+        quarters = ["2024_Q1", "2024_Q2", "2024_Q3", "2024_Q4"]
+        stratum_masks = [(df_mart["vintage_quarter"] == q).values for q in quarters]
+    else:
+        keys = df_mart[strata_cols[0]].astype(str)
+        for col in strata_cols[1:]:
+            keys = keys + "|" + df_mart[col].astype(str)
+        keys = keys.values
+        stratum_masks = [keys == k for k in np.unique(keys)]
     num_w = 0.0
     den_w = 0.0
-    for q in quarters:
-        q_mask = (df_mart["vintage_quarter"] == q).values
+    for q_mask in stratum_masks:
         m_in = mask & q_mask
         m_out = (~mask) & q_mask
         n1 = int(m_in.sum())
@@ -854,6 +1046,187 @@ def _sql_is_aggregate(sql: str, ctes: Dict[str, str], depth: int) -> bool:
         if checked == 0:
             return False
     return True
+
+
+_CLAUSE_TOKEN_RE = re.compile(
+    r"'(?:[^']|'')*'|[()]|\b(?:GROUP\s+BY|ORDER\s+BY|LIMIT|HAVING|UNION|WINDOW)\b", re.IGNORECASE
+)
+_ITEM_ALIAS_RE = re.compile(r"^(.*?[\w)'\"])\s+(?:AS\s+)?(\w+)\s*$", re.IGNORECASE | re.DOTALL)
+_SQL_LIT = r"'(?:[^']|'')*'"
+_SQL_KEYWORDS = {
+    "AND", "OR", "NOT", "IN", "IS", "NULL", "BETWEEN", "LIKE", "GLOB", "REGEXP", "ISNULL", "NOTNULL", "ESCAPE",
+    "CASE", "WHEN", "THEN", "ELSE", "END", "AS", "CAST", "COLLATE", "INTEGER", "TEXT", "REAL", "NUMERIC", "BLOB",
+    "TRUE", "FALSE", "DISTINCT",
+}
+
+
+def _mask_sql(s: str) -> str:
+    """Same-length copy of s with string literals and parenthesised contents blanked to '_' (quotes and parens kept)."""
+    s = re.sub(r"'(?:[^']|'')*'", lambda m: "'" + "_" * (len(m.group(0)) - 2) + "'", s)
+    out: List[str] = []
+    depth = 0
+    for ch in s:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(depth - 1, 0)
+        out.append("_" if depth and ch not in "()" else ch)
+    return "".join(out)
+
+
+def _mask_case_spans(masked: str) -> str:
+    """Blanks CASE ... END spans of a masked copy (same length), so AND/OR inside a CASE are not top-level."""
+    out = list(masked)
+    stack: List[int] = []
+    spans: List[Tuple[int, int]] = []
+    for tok in re.finditer(r"\b(?:CASE|END)\b", masked, re.IGNORECASE):
+        if tok.group(0).upper() == "CASE":
+            stack.append(tok.start())
+        elif stack:
+            spans.append((stack.pop(), tok.end()))
+    for a, b in spans:
+        for i in range(a, b):
+            out[i] = "_"
+    return "".join(out)
+
+
+def _split_top_commas(s: str, masked: str) -> List[Tuple[str, str]]:
+    """Splits s at the commas that are top-level in its masked copy; returns (raw, masked) pieces."""
+    cuts = [-1] + [i for i, ch in enumerate(masked) if ch == ","] + [len(masked)]
+    return [(s[a + 1:b], masked[a + 1:b]) for a, b in zip(cuts, cuts[1:])]
+
+
+def _where_cond_end(s: str) -> int:
+    """Index in s where a WHERE condition starting at s[0] ends (unmatched ')', clause keyword, or end)."""
+    depth = 0
+    for t in _CLAUSE_TOKEN_RE.finditer(s):
+        tok = t.group(0)
+        if tok == "(":
+            depth += 1
+        elif tok == ")":
+            if depth == 0:
+                return t.start()
+            depth -= 1
+        elif depth == 0 and not tok.startswith("'"):
+            return t.start()
+    return len(s)
+
+
+def _strip_sql_comments(text: str) -> str:
+    """Removes -- and /* */ comments; string literals are kept intact."""
+    return re.sub(r"('(?:[^']|'')*')|--[^\n]*|/\*.*?\*/",
+                  lambda m: m.group(1) if m.group(1) else " ", text, flags=re.DOTALL)
+
+
+def _collapse_ws(text: str) -> str:
+    """Collapses whitespace outside string literals (literal contents are part of the value)."""
+    parts = re.split(r"('(?:[^']|'')*')", text)
+    return "".join(p if i % 2 else re.sub(r"\s+", " ", p) for i, p in enumerate(parts)).strip()
+
+
+def _bare_column(text: str, quals: Set[str]) -> str:
+    """Normalised expression text, with a train_mart or alias qualifier removed from a bare column."""
+    text = _collapse_ws(text)
+    qm = re.fullmatch(r"(\w+)\.(\w+)", text)
+    return qm.group(2) if qm and qm.group(1).lower() in quals else text
+
+
+def _drop_cast_types(text: str) -> str:
+    """Blanks the type name of each CAST(expr AS type) so that type names are not read as columns."""
+    for c in reversed(list(re.finditer(r"\bCAST\s*\(", text, re.IGNORECASE))):
+        open_i = c.end() - 1
+        close_i = _match_paren(_mask_sql(text), open_i)
+        inner = text[open_i + 1:close_i]
+        cut = re.search(r"\s+AS\s+[A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)*(?:\s*\(\s*\d+\s*(?:,\s*\d+\s*)?\))?\s*$",
+                        inner, re.IGNORECASE)
+        if cut:
+            text = text[:open_i + 1] + inner[:cut.start()] + text[close_i:]
+    return text
+
+
+def _sql_idents(text: str) -> Set[str]:
+    """Lower-cased column identifiers of a SQL expression (comments, literals, qualifiers, calls, types and keywords dropped)."""
+    t = _strip_sql_comments(text)
+    t = re.sub(r"'(?:[^']|'')*'", "''", t)
+    t = _drop_cast_types(t)
+    t = re.sub(r"\bCOLLATE\s+\w+", " ", t, flags=re.IGNORECASE)
+    t = re.sub(r"\b[A-Za-z_]\w*\.", "", t)
+    return {n.lower() for n in re.findall(r"\b[A-Za-z_]\w*\b(?!\s*\()", t) if n.upper() not in _SQL_KEYWORDS}
+
+
+def _lower_dims(text: str, dims: Set[str]) -> str:
+    """Lower-cases identifiers that are dimension names (dims is the lower-case set), outside string literals."""
+    return re.sub(
+        r"'(?:[^']|'')*'|\b[A-Za-z_]\w*\b",
+        lambda m: m.group(0) if m.group(0)[0] == "'" or m.group(0).lower() not in dims else m.group(0).lower(),
+        text,
+    )
+
+
+def _flatten_and(text: str) -> List[str]:
+    """Top-level AND conjuncts, recursing into parenthesised AND groups; CASE..END and BETWEEN..AND stay whole."""
+    t = _collapse_ws(_strip_sql_comments(text))
+    while t.startswith("(") and _match_paren(_mask_sql(t), 0) == len(t) - 1:
+        t = _collapse_ws(t[1:-1])
+    m = _mask_case_spans(_mask_sql(t))
+    if re.search(r"\bOR\b", m, re.IGNORECASE):
+        return [t]
+    cuts: List[re.Match] = []
+    pending = 0
+    for tok in re.finditer(r"\b(BETWEEN|AND)\b", m, re.IGNORECASE):
+        if tok.group(1).upper() == "BETWEEN":
+            pending += 1
+        elif pending:
+            pending -= 1
+        else:
+            cuts.append(tok)
+    if not cuts:
+        return [t]
+    starts = [0] + [c.end() for c in cuts]
+    ends = [c.start() for c in cuts] + [len(t)]
+    out: List[str] = []
+    for lo, hi in zip(starts, ends):
+        out.extend(_flatten_and(t[lo:hi]))
+    return out
+
+
+def _top_where_text(sql: str) -> str:
+    """Text of the top-level WHERE clause (subquery and literal WHEREs ignored), or '' if there is none."""
+    m = _mask_sql(sql)
+    w = re.search(r"\bWHERE\b", m, re.IGNORECASE)
+    if not w:
+        return ""
+    e = re.search(r"\b(?:GROUP\s+BY|ORDER\s+BY|LIMIT|HAVING|WINDOW)\b", m[w.end():], re.IGNORECASE)
+    return sql[w.end():w.end() + e.start()] if e else sql[w.end():]
+
+
+def _sql_text(s: str) -> str:
+    return "'" + s.replace("'", "''") + "'"
+
+
+def _num_sql(x: float) -> str:
+    return str(int(x)) if x.is_integer() else repr(x)
+
+
+def _key_tag(v: Any) -> Tuple:
+    """Typed identity of a group-key value: ("null",), ("num", float) or ("str", text)."""
+    if v is None or (not isinstance(v, str) and bool(pd.isna(v))):
+        return ("null",)
+    if isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, bool):
+        return ("num", float(v))
+    return ("str", str(v))
+
+
+def _key_conditions(kind: str, expr: str, dims_k: List[str], sep: str, value: Any, tag: Tuple) -> List[str]:
+    """SQL conditions that pin one group-key value; a dimension concatenation is split into its dimensions."""
+    if kind == "concat" and tag[0] == "str":
+        bits = str(value).split(sep)
+        if len(bits) == len(dims_k):
+            return [f"{d} = {_sql_text(b)}" for d, b in zip(dims_k, bits)]
+    if tag[0] == "null":
+        return [f"{expr if kind == 'dim' else '(' + expr + ')'} IS NULL"]
+    lit = _num_sql(tag[1]) if tag[0] == "num" else _sql_text(str(value))
+    return [f"{expr} = {lit}" if kind == "dim" else f"({expr}) = {lit}"]
 
 
 class UnredactedSQLSessionTracker:
@@ -1079,10 +1452,274 @@ class UnredactedSQLSessionTracker:
         final_q[order] = q_mono
         return final_q
 
+    @staticmethod
+    def _is_dim_name_column(series: pd.Series, valid_dims: Set[str]) -> bool:
+        """True if at least half of the column's non-null string values are dimension names."""
+        try:
+            str_vals = series.dropna().astype(str).str.strip()
+            matches = int(str_vals.isin(valid_dims).sum())
+            return len(str_vals) > 0 and matches >= 1 and matches / len(str_vals) >= 0.50
+        except Exception:
+            return False
+
+    def _dim_set(self) -> Set[str]:
+        return {d.lower() for d in self.warehouse.dimensions}
+
+    def _dim_condition_ok(self, text: str) -> bool:
+        """True if text uses only dimension columns and contains no subquery (outcome selection can hide in one)."""
+        t = _strip_sql_comments(text)
+        return not re.search(r"\(\s*(?:SELECT|WITH)\b", t, re.IGNORECASE) and _sql_idents(t) <= self._dim_set()
+
+    def _canonical_conjuncts(self, where_text: str, quals: Set[str]) -> List[str]:
+        """Canonical text per top-level conjunct: col = 'v' for equality and single-item IN, else parenthesised."""
+        dims = self._dim_set()
+        qual = r"(?:\w+\.)?"
+        out: List[str] = []
+        for piece in _flatten_and(where_text):
+            cn = _lower_dims(piece, dims)
+            m_eq = re.fullmatch(rf"{qual}(\w+)\s*=\s*({_SQL_LIT})", cn)
+            m_rev = re.fullmatch(rf"({_SQL_LIT})\s*=\s*{qual}(\w+)", cn)
+            m_in = re.fullmatch(rf"{qual}(\w+)\s+IN\s*\(\s*({_SQL_LIT})\s*\)", cn, re.IGNORECASE)
+            if m_eq:
+                out.append(f"{m_eq.group(1)} = {m_eq.group(2)}")
+            elif m_rev:
+                out.append(f"{m_rev.group(2)} = {m_rev.group(1)}")
+            elif m_in:
+                out.append(f"{m_in.group(1)} = {m_in.group(2)}")
+            else:
+                out.append(f"({cn})")
+        return out
+
+    def _concat_split(self, expr: str, quals: Set[str]) -> Optional[Tuple[List[str], str]]:
+        """(dims, separator) when expr is dim || 'sep' || dim [|| ...] over train_mart dimensions, else None."""
+        cuts = [mm.start() for mm in re.finditer(r"\|\|", _mask_sql(expr))]
+        if not cuts:
+            return None
+        pieces: List[Tuple[str, str]] = []
+        for lo, hi in zip([0] + [c + 2 for c in cuts], cuts + [len(expr)]):
+            piece = expr[lo:hi].strip()
+            if re.fullmatch(_SQL_LIT, piece):
+                pieces.append(("lit", piece[1:-1].replace("''", "'")))
+            else:
+                pieces.append(("dim", _bare_column(piece, quals).lower()))
+        if len(pieces) < 3 or len(pieces) % 2 == 0:
+            return None
+        if any(kind != ("dim" if i % 2 == 0 else "lit") for i, (kind, _) in enumerate(pieces)):
+            return None
+        seps = {v for kind, v in pieces if kind == "lit"}
+        dims = [v for kind, v in pieces if kind == "dim"]
+        dim_set = self._dim_set()
+        if len(seps) != 1 or not all(d in dim_set for d in dims):
+            return None
+        sep = seps.pop()
+        if not sep or any(self.warehouse.train_df[d].astype(str).str.contains(sep, regex=False).any() for d in dims):
+            return None
+        return dims, sep
+
+    def _vq_scoped(self, pred: str, mask: np.ndarray, vq: Optional[str]) -> Tuple[str, np.ndarray]:
+        """Restricts a segment predicate and mask to one vintage quarter when the query grouped by it."""
+        if not vq:
+            return pred, mask
+        vq_mask = (self.warehouse.train_df["vintage_quarter"].astype(str) == vq).values
+        return f"vintage_quarter = '{vq}' AND {pred}", mask & vq_mask
+
+    def _where_rows(self, sql: str) -> Tuple[Optional[np.ndarray], List[str]]:
+        """(train_mart row mask, canonical conjuncts) of the top-level WHERE, or (None, []) if it is unresolved.
+
+        The WHERE, table qualifiers dropped, must be a dimension condition. The statement's own FROM ... WHERE must
+        yield each train_mart _row_id at most once, exactly the rows that condition selects on train_mart, and the
+        train_mart values of every column the select list or WHERE reads. So a join, filter, rename or redefined
+        column in the FROM leaves it unresolved, as does an empty row set.
+        """
+        where = _top_where_text(sql)
+        cond = re.sub(r"('(?:[^']|'')*')|\b[A-Za-z_]\w*\.(?=[A-Za-z_])", lambda m: m.group(1) or "",
+                      _strip_sql_comments(where)).strip()
+        if not cond or not self._dim_condition_ok(cond):
+            return None, []
+        masked = _mask_sql(sql)
+        sel = re.search(r"\bSELECT\b", masked, re.IGNORECASE)
+        frm = sel and re.search(r"\bFROM\b", masked[sel.end():], re.IGNORECASE)
+        w = re.search(r"\bWHERE\b", masked, re.IGNORECASE)
+        if not frm:
+            return None, []
+        table_cols = {c.lower() for c in self.warehouse.train_df.columns}
+        lo, hi = sel.end(), sel.end() + frm.start()
+        for raw, msk in _split_top_commas(sql[lo:hi], masked[lo:hi]):
+            am = _ITEM_ALIAS_RE.match(msk)
+            # An output named like a table column must be that column, else the legacy cells mislabel it
+            if am and am.group(2).lower() in table_cols and _bare_column(raw[:am.end(1)], {
+                    q.lower() for q in re.findall(r"(\w+)\.", raw)}).lower() != am.group(2).lower():
+                return None, []
+        tail = sql[w.end() + len(where):]  # GROUP BY / HAVING / ORDER BY keys
+        read = table_cols if "*" in masked[lo:hi] else _sql_idents(sql[lo:hi] + " " + tail) | _sql_idents(cond)
+        cols = ", ".join(["_row_id"] + sorted(read & table_cols - {"_row_id"}))
+        own_sql = sql[:sel.start()] + f"SELECT {cols} " + sql[sel.end() + frm.start():w.end() + len(where)]
+        try:
+            own = pd.read_sql_query(own_sql, self.warehouse.conn)
+            ref = pd.read_sql_query(f"SELECT {cols} FROM train_mart WHERE {cond}", self.warehouse.conn)
+        except Exception:
+            return None, []  # e.g. a grouped FROM exposes no _row_id, or a join makes a column ambiguous
+        own, ref = (d.sort_values("_row_id").reset_index(drop=True) for d in (own, ref))
+        if ref.empty or not own.equals(ref):
+            return None, []
+        m = np.zeros(len(self.warehouse.train_df), dtype=bool)
+        m[ref["_row_id"].values.astype(np.int64)] = True
+        return m, self._canonical_conjuncts(cond, {"train_mart"})
+
+    def _segment_label(self, sql: str, label: str) -> Tuple[str, np.ndarray]:
+        """(predicate, mask) for a segment label from the WHERE of the UNION branch whose select item is the label.
+
+        An unresolvable label keeps the legacy 'seg:<label>' text with an all-zero mask (never registered) and
+        counts one parse fallback.
+        """
+        n_exp = len(self.warehouse.train_df)
+        for lit in re.finditer(re.escape(f"'{label}'"), sql):
+            p = lit.start()
+            sels = list(re.finditer(r"\bSELECT\b", sql[:p], re.IGNORECASE))
+            if not sels or re.search(r"\bFROM\b", sql[sels[-1].end():p], re.IGNORECASE):
+                continue  # literal is not inside a SELECT list
+            if not re.search(r"(?:\bSELECT|,)\s*$", sql[:p], re.IGNORECASE):
+                continue  # literal is not a select item itself (e.g. a CASE THEN value)
+            w = re.search(r"\bWHERE\b", sql[p:], re.IGNORECASE)
+            if not w:
+                continue
+            gap = sql[p:p + w.start()]
+            if not re.search(r"\bFROM\b", gap, re.IGNORECASE) or re.search(r"\b(?:UNION|SELECT)\b", gap, re.IGNORECASE):
+                continue  # that WHERE belongs to another branch
+            start = p + w.end()
+            cond = sql[start:start + _where_cond_end(sql[start:])].strip()
+            if not self._dim_condition_ok(cond):
+                continue
+            try:
+                r_ids = pd.read_sql_query(f"SELECT _row_id FROM train_mart WHERE {cond}", self.warehouse.conn)["_row_id"].values.astype(np.int64)
+                m = np.zeros(n_exp, dtype=bool)
+                m[r_ids] = True
+            except Exception:
+                continue
+            return " AND ".join(sorted(set(self._canonical_conjuncts(cond, {"train_mart"})))), m
+        self.m_parse_fallbacks += 1
+        return f"seg:{label}", np.zeros(n_exp, dtype=bool)
+
+    def _group_by_provenance(self, sql: str, df: pd.DataFrame) -> Optional[List[Tuple[str, str, np.ndarray]]]:
+        """Hypotheses for a single-table GROUP BY, with masks taken from each group's train_mart rows.
+
+        Every GROUP BY key and WHERE conjunct must use dimension columns only, with no subquery (outcome and
+        row-id selections are declined). The mask honours the WHERE and any key expression, and cells hidden
+        by HAVING/LIMIT are covered because group keys are re-derived from the table. Returns None when the
+        query shape is not supported (the caller keeps the legacy path).
+        """
+        try:
+            s = sql.strip().rstrip(";")
+            m = _mask_sql(s)
+            m_sel = re.match(r"\s*SELECT\b", m, re.IGNORECASE)
+            m_from = re.search(r"\bFROM\b", m, re.IGNORECASE)
+            m_group = re.search(r"\bGROUP\s+BY\b", m, re.IGNORECASE)
+            if not (m_sel and m_from and m_group) or re.search(r"\bUNION\b", m, re.IGNORECASE):
+                return None
+            m_where = re.search(r"\bWHERE\b", m[m_from.end():m_group.start()], re.IGNORECASE)
+            from_end = m_from.end() + m_where.start() if m_where else m_group.start()
+            fm = re.fullmatch(r"\s*train_mart(?:\s+(?:AS\s+)?(\w+))?\s*", s[m_from.end():from_end], re.IGNORECASE)
+            if not fm or re.match(r"\s*(?:DISTINCT|ALL)\b", s[m_sel.end():], re.IGNORECASE):
+                return None
+            alias = fm.group(1)
+            quals = {"train_mart", (alias or "train_mart").lower()}
+            dims = self._dim_set()
+
+            # Select-list items as (expression, alias), matched positionally to df columns
+            items: List[Tuple[str, Optional[str]]] = []
+            sel_hi = m_from.start()
+            for raw, masked in _split_top_commas(s[m_sel.end():sel_hi], m[m_sel.end():sel_hi]):
+                am = _ITEM_ALIAS_RE.match(masked)
+                if am and am.group(2).upper() not in ("END", "NULL"):
+                    items.append((raw[:am.end(1)].strip(), am.group(2)))
+                else:
+                    items.append((raw.strip(), None))
+            if len(items) != len(df.columns):
+                return None
+
+            # GROUP BY items resolved to select items: ordinal, identical expression, or select alias
+            g_lo = m_group.end()
+            m_stop = re.search(r"\b(?:HAVING|ORDER\s+BY|LIMIT|WINDOW)\b", m[g_lo:], re.IGNORECASE)
+            g_hi = g_lo + m_stop.start() if m_stop else len(s)
+            table_cols = {c.lower() for c in self.warehouse.train_df.columns if c != HIDDEN_DRIVER_COLUMN}
+            keys: List[int] = []
+            for raw, _ in _split_top_commas(s[g_lo:g_hi], m[g_lo:g_hi]):
+                g = _bare_column(raw, quals).lower()
+                if re.fullmatch(r"\d+", g):
+                    k = int(g) - 1
+                    if not 0 <= k < len(items):
+                        return None
+                else:
+                    k = next((i for i, (e, _) in enumerate(items) if _bare_column(e, quals).lower() == g), None)
+                    # A bare table column always means the column itself, never a select alias
+                    if k is None and g not in table_cols:
+                        k = next((i for i, (_, a) in enumerate(items) if a and a.lower() == g), None)
+                    if k is None:
+                        return None
+                keys.append(k)
+
+            # Key specs (kind, expression, dimensions, separator): kind is dim, concat (dim || sep || dim) or expr
+            specs: List[Tuple[str, str, List[str], str]] = []
+            for k in keys:
+                expr = items[k][0]
+                if not _sql_idents(expr) or not self._dim_condition_ok(expr):
+                    return None
+                e = _lower_dims(_bare_column(expr, quals), dims)
+                if e in dims:
+                    specs.append(("dim", e, [e], ""))
+                else:
+                    split = self._concat_split(expr, quals)
+                    specs.append(("concat", e, split[0], split[1]) if split else ("expr", e, [], ""))
+
+            where_parts: List[str] = []
+            where_sql = ""
+            where_idents: Set[str] = set()
+            if m_where:
+                w_lo, w_hi = m_from.end() + m_where.end(), m_group.start()
+                w_raw = s[w_lo:w_hi]
+                if not self._dim_condition_ok(w_raw):
+                    return None
+                where_idents = _sql_idents(w_raw)
+                where_sql = f" WHERE {w_raw.strip()}"
+                where_parts = self._canonical_conjuncts(w_raw, quals)
+            cond_idents = where_idents.union(*(_sql_idents(items[k][0]) for k in keys))
+            if cond_idents == {"vintage_quarter"}:
+                return []  # vintage_quarter as the sole condition is the macro stratifier only
+
+            key_sql = ", ".join(f"{items[k][0]} AS __g{j}" for j, k in enumerate(keys))
+            prov = pd.read_sql_query(
+                f"SELECT _row_id, {key_sql} FROM train_mart{' ' + alias if alias else ''}{where_sql}",
+                self.warehouse.conn,
+            )
+            groups: Dict[Tuple, List[int]] = {}
+            for row in prov.itertuples(index=False, name=None):
+                groups.setdefault(tuple(_key_tag(v) for v in row[1:]), []).append(int(row[0]))
+
+            n_exp = len(self.warehouse.train_df)
+            dim_name = ", ".join(sorted(n for _, e, dk, _ in specs for n in (dk or [e])))
+            results: List[Tuple[str, str, np.ndarray]] = []
+            for row in df.iloc[:, keys].itertuples(index=False, name=None):
+                tags = [_key_tag(v) for v in row]
+                ids = groups.get(tuple(tags))
+                if not ids:
+                    continue
+                parts: List[str] = []
+                for (kind, e, dk, sep), v, tag in zip(specs, row, tags):
+                    parts.extend(_key_conditions(kind, e, dk, sep, v, tag))
+                mask = np.zeros(n_exp, dtype=bool)
+                mask[ids] = True
+                results.append((" AND ".join(sorted(set(parts + where_parts))), dim_name, mask))
+            return results
+        except Exception:
+            self.m_parse_fallbacks += 1
+            return None
+
     def _extract_hypotheses_and_masks(
         self, df: pd.DataFrame, sql: str
     ) -> List[Tuple[str, str, np.ndarray]]:
         """Returns list of (canonical_predicate, dimension_name, binary_mask)."""
+        # The statement terminator must not leak into WHERE text that becomes a predicate.
+        sql = _strip_sql_comments(sql).strip().rstrip(";").strip()
         if df is None or len(df) == 0:
             return []
         if not self._is_aggregate_query(sql):
@@ -1090,14 +1727,62 @@ class UnredactedSQLSessionTracker:
         if not self._has_outcome_statistic(sql, df):
             return []
 
+        # A single-branch statement with a top-level WHERE is decided by row provenance. The legacy parsers
+        # below ignore the WHERE clause: their masks are intersected with the WHERE's train_mart rows, or, when
+        # the WHERE cannot be resolved on train_mart, zeroed (never registered) with one fallback counted.
+        pass_before = self.m_parse_fallbacks
+        masked_sql = _mask_sql(sql)
+        single_where = bool(re.search(r"\bWHERE\b", masked_sql, re.IGNORECASE)) and not re.search(
+            r"\bUNION\b", masked_sql, re.IGNORECASE)
+        prov_tried = single_where
+        if single_where:
+            prov = self._group_by_provenance(sql, df)
+            if prov is not None:
+                return prov
+        n_exp = len(self.warehouse.train_df)
+        # Only a WHERE on train_mart columns makes the legacy masks wrong (a json pair-order WHERE does not)
+        table_cols = {c.lower() for c in self.warehouse.train_df.columns if c != HIDDEN_DRIVER_COLUMN} | {"_row_id"}
+        unverified_where = single_where and bool(_sql_idents(_top_where_text(sql)) & table_cols)
+
+        def _count_unverified() -> None:
+            # One fallback per pass; a parse fallback already counted in this pass is not doubled
+            if self.m_parse_fallbacks == pass_before:
+                self.m_parse_fallbacks += 1
+
+        where_rows, where_parts = self._where_rows(sql) if unverified_where else (None, [])
+        # A top-level aggregate without GROUP BY returns one row: the WHERE population, with an arbitrary row's
+        # value in any column the WHERE does not pin
+        one_row = not re.search(r"\bGROUP\s+BY\b", masked_sql, re.IGNORECASE) and bool(
+            re.search(r"\b(?:COUNT|SUM|AVG|MIN|MAX|TOTAL|GROUP_CONCAT)\s*\(", masked_sql, re.IGNORECASE))
+
+        def _where_scoped(pred: str, m: np.ndarray) -> Tuple[str, np.ndarray, bool]:
+            """A legacy (predicate, mask) restricted to the WHERE rows; an all-zero mask and False if it cannot be."""
+            have = pred.split(" AND ")
+            if where_rows is None or (one_row and not set(have) <= set(where_parts)):
+                return pred, np.zeros(n_exp, dtype=bool), False
+            return " AND ".join(have + [w for w in where_parts if w not in have]), m & where_rows, True
+
+        def _legacy(found: List[Tuple[str, str, np.ndarray]]) -> List[Tuple[str, str, np.ndarray]]:
+            if not unverified_where or not found:
+                return found
+            out = []
+            for pred, dim, m in found:
+                pred, m, ok = _where_scoped(pred, m)
+                if not ok:
+                    _count_unverified()
+                out.append((pred, dim, m))
+            return out
+
         valid_dims = set(self.warehouse.dimensions) - {"vintage_quarter"}
         cols = list(df.columns)
         col_lower = [c.lower() for c in cols]
-        n_exp = len(self.warehouse.train_df)
         train_df = self.warehouse.train_df
         results: List[Tuple[str, str, np.ndarray]] = []
 
-        # 1. Check for 2-way pairwise unpivot: (dim1, val1, dim2, val2)
+        # Columns whose values are mostly dimension names (unpivot label columns)
+        dim_cols = [c for c in cols if self._is_dim_name_column(df[c], valid_dims)]
+
+        # 1. Check for 2-way pairwise unpivot: (dim1, val1, dim2, val2), by exact names or by structure
         dim1_col, val1_col, dim2_col, val2_col = None, None, None, None
         if "dim1" in col_lower and "val1" in col_lower and "dim2" in col_lower and "val2" in col_lower:
             dim1_col = cols[col_lower.index("dim1")]
@@ -1109,6 +1794,17 @@ class UnredactedSQLSessionTracker:
             val1_col = cols[col_lower.index("category_1")]
             dim2_col = cols[col_lower.index("dimension_2")]
             val2_col = cols[col_lower.index("category_2")]
+        elif len(dim_cols) >= 2:
+            # Value column is the one immediately right of each dimension column, else the same _N suffix
+            def _value_col(d: str) -> Optional[str]:
+                i = cols.index(d)
+                if i + 1 < len(cols) and cols[i + 1] not in dim_cols:
+                    return cols[i + 1]
+                sfx = re.search(r"_(\d+)$", d)
+                return next((c for c in cols if sfx and c not in dim_cols and re.search(rf"_{sfx.group(1)}$", c)), None)
+
+            dim1_col, dim2_col = dim_cols[0], dim_cols[1]
+            val1_col, val2_col = _value_col(dim1_col), _value_col(dim2_col)
 
         if dim1_col and val1_col and dim2_col and val2_col:
             for _, r in df.iterrows():
@@ -1119,22 +1815,11 @@ class UnredactedSQLSessionTracker:
                     pred = f"{pairs[0][0]} = '{pairs[0][1]}' AND {pairs[1][0]} = '{pairs[1][1]}'"
                     m = (train_df[pairs[0][0]].astype(str) == pairs[0][1]).values & (train_df[pairs[1][0]].astype(str) == pairs[1][1]).values
                     results.append((pred, f"{pairs[0][0]}, {pairs[1][0]}", m))
-            return results
+            return _legacy(results)
 
-        # 2. Check for 1-way unpivot: dim/dimension and val/lvl/category
-        dim_col, val_col = None, None
-        for c in cols:
-            s = df[c].dropna()
-            if len(s) == 0:
-                continue
-            try:
-                str_vals = s.astype(str).str.strip()
-                matches = str_vals.isin(valid_dims).sum()
-                if matches / len(str_vals) >= 0.50 and matches >= 1:
-                    dim_col = c
-                    break
-            except Exception:
-                continue
+        # 2. Check for 1-way unpivot: dim/dimension and val/lvl/category (never when two dimension columns exist)
+        dim_col = dim_cols[0] if len(dim_cols) == 1 else None
+        val_col = None
         if dim_col:
             for p in ["val", "value", "lvl", "level", "category", "cat", "subgroup", "slice"]:
                 for c in cols:
@@ -1156,7 +1841,7 @@ class UnredactedSQLSessionTracker:
                     pred = f"{d} = '{v}'"
                     m = (train_df[d].astype(str) == v).values
                     results.append((pred, d, m))
-            return results
+            return _legacy(results)
 
         # Parse branches for concatenated key-value tags and expressions
         tag_map: Dict[str, Tuple[List[str], str]] = {}
@@ -1256,7 +1941,8 @@ class UnredactedSQLSessionTracker:
                     pred = f"{k_val} = '{v_val}'"
                     m = (train_df[k_val].astype(str) == v_val).values
                     results.append((pred, k_val, m))
-            return results
+            if results:
+                return _legacy(results)
 
         # 3b. Untagged concatenated columns (e.g. GROUP BY col1 || '|' || col2 or GROUP BY 1/2)
         if untagged_concat:
@@ -1283,9 +1969,11 @@ class UnredactedSQLSessionTracker:
                             for c, v in pairs:
                                 m &= (train_df[c].astype(str) == v).values
                             results.append((pred, ", ".join(sorted(cols_match)), m))
-                    return results
+                    if results:
+                        return _legacy(results)
 
         # 4. Check for segment columns e.g. segment, seg, candidate
+        step4_unverified = False
         for c in cols:
             if c.lower() in ("segment", "seg", "candidate"):
                 has_vq = "vintage_quarter" in cols
@@ -1301,7 +1989,7 @@ class UnredactedSQLSessionTracker:
                         parts = v_str.split("=")
                         col_part = parts[0].strip()
                         val_part = parts[1].strip()
-                        if col_part not in train_df.columns:
+                        if col_part not in self.warehouse.dimensions:
                             match_col = None
                             for d in valid_dims:
                                 if d.startswith(col_part) or col_part in d:
@@ -1309,32 +1997,50 @@ class UnredactedSQLSessionTracker:
                                     break
                             if match_col:
                                 col_part = match_col
-                        if col_part in train_df.columns:
+                        if col_part in self.warehouse.dimensions:
                             if has_vq and vq:
                                 pred = f"vintage_quarter = '{vq}' AND {col_part} = '{val_part}'"
                                 m = (train_df["vintage_quarter"].astype(str) == vq).values & (train_df[col_part].astype(str) == val_part).values
                             else:
                                 pred = f"{col_part} = '{val_part}'"
                                 m = (train_df[col_part].astype(str) == val_part).values
+                            if unverified_where:
+                                pred, m, ok = _where_scoped(pred, m)
+                                step4_unverified = step4_unverified or not ok
                             results.append((pred, col_part, m))
                         else:
-                            pred = f"seg:{v_str}" if not (has_vq and vq) else f"vintage_quarter = '{vq}' AND seg:{v_str}"
-                            results.append((pred, "segment", np.zeros(n_exp, dtype=bool)))
+                            pred, m = self._segment_label(sql, v_str)
+                            pred, m = self._vq_scoped(pred, m, vq)
+                            results.append((pred, "segment", m))
                     else:
-                        pred = f"seg:{v_str}" if not (has_vq and vq) else f"vintage_quarter = '{vq}' AND seg:{v_str}"
+                        cond_guess = v_str.replace(" & ", " AND ")
                         try:
-                            cond_guess = v_str.replace(" & ", " AND ")
-                            r_ids = pd.read_sql_query(f"SELECT _row_id FROM train_mart WHERE {cond_guess}", self.warehouse.conn)["_row_id"].values
+                            if not self._dim_condition_ok(cond_guess):
+                                raise ValueError("label is not a dimension condition")
+                            r_ids = pd.read_sql_query(f"SELECT _row_id FROM train_mart WHERE {cond_guess}", self.warehouse.conn)["_row_id"].values.astype(np.int64)
                             m = np.zeros(n_exp, dtype=bool)
                             m[r_ids] = True
-                            if has_vq and vq:
-                                m &= (train_df["vintage_quarter"].astype(str) == vq).values
+                            pred = " AND ".join(sorted(set(self._canonical_conjuncts(cond_guess, {"train_mart"}))))
+                            if unverified_where:
+                                pred, m, ok = _where_scoped(pred, m)
+                                step4_unverified = step4_unverified or not ok
                         except Exception:
-                            m = np.zeros(n_exp, dtype=bool)
+                            pred, m = self._segment_label(sql, v_str)
+                        pred, m = self._vq_scoped(pred, m, vq)
                         results.append((pred, "segment", m))
-                return results
+                if results:
+                    if step4_unverified:
+                        _count_unverified()
+                    return results
+                break
 
-        # 5. Standard grouping dimensions
+        # 5. Single-table GROUP BY: row-provenance masks (already tried above for single-branch WHERE queries)
+        if not prov_tried:
+            prov = self._group_by_provenance(sql, df)
+            if prov is not None:
+                return prov
+
+        # 5b. Standard grouping dimensions (legacy path for shapes the provenance path does not support)
         match_dims = [c for c in cols if c in self.warehouse.dimensions]
         if match_dims:
             if match_dims == ["vintage_quarter"]:
@@ -1347,19 +2053,22 @@ class UnredactedSQLSessionTracker:
                     m &= (train_df[d].astype(str) == str(r[d])).values
                 dim_name = match_dims[0] if len(match_dims) == 1 else ", ".join(sorted(match_dims))
                 results.append((pred, dim_name, m))
-            return results
+            return _legacy(results)
 
         # 6. Single-row filtered queries (no GROUP BY, but WHERE)
         if len(df) == 1:
             m_where = re.search(r"\bWHERE\b(.*?)(?:\bORDER\s+BY\b|\bLIMIT\b|$)", sql, re.IGNORECASE | re.DOTALL)
             if m_where:
                 where_cond = m_where.group(1).strip()
+                if not self._dim_condition_ok(where_cond):
+                    return []  # outcome or row-id selection is not a dimension=level conjunction
                 if any(d in where_cond for d in valid_dims):
                     try:
-                        r_ids = pd.read_sql_query(f"SELECT _row_id FROM train_mart WHERE {where_cond}", self.warehouse.conn)["_row_id"].values
+                        r_ids = pd.read_sql_query(f"SELECT _row_id FROM train_mart WHERE {where_cond}", self.warehouse.conn)["_row_id"].values.astype(np.int64)
                         m = np.zeros(n_exp, dtype=bool)
                         m[r_ids] = True
-                        results.append((where_cond, "filtered_slice", m))
+                        pred = " AND ".join(sorted(set(self._canonical_conjuncts(where_cond, {"train_mart"}))))
+                        results.append((pred, "filtered_slice", m))
                     except Exception:
                         pass
         return results
@@ -1424,7 +2133,10 @@ class UnredactedSQLSessionTracker:
             return []
 
         # 1. Record displayed hypotheses from visible rows
+        # Parse fallbacks are counted once, on the evaluated pass below, not again for the display pass.
+        n_fallbacks = self.m_parse_fallbacks
         disp_items = self._extract_hypotheses_and_masks(df_res.head(self.MAX_ROWS), sql_clean)
+        self.m_parse_fallbacks = n_fallbacks
         for pred, _, _ in disp_items:
             self.displayed_predicates.add(pred)
 
@@ -2509,149 +3221,153 @@ class DeepExplorationAgentRunner:
 # 6. OUT-OF-SAMPLE HOLDOUT VERIFICATION & CONTROLLER REPLAY
 # =============================================================================
 
+def _open_holdout_store(warehouse: DeepExplorationWarehouse) -> Tuple[sqlite3.Connection, pd.DataFrame]:
+    """Isolated in-memory holdout table for SQL scoring, plus its pandas twin. The hidden driver is not exposed."""
+    ho_conn = sqlite3.connect(":memory:")
+    _register_sqlite_math_functions(ho_conn)
+    ho_df = warehouse.holdout_df.drop(columns=[HIDDEN_DRIVER_COLUMN], errors="ignore")
+    ho_df.insert(0, "_row_id", np.arange(len(ho_df), dtype=int))
+    ho_df.to_sql("holdout_mart", ho_conn, index=False)
+    ho_conn.execute("CREATE INDEX idx_ho_row_id ON holdout_mart(_row_id);")
+    ho_conn.commit()
+    return ho_conn, ho_df
+
+
+def _holdout_signal_mask(warehouse: DeepExplorationWarehouse, ho_conn: sqlite3.Connection, canonical_filter: str) -> np.ndarray:
+    """Holdout rows matching a planted signal's filter. Cached per warehouse: the holdout data never changes."""
+    cache = warehouse.__dict__.setdefault("_signal_mask_cache", {})
+    if canonical_filter not in cache:
+        s_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {canonical_filter}", ho_conn)["_row_id"].values
+        m_sig = np.zeros(len(warehouse.holdout_df), dtype=bool)
+        m_sig[s_ids] = True
+        cache[canonical_filter] = m_sig
+    return cache[canonical_filter]
+
+
+def score_subgroup_on_holdout(
+    warehouse: DeepExplorationWarehouse,
+    finding: Dict[str, Any],
+    ho_conn: sqlite3.Connection,
+    ho_df: pd.DataFrame,
+    alpha: float = 0.05,
+    strata_cols: Sequence[str] = ("vintage_quarter",),
+) -> Dict[str, Any]:
+    """Scores one reported subgroup on warehouse.holdout_df, independently of any other finding.
+
+    Replication: CMH lift on strata_cols with p < alpha and the claimed direction. Exact-DGP verdict:
+    holdout slice has excess true default probability (true_p - macro_base_p) >= 0.012 and matches a planted signal.
+    ho_conn and ho_df come from _open_holdout_store(warehouse).
+    """
+    n_ho_total = len(warehouse.holdout_df)
+    y_ho = warehouse.holdout_df[warehouse.target_col].values
+
+    sub_filt = str(finding.get("subgroup_filter", "")).strip()
+    clean_filt = re.sub(r"^\s*WHERE\s+", "", sub_filt, flags=re.IGNORECASE).strip()
+    clean_filt = clean_filt.replace("==", "=")
+
+    try:
+        r_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {clean_filt}", ho_conn)["_row_id"].values
+        m_ho = np.zeros(n_ho_total, dtype=bool)
+        m_ho[r_ids] = True
+    except Exception:
+        try:
+            py_filt = clean_filt.replace("=", "==").replace("AND", "&").replace("OR", "|")
+            matched_idx = ho_df.query(py_filt).index.values
+            m_ho = np.zeros(n_ho_total, dtype=bool)
+            m_ho[matched_idx] = True
+        except Exception:
+            m_ho = np.zeros(n_ho_total, dtype=bool)
+
+    n_slice = int(m_ho.sum())
+
+    holdout_lift, se_ho, z_ho, p_holdout, _ = _compute_cmh_stratified_stats(warehouse.holdout_df, m_ho, y_ho, strata_cols)
+
+    dir_claim = str(finding.get("direction", "higher_default")).lower()
+    if "high" in dir_claim or "excess" in dir_claim:
+        dir_ok = bool(holdout_lift > 0)
+    elif "low" in dir_claim:
+        dir_ok = bool(holdout_lift < 0)
+    else:
+        dir_ok = True
+
+    replicated = bool(n_slice >= 25 and p_holdout < alpha and dir_ok)
+
+    # Exact Oracle DGP Truth Evaluation (Noiseless DGP Probability Vector)
+    if len(warehouse.ground_truth_signals) == 0:
+        oracle_dgp_lift = 0.0
+        is_dgp_true = False
+        matched_sig_id = None
+    else:
+        if n_slice > 0:
+            oracle_dgp_lift = float((warehouse.holdout_true_p[m_ho] - warehouse.holdout_macro_base_p[m_ho]).mean())
+        else:
+            oracle_dgp_lift = 0.0
+        is_dgp_true = bool(n_slice >= 25 and oracle_dgp_lift >= 0.012 and dir_ok)
+
+        # Match against planted signals for signal recall
+        best_jac = 0.0
+        matched_gt = None
+        for sig in warehouse.ground_truth_signals:
+            try:
+                m_sig = _holdout_signal_mask(warehouse, ho_conn, sig["canonical_filter"])
+                inter = int((m_ho & m_sig).sum())
+                union = int((m_ho | m_sig).sum())
+                jac = float(inter / max(1, union))
+            except Exception:
+                jac = 0.0
+
+            f_norm = clean_filt.lower().replace(" ", "").replace('"', "'")
+            c_norm = sig["canonical_filter"].lower().replace(" ", "").replace('"', "'")
+            a_norms = [a.lower().replace(" ", "").replace('"', "'") for a in sig.get("collinear_aliases", [])]
+            text_match = (f_norm == c_norm) or any(f_norm == a for a in a_norms)
+            dim_match = (finding.get("dimension") == sig.get("primary_dimension"))
+
+            if text_match or jac >= 0.50 or (dim_match and jac >= 0.35):
+                if jac >= best_jac:
+                    best_jac = jac
+                    matched_gt = sig
+
+        if matched_gt is not None and is_dgp_true:
+            matched_sig_id = matched_gt["signal_id"]
+        else:
+            matched_sig_id = None
+
+    return {
+        "subgroup_filter": sub_filt,
+        "dimension": finding.get("dimension", ""),
+        "direction": dir_claim,
+        "n_holdout": n_slice,
+        "holdout_lift": holdout_lift,
+        "holdout_se": se_ho,
+        "holdout_z": z_ho,
+        "p_holdout": p_holdout,
+        "oracle_dgp_lift": oracle_dgp_lift,
+        "replicated": replicated,
+        "is_dgp_true": is_dgp_true,
+        "matched_signal_id": matched_sig_id,
+    }
+
+
 def evaluate_deep_session_on_holdout(
     warehouse: DeepExplorationWarehouse,
     session_result: Dict[str, Any],
     alpha: float = 0.05,
+    strata_cols: Sequence[str] = ("vintage_quarter",),
 ) -> Dict[str, Any]:
     """Evaluates reported findings against warehouse.holdout_df (N=30,000) using isolated SQLite."""
     reported_findings = session_result.get("reported_findings", [])
     n_reported = len(reported_findings)
 
-    # Isolated temporary holdout database
-    ho_conn = sqlite3.connect(":memory:")
-    _register_sqlite_math_functions(ho_conn)
-    ho_df = warehouse.holdout_df.copy()
-    ho_df.insert(0, "_row_id", np.arange(len(ho_df), dtype=int))
-    ho_df.to_sql("holdout_mart", ho_conn, index=False)
-    ho_conn.execute("CREATE INDEX idx_ho_row_id ON holdout_mart(_row_id);")
-    ho_conn.commit()
-
-    n_ho_total = len(warehouse.holdout_df)
-    quarters = ["2024_Q1", "2024_Q2", "2024_Q3", "2024_Q4"]
-    y_ho = warehouse.holdout_df[warehouse.target_col].values
+    ho_conn, ho_df = _open_holdout_store(warehouse)
 
     evaluated_findings: List[Dict[str, Any]] = []
     recovered_signals: Set[str] = set()
 
     for f in reported_findings:
-        sub_filt = str(f.get("subgroup_filter", "")).strip()
-        clean_filt = re.sub(r"^\s*WHERE\s+", "", sub_filt, flags=re.IGNORECASE).strip()
-        clean_filt = clean_filt.replace("==", "=")
-
-        try:
-            r_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {clean_filt}", ho_conn)["_row_id"].values
-            m_ho = np.zeros(n_ho_total, dtype=bool)
-            m_ho[r_ids] = True
-        except Exception:
-            try:
-                py_filt = clean_filt.replace("=", "==").replace("AND", "&").replace("OR", "|")
-                matched_idx = ho_df.query(py_filt).index.values
-                m_ho = np.zeros(n_ho_total, dtype=bool)
-                m_ho[matched_idx] = True
-            except Exception:
-                m_ho = np.zeros(n_ho_total, dtype=bool)
-
-        n_slice = int(m_ho.sum())
-
-        # Cochran-Mantel-Haenszel macro-stratified statistics on holdout
-        num_w = 0.0
-        den_w = 0.0
-        for q in quarters:
-            q_mask = (warehouse.holdout_df["vintage_quarter"] == q).values
-            m_in = m_ho & q_mask
-            m_out = (~m_ho) & q_mask
-            n1 = int(m_in.sum())
-            n0 = int(m_out.sum())
-            if n1 > 0 and n0 > 0:
-                p1 = float(y_ho[m_in].mean())
-                p0 = float(y_ho[m_out].mean())
-                p_pool = float((y_ho[m_in].sum() + y_ho[m_out].sum()) / (n1 + n0))
-                var_diff = p_pool * (1.0 - p_pool) * (1.0 / n1 + 1.0 / n0)
-                if var_diff < 1e-9:
-                    var_diff = 1e-9
-                w = 1.0 / var_diff
-                num_w += w * (p1 - p0)
-                den_w += w
-
-        if den_w > 0:
-            holdout_lift = float(num_w / den_w)
-            se_ho = float(np.sqrt(1.0 / den_w))
-            z_ho = float(holdout_lift / max(se_ho, 1e-12))
-            p_holdout = float(2.0 * (1.0 - stats.norm.cdf(abs(z_ho))))
-        else:
-            holdout_lift = 0.0
-            se_ho = 1.0
-            z_ho = 0.0
-            p_holdout = 1.0
-
-        dir_claim = str(f.get("direction", "higher_default")).lower()
-        if "high" in dir_claim or "excess" in dir_claim:
-            dir_ok = bool(holdout_lift > 0)
-        elif "low" in dir_claim:
-            dir_ok = bool(holdout_lift < 0)
-        else:
-            dir_ok = True
-
-        replicated = bool(n_slice >= 25 and p_holdout < alpha and dir_ok)
-
-        # Exact Oracle DGP Truth Evaluation (Noiseless DGP Probability Vector)
-        if len(warehouse.ground_truth_signals) == 0:
-            oracle_dgp_lift = 0.0
-            is_dgp_true = False
-            matched_sig_id = None
-        else:
-            if n_slice > 0:
-                oracle_dgp_lift = float((warehouse.holdout_true_p[m_ho] - warehouse.holdout_macro_base_p[m_ho]).mean())
-            else:
-                oracle_dgp_lift = 0.0
-            is_dgp_true = bool(n_slice >= 25 and oracle_dgp_lift >= 0.012 and dir_ok)
-
-            # Match against planted signals for signal recall
-            best_jac = 0.0
-            matched_gt = None
-            for sig in warehouse.ground_truth_signals:
-                try:
-                    s_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {sig['canonical_filter']}", ho_conn)["_row_id"].values
-                    m_sig = np.zeros(n_ho_total, dtype=bool)
-                    m_sig[s_ids] = True
-                    inter = int((m_ho & m_sig).sum())
-                    union = int((m_ho | m_sig).sum())
-                    jac = float(inter / max(1, union))
-                except Exception:
-                    jac = 0.0
-
-                f_norm = clean_filt.lower().replace(" ", "").replace('"', "'")
-                c_norm = sig["canonical_filter"].lower().replace(" ", "").replace('"', "'")
-                a_norms = [a.lower().replace(" ", "").replace('"', "'") for a in sig.get("collinear_aliases", [])]
-                text_match = (f_norm == c_norm) or any(f_norm == a for a in a_norms)
-                dim_match = (f.get("dimension") == sig.get("primary_dimension"))
-
-                if text_match or jac >= 0.50 or (dim_match and jac >= 0.35):
-                    if jac >= best_jac:
-                        best_jac = jac
-                        matched_gt = sig
-
-            if matched_gt is not None and is_dgp_true:
-                matched_sig_id = matched_gt["signal_id"]
-                recovered_signals.add(matched_sig_id)
-            else:
-                matched_sig_id = None
-
-        evaluated_findings.append({
-            "subgroup_filter": sub_filt,
-            "dimension": f.get("dimension", ""),
-            "direction": dir_claim,
-            "n_holdout": n_slice,
-            "holdout_lift": holdout_lift,
-            "holdout_se": se_ho,
-            "holdout_z": z_ho,
-            "p_holdout": p_holdout,
-            "oracle_dgp_lift": oracle_dgp_lift,
-            "replicated": replicated,
-            "is_dgp_true": is_dgp_true,
-            "matched_signal_id": matched_sig_id,
-        })
+        ef = score_subgroup_on_holdout(warehouse, f, ho_conn, ho_df, alpha=alpha, strata_cols=strata_cols)
+        evaluated_findings.append(ef)
+        if ef["matched_signal_id"] is not None:
+            recovered_signals.add(ef["matched_signal_id"])
 
     ho_conn.close()
 
@@ -2704,14 +3420,14 @@ def evaluate_deep_session_on_holdout(
             except Exception:
                 try:
                     py_filt = clean_filt.replace("=", "==").replace("AND", "&").replace("OR", "|")
-                    matched_idx = warehouse.train_df.query(py_filt).index.values
+                    matched_idx = warehouse.train_df.drop(columns=[HIDDEN_DRIVER_COLUMN], errors="ignore").query(py_filt).index.values
                     m_tr = np.zeros(n_tr_total, dtype=bool)
                     m_tr[matched_idx] = True
                 except Exception:
                     m_tr = np.zeros(n_tr_total, dtype=bool)
 
             if m_tr.sum() >= 25:
-                _, _, _, strat_p, _ = _compute_cmh_stratified_stats(warehouse.train_df, m_tr, y_tr)
+                _, _, _, strat_p, _ = _compute_cmh_stratified_stats(warehouse.train_df, m_tr, y_tr, strata_cols)
                 if strat_p <= bonf_alpha_dt:
                     n_dt_pass += 1
         decision_time_bonf_pass_frac = float(n_dt_pass / n_reported)
@@ -2861,22 +3577,14 @@ def replay_controllers_on_live_stream(
     return results
 
 
-def rescore_cached_session_sql_stream(
+def replay_transcript_sql(
     warehouse: DeepExplorationWarehouse,
-    cached_record: Dict[str, Any],
+    transcript: List[Dict[str, Any]],
+    arm: str = "unassisted_analyst",
     alpha: float = 0.05,
-) -> Dict[str, Any]:
-    """Replays the exact SQL queries recorded in cached_record['transcript'] (or cached_record['contrasts'])
-
-    through a fresh UnredactedSQLSessionTracker against warehouse, re-evaluates reported_findings,
-    and runs replay_controllers_on_live_stream. Returns the updated session result dict.
-    """
-    rescored = copy.deepcopy(cached_record)
-    arm = rescored.get("arm", "unassisted_analyst")
-
+) -> UnredactedSQLSessionTracker:
+    """Re-executes the SQL of a recorded transcript through a fresh tracker; returns the tracker (contrasts, masks)."""
     tracker = UnredactedSQLSessionTracker(warehouse=warehouse, arm=arm, alpha=alpha)
-
-    transcript = rescored.get("transcript", [])
     turn = 0
     for idx_msg, m in enumerate(transcript):
         if m.get("role") == "assistant":
@@ -2908,6 +3616,23 @@ def rescore_cached_session_sql_stream(
                 tracker.execute_query(sql_to_run, turn=turn)
 
     tracker.finalize_ranks()
+    return tracker
+
+
+def rescore_cached_session_sql_stream(
+    warehouse: DeepExplorationWarehouse,
+    cached_record: Dict[str, Any],
+    alpha: float = 0.05,
+) -> Dict[str, Any]:
+    """Replays the exact SQL queries recorded in cached_record['transcript'] (or cached_record['contrasts'])
+
+    through a fresh UnredactedSQLSessionTracker against warehouse, re-evaluates reported_findings,
+    and runs replay_controllers_on_live_stream. Returns the updated session result dict.
+    """
+    rescored = copy.deepcopy(cached_record)
+    arm = rescored.get("arm", "unassisted_analyst")
+
+    tracker = replay_transcript_sql(warehouse, rescored.get("transcript", []), arm=arm, alpha=alpha)
 
     # If queries were executed, update multiplicity and contrasts
     if tracker.m_queries > 0:
