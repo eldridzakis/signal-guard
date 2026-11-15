@@ -897,6 +897,8 @@ def test_merge_provenance_lists_counts_pins_and_hashes(golden):
     assert prov["code_git_sha"] == golden.head and prov["code_git_dirty"] is False
     assert prov["planned_and_cached"] == {"stage2": {"planned": 4, "cached": 4, "excluded": 0},
                                           "stage3": {"planned": 4, "cached": 4, "excluded": 0}}
+    assert prov["context_margin_exclusions"] == {"stage2": [], "stage3": []}
+    assert prov["merge_code_git_sha"] == golden.head
     assert prov["sidecar_lines"] == 16  # two calls for each of the eight sessions
     for stage in LO.STAGES:
         assert prov["sha256"][f"{stage}_live_cache.jsonl"] == _sha(_label_dir(golden.data) / f"{stage}_live_cache.jsonl")
@@ -1007,9 +1009,13 @@ MERGE_REFUSALS = {
     "sidecar num_ctx differs from the pin": (
         lambda d: _mutate_sidecar(_label_dir(d) / "slot1" / "stage2_sidecar.jsonl", num_ctx=40960),
         "sidecar num_ctx"),
-    "prompt beyond num_ctx": (
-        lambda d: _mutate_sidecar(_label_dir(d) / "slot0" / "stage2_sidecar.jsonl", prompt_eval_count=32000),
-        "exceeds num_ctx"),
+    "prompt beyond num_ctx for a session outside the plan": (
+        lambda d: _mutate_sidecar(_label_dir(d) / "slot0" / "stage2_sidecar.jsonl", prompt_eval_count=32000,
+                                  session_key="local-other__t__seed1__a__turns18"),
+        "exceeds num_ctx .* outside the plan"),
+    "non-integer prompt_eval_count": (
+        lambda d: _mutate_sidecar(_label_dir(d) / "slot0" / "stage2_sidecar.jsonl", prompt_eval_count=None),
+        "not an integer"),
     "record from another commit": (
         lambda d: _mutate_record(_label_dir(d) / "slot0" / "stage3_live_cache.jsonl", 0, code_git_sha="f" * 40),
         "code_git_sha .* != freeze SHA"),
@@ -1041,6 +1047,69 @@ def test_two_logged_failures_exclude_a_session_from_the_merge(copy_of_golden):
     prov = json.loads((_label_dir(copy_of_golden.data) / "provenance.json").read_text(encoding="utf-8"))
     assert prov["planned_and_cached"]["stage2"] == {"planned": 4, "cached": 3, "excluded": 1}
     assert len(_read_jsonl(_label_dir(copy_of_golden.data) / "stage2_session_failures.jsonl")) == 2
+
+
+def test_a_cached_session_with_a_call_over_the_margin_is_merged_as_an_overflow_exclusion(copy_of_golden):
+    """Deviation 1: prompt_eval_count + 4096 > num_ctx in a completed session excludes it as ContextOverflow."""
+    d = _label_dir(copy_of_golden.data)
+    sidecar = _read_jsonl(d / "slot0" / "stage2_sidecar.jsonl")
+    victim = sidecar[0]["session_key"]
+    _mutate_sidecar(d / "slot0" / "stage2_sidecar.jsonl", prompt_eval_count=32768 - 4096 + 1)
+    LO.main(["merge", "--label", LABEL])
+    prov = json.loads((d / "provenance.json").read_text(encoding="utf-8"))
+    assert prov["planned_and_cached"]["stage2"] == {"planned": 4, "cached": 3, "excluded": 1}
+    assert prov["context_margin_exclusions"] == {"stage2": [victim], "stage3": []}
+    assert victim not in {r["session_key"] for r in _read_jsonl(d / "stage2_live_cache.jsonl")}
+    (fail,) = _read_jsonl(d / "stage2_session_failures.jsonl")
+    assert fail["session_key"] == victim and LO._is_overflow(fail) and fail["logged_by"] == "merge"
+    (row,) = [r for r in copy_of_golden.small[0] if LO.session_key_of(r) == victim]
+    assert LO.cache_key_of_record(fail) == LO.cache_key_of(row)
+    assert prov["sha256"]["stage2_session_failures.jsonl"] == _sha(d / "stage2_session_failures.jsonl")
+    assert prov["sidecar_lines"] == 16  # the over-margin call stays in the provenance
+    import csv
+    with open(d / "stage2_per_session.csv", newline="", encoding="utf-8") as f:
+        assert victim not in {row.get("session_key") for row in csv.DictReader(f)}
+
+
+def test_a_call_exactly_at_the_margin_is_accepted(copy_of_golden):
+    d = _label_dir(copy_of_golden.data)
+    _mutate_sidecar(d / "slot0" / "stage2_sidecar.jsonl", prompt_eval_count=32768 - 4096)
+    LO.main(["merge", "--label", LABEL])
+    prov = json.loads((d / "provenance.json").read_text(encoding="utf-8"))
+    assert prov["planned_and_cached"]["stage2"]["excluded"] == 0
+
+
+def test_an_over_margin_call_in_a_cached_session_with_a_logged_failure_refuses(copy_of_golden):
+    d = _label_dir(copy_of_golden.data)
+    first = _read_jsonl(d / "slot0" / "stage2_live_cache.jsonl")[0]
+    _write_jsonl(d / "slot0" / "stage2_session_failures.jsonl", [_failure_for(first)])
+    _mutate_sidecar(d / "slot0" / "stage2_sidecar.jsonl", prompt_eval_count=32000)
+    with pytest.raises(RuntimeError, match="cannot be tied to an attempt"):
+        LO.main(["merge", "--label", LABEL])
+
+
+def test_merge_refuses_on_a_dirty_tree(copy_of_golden):
+    (copy_of_golden.root / "scripts").mkdir(exist_ok=True)
+    (copy_of_golden.root / "scripts" / "stray.py").write_text("x = 1", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not clean"):
+        LO.main(["merge", "--label", LABEL])
+
+
+def test_an_over_margin_call_of_an_already_excluded_session_does_not_block_the_merge(copy_of_golden):
+    d = _label_dir(copy_of_golden.data)
+    dropped = _drop_first_slot0_stage2(copy_of_golden.data)
+    _write_jsonl(d / "slot0" / "stage2_session_failures.jsonl", [_failure_for(dropped), _failure_for(dropped)])
+    path = d / "slot0" / "stage2_sidecar.jsonl"
+    recs = _read_jsonl(path)
+    for r in recs:
+        if r["session_key"] == dropped["session_key"]:
+            r["prompt_eval_count"] = 32000
+    _write_jsonl(path, recs)
+    LO.main(["merge", "--label", LABEL])
+    prov = json.loads((d / "provenance.json").read_text(encoding="utf-8"))
+    assert prov["planned_and_cached"]["stage2"] == {"planned": 4, "cached": 3, "excluded": 1}
+    assert prov["context_margin_exclusions"]["stage2"] == []
+    assert len(_read_jsonl(d / "stage2_session_failures.jsonl")) == 2
 
 
 # =============================================================================

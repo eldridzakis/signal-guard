@@ -224,7 +224,10 @@ def _git(*args: str) -> subprocess.CompletedProcess:
 
 
 def head_sha() -> str:
-    return _git("rev-parse", "HEAD").stdout.strip()
+    cp = _git("rev-parse", "HEAD")
+    if cp.returncode != 0 or not cp.stdout.strip():
+        raise SystemExit(f"git rev-parse HEAD failed: {cp.stderr.strip()}")
+    return cp.stdout.strip()
 
 
 def freeze_sha() -> str:
@@ -240,7 +243,8 @@ def frozen_paths(label: Optional[str] = None) -> List[str]:
     files = sorted(p.relative_to(REPO).as_posix() for p in (REPO / "signalguard").glob("*.py"))
     files += list(FROZEN_CODE_PATHS)
     if label:
-        files += [f"Data/local_ollama/{label}/stage2_live_cache.jsonl", f"Data/local_ollama/{label}/stage3_live_cache.jsonl"]
+        files += [f"Data/local_ollama/{label}/{s}_{kind}" for s in STAGES
+                  for kind in ("live_cache.jsonl", "session_failures.jsonl")]  # failure logs carry exclusions
     return files
 
 
@@ -1070,18 +1074,23 @@ def cmd_status(args: argparse.Namespace) -> None:
 def cmd_merge(args: argparse.Namespace) -> None:
     label = check_label(args.label)
     pin = pinned_label(label)
+    require_whole_repo_clean()  # merge_code_git_sha must name the code that wrote the output
+    merge_sha = head_sha()
     fsha = freeze_sha()
     plans = local_plans(label)
     out = label_dir(label)
     calls: List[Dict[str, Any]] = []
     counts: Dict[str, Dict[str, int]] = {}
     staged: Dict[str, Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]] = {}
+    margin_keys: Dict[str, List[str]] = {}
 
     for stage, plan in zip(STAGES, plans):
         index = {cache_key_of(r): i for i, r in enumerate(plan)}
         recs: Dict[Any, Dict[str, Any]] = {}
         fail_rows: List[Tuple[int, Dict[str, Any]]] = []
         fail_count: Counter = Counter()
+        key_by_session = {session_key_of(r): cache_key_of(r) for r in plan}
+        over_margin: Dict[Any, int] = {}
         for k in range(N_SLOTS):
             sd = slot_dir(label, k)
             for rec in _read_jsonl_strict(sd / f"{stage}_live_cache.jsonl"):
@@ -1107,19 +1116,44 @@ def cmd_merge(args: argparse.Namespace) -> None:
                     if rec.get(field) != want:
                         raise RuntimeError(f"{stage} sidecar {field} {rec.get(field)!r} != pinned {want!r}")
                 pe = rec.get("prompt_eval_count")
-                if not isinstance(pe, int) or pe + NUM_PREDICT > pin["num_ctx"]:
-                    raise RuntimeError(f"{stage} sidecar prompt_eval_count {pe!r} + {NUM_PREDICT} exceeds "
-                                       f"num_ctx {pin['num_ctx']}")
+                if not isinstance(pe, int):
+                    raise RuntimeError(f"{stage} sidecar prompt_eval_count {pe!r} is not an integer")
+                if pe + NUM_PREDICT > pin["num_ctx"]:
+                    key = key_by_session.get(rec.get("session_key"))
+                    if key is None:
+                        raise RuntimeError(f"{stage} sidecar prompt_eval_count {pe} + {NUM_PREDICT} exceeds "
+                                           f"num_ctx {pin['num_ctx']} for a session outside the plan")
+                    over_margin.setdefault(key, pe)
                 calls.append(rec)
         missing = [r for r in plan if cache_key_of(r) not in recs]
         for r in missing:
             if fail_count[cache_key_of(r)] < 2:
                 raise RuntimeError(f"{stage} session neither cached nor excluded (under 2 logged failures): "
                                    f"{session_key_of(r)}; resume the run first")
+        # Deviation 1 (prereg §11): a cached session with a call over the margin is a context-overflow exclusion
+        # (an exact pre-call count would have stopped it); over-margin calls of already-excluded sessions are moot.
+        # It applies whatever the cached status. A session that also logged a failure had several attempts, and the
+        # sidecar cannot tie the call to the cached one, so merge refuses rather than guess.
+        margin_excluded = sorted((k for k in over_margin if k in recs), key=lambda k: index[k])
+        for key in margin_excluded:
+            if fail_count[key]:
+                raise RuntimeError(f"{stage} cached session {session_key_of(plan[index[key]])} has an over-margin call "
+                                   f"and {fail_count[key]} logged failure(s); the call cannot be tied to an attempt")
+            rec = recs.pop(key)
+            fail_rows.append((index[key], {
+                "session_key": rec.get("session_key"), "model_requested": rec["model_requested"],
+                "task_name": rec["task_name"], "seed": rec["seed"], "arm": rec["arm"], "max_turns": rec["max_turns"],
+                "error_type": OVERFLOW_ERROR_TYPE, "logged_by": "merge", "partial_cost_usd": 0.0,
+                "code_git_sha": fsha, "code_git_dirty": False,
+                "error": f"merge: a call's prompt_eval_count {over_margin[key]} + {NUM_PREDICT} exceeds num_ctx "
+                         f"{pin['num_ctx']}; excluded under deviation 1 (cached status "
+                         f"{rec.get('session_status')!r})"}))
+        margin_keys[stage] = [session_key_of(plan[index[k]]) for k in margin_excluded]
         ordered = [recs[k] for k in sorted(recs, key=lambda k: index[k])]
         ordered_fail = [rec for _, rec in sorted(fail_rows, key=lambda t: t[0])]
         staged[stage] = (ordered, ordered_fail)
-        counts[stage] = {"planned": len(plan), "cached": len(ordered), "excluded": len(missing)}
+        counts[stage] = {"planned": len(plan), "cached": len(ordered),
+                         "excluded": len(missing) + len(margin_excluded)}
 
     out.mkdir(parents=True, exist_ok=True)
     for stage, (ordered, ordered_fail) in staged.items():
@@ -1140,8 +1174,10 @@ def cmd_merge(args: argparse.Namespace) -> None:
         "label": label, "tag": pin["tag"], "model_digest": pin["digest"],
         "ollama_version": pin["ollama_version"], "num_ctx": pin["num_ctx"],
         "code_git_sha": fsha, "code_git_dirty": False, "planned_and_cached": counts,
+        "context_margin_exclusions": margin_keys, "merge_code_git_sha": merge_sha,
         "sidecar_lines": len(calls),
-        "sha256": {f"{s}_live_cache.jsonl": _sha256(out / f"{s}_live_cache.jsonl") for s in STAGES},
+        "sha256": {f"{s}_{kind}": _sha256(out / f"{s}_{kind}")
+                   for s in STAGES for kind in ("live_cache.jsonl", "session_failures.jsonl")},
     }
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(counts, indent=2))
