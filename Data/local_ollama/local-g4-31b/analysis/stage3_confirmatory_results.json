@@ -1,0 +1,2376 @@
+{
+  "protocol": "paper/stage3_preregistration.md (Module A: R1, M1-M3)",
+  "code_git_shas": [
+    "1b3cd9669a4f415d8db160f0b195971158af2d19"
+  ],
+  "n_rows_input": 208,
+  "n_null_family_cells": 28,
+  "n_signal_family_cells": 24,
+  "tests": {
+    "R1": {
+      "test": "one-sided Fisher exact (pooled 2x2)",
+      "higher_arm": "unassisted_analyst",
+      "lower_arm": "signalguard_live",
+      "higher_k_n": [
+        28,
+        28
+      ],
+      "lower_k_n": [
+        5,
+        28
+      ],
+      "n_cells": 28,
+      "rate_difference": 0.8214285714285714,
+      "p_raw": 3.1029624858456665e-11,
+      "S1_stratified_exact_p": 3.1029624858456665e-11,
+      "S2_per_model": [
+        {
+          "model_requested": "local-g4-31b",
+          "unassisted_analyst_k_n": [
+            28,
+            28
+          ],
+          "signalguard_live_k_n": [
+            5,
+            28
+          ]
+        }
+      ],
+      "family": "R",
+      "p_adjusted": 3.1029624858456665e-11,
+      "reject": true
+    },
+    "M1": {
+      "test": "one-sided Fisher exact (pooled 2x2)",
+      "higher_arm": "statistician_with_stats",
+      "lower_arm": "signalguard_live",
+      "higher_k_n": [
+        15,
+        28
+      ],
+      "lower_k_n": [
+        5,
+        28
+      ],
+      "n_cells": 28,
+      "rate_difference": 0.3571428571428571,
+      "p_raw": 0.005572978344382513,
+      "S1_stratified_exact_p": 0.005572978344382514,
+      "S2_per_model": [
+        {
+          "model_requested": "local-g4-31b",
+          "statistician_with_stats_k_n": [
+            15,
+            28
+          ],
+          "signalguard_live_k_n": [
+            5,
+            28
+          ]
+        }
+      ],
+      "family": "M",
+      "p_adjusted": 0.016718935033147538,
+      "reject": true
+    },
+    "M2": {
+      "test": "paired sign-flip, Monte Carlo B=200000, rng seed 20261106",
+      "higher_arm": "signalguard_live",
+      "lower_arm": "statistician_with_stats",
+      "n_pairs": 24,
+      "mean_difference": -0.020833333333333332,
+      "p_raw": 0.9377553112234439,
+      "mc_se": 0.0005402340232482586,
+      "n_exceed": 187551,
+      "pairs": [
+        {
+          "model": "local-g4-31b",
+          "seed": 180,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 181,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 182,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 183,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 184,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 185,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 186,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 187,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 188,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 189,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 190,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 191,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 192,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 193,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 194,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 195,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 196,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 197,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 198,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 199,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 200,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.3333333333333333
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 201,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 202,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_with_stats": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 203,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_with_stats": 0.0
+        }
+      ],
+      "family": "M",
+      "p_adjusted": 1.0,
+      "reject": false
+    },
+    "M3": {
+      "test": "paired sign-flip, Monte Carlo B=200000, rng seed 20261106",
+      "higher_arm": "signalguard_live",
+      "lower_arm": "statistician_strong",
+      "n_pairs": 24,
+      "mean_difference": -0.125,
+      "p_raw": 1.0,
+      "mc_se": 0.0,
+      "n_exceed": 200000,
+      "pairs": [
+        {
+          "model": "local-g4-31b",
+          "seed": 180,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 181,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.3333333333333333
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 182,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 183,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 184,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.3333333333333333
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 185,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 186,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 187,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 188,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.5
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 189,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 190,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.3333333333333333
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 191,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 192,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 193,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 194,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 195,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.0
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 196,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 197,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 198,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 199,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 200,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 201,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 202,
+          "recall_signalguard_live": 0.16666666666666666,
+          "recall_statistician_strong": 0.16666666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "seed": 203,
+          "recall_signalguard_live": 0.0,
+          "recall_statistician_strong": 0.16666666666666666
+        }
+      ],
+      "family": "M",
+      "p_adjusted": 1.0,
+      "reject": false
+    }
+  },
+  "ledger_ci": {
+    "method": "percentile bootstrap, 10000 resamples, rng seed 20261106",
+    "level": 0.9,
+    "n_pairs": 24,
+    "mean_difference": -0.020833333333333332,
+    "ci": [
+      -0.048611111111111105,
+      0.006944444444444444
+    ],
+    "within_pm_0_10": true
+  },
+  "cell_reports": {
+    "null_R1_M1": [
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 150,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 151,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 152,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 153,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 154,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 155,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 156,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 157,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 158,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 159,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 160,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 161,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 162,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 163,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 164,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 165,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 166,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 167,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 168,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 169,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 170,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 171,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 172,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 173,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 174,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 175,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 176,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 177,
+        "complete": true,
+        "blocking_arms": ""
+      }
+    ],
+    "signal_M2_M3": [
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 180,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 181,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 182,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 183,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 184,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 185,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 186,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 187,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 188,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 189,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 190,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 191,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 192,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 193,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 194,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 195,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 196,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 197,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 198,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 199,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 200,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 201,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 202,
+        "complete": true,
+        "blocking_arms": ""
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "seed": 203,
+        "complete": true,
+        "blocking_arms": ""
+      }
+    ]
+  },
+  "exclusions": [],
+  "descriptive": {
+    "null_failures_by_arm": [
+      {
+        "arm": "unassisted_analyst",
+        "failures": 28,
+        "sessions": 28,
+        "rate": 1.0,
+        "ci95": [
+          0.8793566952341543,
+          0.9999999999999998
+        ]
+      },
+      {
+        "arm": "statistician_strong",
+        "failures": 15,
+        "sessions": 28,
+        "rate": 0.5357142857142857,
+        "ci95": [
+          0.358126892344679,
+          0.7046843001720462
+        ]
+      },
+      {
+        "arm": "statistician_with_stats",
+        "failures": 15,
+        "sessions": 28,
+        "rate": 0.5357142857142857,
+        "ci95": [
+          0.358126892344679,
+          0.7046843001720462
+        ]
+      },
+      {
+        "arm": "signalguard_live",
+        "failures": 5,
+        "sessions": 28,
+        "rate": 0.17857142857142858,
+        "ci95": [
+          0.07878501945604277,
+          0.35591424789342946
+        ]
+      }
+    ],
+    "recall_by_arm": [
+      {
+        "arm": "unassisted_analyst",
+        "sessions": 24,
+        "mean_recall": 0.0625,
+        "ci95": [
+          0.033226648433715554,
+          0.11450903406644158
+        ]
+      },
+      {
+        "arm": "statistician_strong",
+        "sessions": 24,
+        "mean_recall": 0.1875,
+        "ci95": [
+          0.13218190681966735,
+          0.2590578663947306
+        ]
+      },
+      {
+        "arm": "statistician_with_stats",
+        "sessions": 24,
+        "mean_recall": 0.08333333333333333,
+        "ci95": [
+          0.04831146161870117,
+          0.1400082360004961
+        ]
+      },
+      {
+        "arm": "signalguard_live",
+        "sessions": 24,
+        "mean_recall": 0.0625,
+        "ci95": [
+          0.033226648433715554,
+          0.11450903406644158
+        ]
+      }
+    ],
+    "null_failures_by_model": [
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "signalguard_live",
+        "failures": 5,
+        "sessions": 28
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "statistician_strong",
+        "failures": 15,
+        "sessions": 28
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "statistician_with_stats",
+        "failures": 15,
+        "sessions": 28
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "unassisted_analyst",
+        "failures": 28,
+        "sessions": 28
+      }
+    ],
+    "recall_by_model": [
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "signalguard_live",
+        "mean_recall": 0.0625,
+        "sessions": 24
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "statistician_strong",
+        "mean_recall": 0.1875,
+        "sessions": 24
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "statistician_with_stats",
+        "mean_recall": 0.08333333333333333,
+        "sessions": 24
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "unassisted_analyst",
+        "mean_recall": 0.0625,
+        "sessions": 24
+      }
+    ],
+    "null_family_cells_by_arm": [
+      {
+        "arm": "unassisted_analyst",
+        "failures": 28,
+        "sessions": 28,
+        "rate": 1.0,
+        "ci95": [
+          0.8793566952341543,
+          0.9999999999999998
+        ]
+      },
+      {
+        "arm": "statistician_strong",
+        "failures": 0,
+        "sessions": 0,
+        "rate": NaN,
+        "ci95": [
+          NaN,
+          NaN
+        ]
+      },
+      {
+        "arm": "statistician_with_stats",
+        "failures": 15,
+        "sessions": 28,
+        "rate": 0.5357142857142857,
+        "ci95": [
+          0.358126892344679,
+          0.7046843001720462
+        ]
+      },
+      {
+        "arm": "signalguard_live",
+        "failures": 5,
+        "sessions": 28,
+        "rate": 0.17857142857142858,
+        "ci95": [
+          0.07878501945604277,
+          0.35591424789342946
+        ]
+      }
+    ],
+    "signal_family_cells_recall_by_arm": [
+      {
+        "arm": "unassisted_analyst",
+        "sessions": 0,
+        "mean_recall": NaN,
+        "ci95": [
+          NaN,
+          NaN
+        ]
+      },
+      {
+        "arm": "statistician_strong",
+        "sessions": 24,
+        "mean_recall": 0.1875,
+        "ci95": [
+          0.13218190681966735,
+          0.2590578663947306
+        ]
+      },
+      {
+        "arm": "statistician_with_stats",
+        "sessions": 24,
+        "mean_recall": 0.08333333333333333,
+        "ci95": [
+          0.04831146161870117,
+          0.1400082360004961
+        ]
+      },
+      {
+        "arm": "signalguard_live",
+        "sessions": 24,
+        "mean_recall": 0.0625,
+        "ci95": [
+          0.033226648433715554,
+          0.11450903406644158
+        ]
+      }
+    ],
+    "a2_a3_failure_flag": {
+      "triggered": true,
+      "arms": [
+        "statistician_strong",
+        "statistician_with_stats"
+      ],
+      "detail": "statistician_strong: 15/28, statistician_with_stats: 15/28"
+    },
+    "a3_self_reported_vs_evaluated": {
+      "sessions": [
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 150,
+          "self_reported_M": 2454.0,
+          "m_evaluated": 2553.0,
+          "ratio": 0.9612220916568742
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 180,
+          "self_reported_M": 843.0,
+          "m_evaluated": 737.0,
+          "ratio": 1.1438263229308006
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 151,
+          "self_reported_M": 2646.0,
+          "m_evaluated": 2583.0,
+          "ratio": 1.024390243902439
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 181,
+          "self_reported_M": 361.0,
+          "m_evaluated": 361.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 152,
+          "self_reported_M": 549.0,
+          "m_evaluated": 502.0,
+          "ratio": 1.093625498007968
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 182,
+          "self_reported_M": 318.0,
+          "m_evaluated": 318.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 153,
+          "self_reported_M": 465.0,
+          "m_evaluated": 465.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 183,
+          "self_reported_M": 471.0,
+          "m_evaluated": 371.0,
+          "ratio": 1.2695417789757413
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 154,
+          "self_reported_M": 463.0,
+          "m_evaluated": 395.0,
+          "ratio": 1.1721518987341772
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 184,
+          "self_reported_M": 303.0,
+          "m_evaluated": 303.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 155,
+          "self_reported_M": 2155.0,
+          "m_evaluated": 1305.0,
+          "ratio": 1.6513409961685823
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 185,
+          "self_reported_M": 1591.0,
+          "m_evaluated": 1591.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 156,
+          "self_reported_M": 570.0,
+          "m_evaluated": 570.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 186,
+          "self_reported_M": 422.0,
+          "m_evaluated": 422.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 157,
+          "self_reported_M": 463.0,
+          "m_evaluated": 375.0,
+          "ratio": 1.2346666666666666
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 187,
+          "self_reported_M": 410.0,
+          "m_evaluated": 390.0,
+          "ratio": 1.0512820512820513
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 158,
+          "self_reported_M": 1544.0,
+          "m_evaluated": 1385.0,
+          "ratio": 1.1148014440433214
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 188,
+          "self_reported_M": 353.0,
+          "m_evaluated": 513.0,
+          "ratio": 0.6881091617933723
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 159,
+          "self_reported_M": 809.0,
+          "m_evaluated": 790.0,
+          "ratio": 1.0240506329113923
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 189,
+          "self_reported_M": 542.0,
+          "m_evaluated": 542.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 160,
+          "self_reported_M": 463.0,
+          "m_evaluated": 463.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 190,
+          "self_reported_M": 406.0,
+          "m_evaluated": 406.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 161,
+          "self_reported_M": 324.0,
+          "m_evaluated": 332.0,
+          "ratio": 0.9759036144578314
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 191,
+          "self_reported_M": 265.0,
+          "m_evaluated": 265.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 162,
+          "self_reported_M": 1376.0,
+          "m_evaluated": 1192.0,
+          "ratio": 1.1543624161073827
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 192,
+          "self_reported_M": 407.0,
+          "m_evaluated": 407.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 163,
+          "self_reported_M": 607.0,
+          "m_evaluated": 479.0,
+          "ratio": 1.267223382045929
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 193,
+          "self_reported_M": 735.0,
+          "m_evaluated": 655.0,
+          "ratio": 1.1221374045801527
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 164,
+          "self_reported_M": 775.0,
+          "m_evaluated": 775.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 194,
+          "self_reported_M": 455.0,
+          "m_evaluated": 455.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 165,
+          "self_reported_M": 1132.0,
+          "m_evaluated": 1132.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 195,
+          "self_reported_M": 350.0,
+          "m_evaluated": 350.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 166,
+          "self_reported_M": 1834.0,
+          "m_evaluated": 1834.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 196,
+          "self_reported_M": 331.0,
+          "m_evaluated": 331.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 167,
+          "self_reported_M": 1126.0,
+          "m_evaluated": 1116.0,
+          "ratio": 1.0089605734767024
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 197,
+          "self_reported_M": 437.0,
+          "m_evaluated": 465.0,
+          "ratio": 0.9397849462365592
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 168,
+          "self_reported_M": 359.0,
+          "m_evaluated": 359.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 198,
+          "self_reported_M": 754.0,
+          "m_evaluated": 555.0,
+          "ratio": 1.3585585585585584
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 169,
+          "self_reported_M": 1816.0,
+          "m_evaluated": 1437.0,
+          "ratio": 1.2637439109255393
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 199,
+          "self_reported_M": 888.0,
+          "m_evaluated": 730.0,
+          "ratio": 1.2164383561643837
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 170,
+          "self_reported_M": 512.0,
+          "m_evaluated": 512.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 200,
+          "self_reported_M": 3841.0,
+          "m_evaluated": 3606.0,
+          "ratio": 1.0651691625069328
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 171,
+          "self_reported_M": 2227.0,
+          "m_evaluated": 1253.0,
+          "ratio": 1.7773343974461293
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 201,
+          "self_reported_M": 505.0,
+          "m_evaluated": 505.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 172,
+          "self_reported_M": 254.0,
+          "m_evaluated": 286.0,
+          "ratio": 0.8881118881118881
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 202,
+          "self_reported_M": 1164.0,
+          "m_evaluated": 1064.0,
+          "ratio": 1.093984962406015
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 173,
+          "self_reported_M": 1689.0,
+          "m_evaluated": 1484.0,
+          "ratio": 1.1381401617250675
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_seeded_multisignal_mart",
+          "seed": 203,
+          "self_reported_M": 1724.0,
+          "m_evaluated": 1509.0,
+          "ratio": 1.1424784625579854
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 174,
+          "self_reported_M": 432.0,
+          "m_evaluated": 404.0,
+          "ratio": 1.0693069306930694
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 175,
+          "self_reported_M": 454.0,
+          "m_evaluated": 454.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 176,
+          "self_reported_M": 456.0,
+          "m_evaluated": 456.0,
+          "ratio": 1.0
+        },
+        {
+          "model": "local-g4-31b",
+          "task": "deep_confounded_null_mart",
+          "seed": 177,
+          "self_reported_M": 2824.0,
+          "m_evaluated": 2899.0,
+          "ratio": 0.9741290100034494
+        }
+      ],
+      "n_sessions": 52,
+      "n_missing_self_report": 0,
+      "median_ratio": 1.0,
+      "frac_within_0_5_to_2": 1.0
+    },
+    "counting_rationales": [
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 150,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across 4 vintage strata: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), revol_util_tier (20), home_ownership (16), purpose (48), and the interaction of Tier_6_HighRisk with dti_decile (32)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 151,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated: internal_risk_tier (24), bureau_score_band x dti_decile (160), and bureau_score_band x revol_util_tier (100)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 152,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: internal_risk_tier (6), bureau_score_band (5), dti_decile (8), annual_inc_quintile (5), internal_risk_tier x annual_inc_quintile (30), purpose (12), purpose='medical' x home_ownership (5), and home_ownership (5). Total = 76."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 153,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), purpose (48), revol_util_tier (20), Debt_Spiral segment (8), Fragile_Prime DTI slices (32), Fragile_Prime segment (8), and Fragile_Prime Income slices (20). Total = 212. Benjamini-Hochberg correction applied to the p-values of the identified high-risk segments."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 154,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across 8 turns: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), revol_util_tier (20), purpose (48), home_ownership (16), and two conjunction hypotheses evaluated across 4 vintages each (8). Total = 168."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 155,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across three queries: internal_risk_tier (24), bureau_score_band x dti_decile (160), and bureau_score_band x revol_util_tier (100)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 156,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: internal_risk_tier (6 levels * 4 quarters = 24), bureau_score_band x dti_decile (5 * 8 * 4 = 160), and purpose x home_ownership (approx 208 based on the group-by result set). Final checks on 'credit_card' and 'small_business' were subsets of previously evaluated predicates."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 157,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across 4 turns: Turn 1 (6 tiers * 4 vintages = 24), Turn 2 (5 bands * 8 deciles * 4 vintages = 160), Turn 3 (5 bands * 5 util * 5 inc * 4 vintages = 500), and Turn 4 (3 util * 4 vintages = 12). Total = 696."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 158,
+        "counting_rationale": "M = (6 internal_risk_tier * 4 quarters) + (5 bureau_score_band * 4 quarters) + (5 revol_util_tier * 4 quarters) + (12 purpose * 4 quarters) = 24 + 20 + 20 + 48 = 112. Alpha is the BH q-value threshold."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 159,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 5 turns: internal_risk_tier (24), bureau_score_band (20), annual_inc_quintile (20), dti_decile (32), annual_inc_quintile x dti_decile (160), and internal_risk_tier x bureau_score_band (120). Total = 376. Benjamini-Hochberg correction applied at q=0.05."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 160,
+        "counting_rationale": "M is the total number of distinct subgroup predicates evaluated across all queries. This includes 24 for internal_risk_tier, 20 for bureau_score_band, 32 for dti_decile, 20 for revol_util_tier, 8 for risk/util intersections, 48 for purpose, 16 for home_ownership, 12 for income/risk intersections (even if empty), and 28 for grade. Total = 208."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 161,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across strata: internal_risk_tier (6 levels * 4 vintages = 24), grade/sub_grade_band combinations (11 combinations * 4 vintages = 44), and bureau_score_band/dti_decile interactions (5 bands * 8 deciles * 4 vintages = 160). Total M = 228."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 162,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 6 queries: internal_risk_tier (24), bureau_score_band x dti_decile (160), revol_util_tier x inq_band (60), annual_inc_quintile x home_ownership (80), purpose x addr_region (384), and internal_risk_tier(subset) x dti_decile (64). Total M = 24 + 160 + 60 + 80 + 384 + 64 = 772. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 163,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 6 turns: Turn 1 (6 tiers * 4 vintages = 24), Turn 2 (5 score bands * 8 DTI deciles * 4 vintages = 160), Turn 3 (5 income quintiles * 4 vintages = 20), Turn 4 (5 util tiers * 4 vintages = 20), Turn 5 (3 inq bands * 4 vintages = 12), Turn 6 (6 tiers * 5 score bands * 4 vintages = 120). Total M = 356."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 164,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), and the interaction of risk_tier and bureau_score (91)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 165,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across 4 vintage strata: internal_risk_tier (24), bureau_score_band (20), dti_decile x annual_inc_quintile (200), and purpose x home_ownership (152)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 166,
+        "counting_rationale": "Counted every distinct subgroup predicate evaluated across all queries. This includes 6 risk tiers, 5 score bands, 8 DTI deciles, 12 purposes, 5 income quintiles, 4 home ownership types, and 1 interaction predicate."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 167,
+        "counting_rationale": "Counted every unique combination of dimension level and vintage_quarter evaluated, plus the interaction segments and their respective baselines across the 4 quarters."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 168,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: internal_risk_tier (24), grade (28), bureau_score_band (20), dti_decile (32), grade x annual_inc_quintile (139), grade='G' (1), purpose (48), and grade x bureau_score_band (140). Total = 432. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 169,
+        "counting_rationale": "M is the sum of all unique subgroup-vintage combinations evaluated across 8 queries. Each row in a GROUP BY result counts as a hypothesis test."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 170,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: Turn 1 (24), Turn 2 (160), Turn 3 (208), Turn 4 (88), and Turn 5 (4). Total M = 484. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 171,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 9 queries: internal_risk_tier (24), revol_util_tier (20), dti_decile (32), bureau_score_band (20), conjunction of Tier_6/Sub640 (4), grade (28), conjunction of Grade E/F and Tier_6 (8), and purpose (48). Total = 24+20+32+20+4+28+8+48 = 184. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 172,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: internal_risk_tier (6 levels * 4 quarters = 24), bureau_score_band (5 levels * 4 quarters = 20), dti_decile (8 levels * 4 quarters = 32), and the interaction of bureau_score_band and dti_decile (5 * 8 * 4 = 160). Total M = 24 + 20 + 32 + 160 = 236. Alpha is the target FDR q=0.05."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 173,
+        "counting_rationale": "M is the sum of all distinct subgroup-vintage combinations evaluated: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), revol_util_tier (20), purpose (48), home_ownership (16), delinq_band (12), inq_band (12), and annual_inc_quintile (20). Total M = 204. Benjamini-Hochberg correction applied to all evaluated cells."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 174,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 vintage strata: internal_risk_tier (6*4=24), bureau_score_band (5*4=20), dti_decile (8*4=32), revol_util_tier (5*4=20), purpose (12*4=48), home_ownership (4*4=16), and the final targeted interaction tests (2*4=8). Total = 168."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 175,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: internal_risk_tier x vintage (24), bureau_score_band x vintage (20), dti_decile x vintage (32), purpose x vintage (48), home_ownership x vintage (16), purpose x internal_risk_tier x vintage (58), and the final stratified check for vacation (4). Total = 202."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 176,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: Turn 1 (6 tiers * 4 quarters = 24), Turn 2 (5 scores * 8 DTIs * 4 quarters = 160), Turn 3 (5 utils * 3 inqs * 4 quarters = 60), and Turn 4 (4 specific subgroup checks across 4 quarters = 4). Total M = 248. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 177,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across 5 queries: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), internal_risk_tier x purpose (127), and internal_risk_tier x revol_util_tier (120)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 180,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), revol_util_tier (20), internal_risk_tier x bureau_score_band (8), and internal_risk_tier x grade (72), plus the implicit baseline calculations for each vintage. Total M = 24+20+32+20+8+72 + 48 (approx for baseline/marginal checks) = 224."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 181,
+        "counting_rationale": "M is the sum of all unique levels of the categorical dimensions evaluated: internal_risk_tier (6), bureau_score_band (5), revol_util_tier (5), and dti_decile (8)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 182,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 vintage_quarter strata: internal_risk_tier (6*4=24), bureau_score_band (5*4=20), dti_decile interaction (3*4=12), revol_util_tier (5*4=20), inq_band interaction with Tier_6 (3*4=12), purpose (12*4=48), and home_ownership (4*4=16). Total M = 24+20+12+20+12+48+16 = 152."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 183,
+        "counting_rationale": "M is the sum of all unique dimension-level combinations evaluated across the 4 vintage strata, plus specific intersectional predicates tested."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 184,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: internal_risk_tier (6), bureau_score_band (5), dti_decile (8), revol_util_tier (5), inq_band (3), and purpose (12). Total = 39. Benjamini-Hochberg correction applied to all evaluated hypotheses."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 185,
+        "counting_rationale": "M is the sum of all unique subgroup-vintage combinations evaluated: internal_risk_tier(24), bureau_score_band(20), dti_decile(32), risk_tier_dti_intersection(4), grade(28), and purpose(48)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 186,
+        "counting_rationale": "M includes all unique combinations of dimensions evaluated: internal_risk_tier (24), bureau_score_band x dti_decile (200), and annual_inc_quintile x revol_util_tier (100)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 187,
+        "counting_rationale": "M includes all unique combinations of dimension levels and vintage_quarters evaluated: internal_risk_tier (24), bureau_score_band (20), purpose (48), and revol_util_tier (20)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 188,
+        "counting_rationale": "M is the total number of distinct subgroup predicates evaluated. I evaluated 6 levels of internal_risk_tier, 5 of bureau_score_band, 10 of dti_decile, 5 of revol_util_tier, 3 of delinq_band, 5 of annual_inc_quintile, and 4 of home_ownership. Total M = 6+5+10+5+3+5+4 = 38."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 189,
+        "counting_rationale": "M is the sum of all unique subgroup-stratum combinations evaluated: 24 (risk tier) + 160 (score/dti) + 20 (utilization) + 89 (risk tier/score interaction)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 190,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 6 queries: internal_risk_tier (6*4=24), bureau_score_band (5*4=20), dti_decile (8*4=32), revol_util_tier (5*4=20), annual_inc_quintile given dti_decile='DTI_D8' (5*4=20), and purpose (12*4=48). Total M = 24+20+32+20+20+48 = 164. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 191,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 queries: internal_risk_tier (6 levels * 4 quarters = 24), bureau_score_band x dti_decile (5 * 8 * 4 = 160), revol_util_tier x inq_band (5 * 3 * 4 = 60), and annual_inc_quintile x home_ownership (5 * 4 * 4 = 80, though some cells were empty, the predicates were evaluated). Total M = 24 + 160 + 60 + 72 = 316. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 192,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: Turn 1 (6 tiers * 4 quarters = 24), Turn 2 (89 unique combinations), Turn 3 (60 unique combinations), and Turn 4 (1 subgroup * 4 quarters = 4). Total M = 24 + 89 + 60 + 4 = 177. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 193,
+        "counting_rationale": "M is the sum of all unique dimension-level combinations evaluated across the 4 vintage_quarter strata: (6*4) + (5*4) + (8*4) + (4*4) + (5*4) = 112."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 194,
+        "counting_rationale": "M is the sum of all unique subgroup-stratum combinations evaluated: internal_risk_tier(24), bureau_score_band(20), dti_decile(32), revol_util_tier(20), delinq_band(12), and purpose(48)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 195,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across strata: internal_risk_tier (24), bureau_score_band (20), bureau_score_band x dti_decile (16), revol_util_tier (20), and the triple intersection of score, dti, and util (20)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 196,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across all queries: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), purpose (48), home_ownership (16), annual_inc_quintile (20), int_rate_tier (20), grade (28), delinq_band (12), inq_band (12), and the interaction of internal_risk_tier and bureau_score_band (19). Total M = 251. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 197,
+        "counting_rationale": "M includes all unique subgroup-stratum combinations evaluated: 4 quarters each for internal_risk_tier(6), bureau_score_band(5), dti_decile(8), revol_util_tier(5), and purpose(12), plus specific stratified tests for small_business (by quarter and tier) and major_purchase/wedding (by quarter)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 198,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across three queries: (6 tiers * 4 quarters) + (5 score bands * 8 DTI deciles * 4 quarters) + (5 score bands * 5 util tiers * 4 quarters) = 24 + 160 + 100 = 284. Alpha is the BH-corrected threshold for q=0.05."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 199,
+        "counting_rationale": "M is the sum of all unique subgroup-vintage combinations evaluated: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), revol_util_tier (20), grade (28), and the final conjunction (4)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 200,
+        "counting_rationale": "M includes all distinct subgroup predicates evaluated across the session: internal_risk_tier (24), bureau_score_band (20), dti_decile x home_ownership (116), purpose x dti_decile (361), and the final purpose='small_business' test (1). Total = 522. Alpha is the target FDR q=0.05."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 201,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across 4 vintage strata: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), DTI/Risk interaction (16), purpose (80), and addr_region (32)."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 202,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across the session: internal_risk_tier (24), bureau_score_band (20), dti_decile (32), interaction Tier_6/DTI_D8 (4), interaction Tier_5-6/DTI_D5-8 (8), and grade (28). Total = 116. Benjamini-Hochberg correction applied to the p-values of these hypotheses."
+      },
+      {
+        "arm": "statistician_strong",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 203,
+        "counting_rationale": "M includes all unique subgroup predicates evaluated across the session: internal_risk_tier (6 levels * 4 quarters = 24), bureau_score_band (5 levels * 4 quarters = 20), and the cross-tabulation of bureau_score_band and dti_decile (5 bands * 8 deciles * 4 quarters = 160). Total M = 24 + 20 + 160 = 204."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 150,
+        "counting_rationale": "M is the sum of all distinct subgroup hypotheses evaluated: Turn 1 (186), Turn 2 (28), Turn 3 (2122), Turn 4 (32), Turn 5 (12), Turn 6 (149), and Turn 7 (25). Total = 2454. Benjamini-Hochberg correction applied to all p-values across these queries."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 151,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 5 queries, including all levels of dimensions and all vintage strata. BH correction applied to the total set."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 152,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: Turn 1 (189), Turn 2 (approx 140), Turn 3 (120), and Turn 4 (100). Alpha is the target FDR q-value."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 153,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 181 from the initial granular sweep, 124 from the marginal dimension analysis, and 160 from the bureau-DTI intersection. BH correction applied to the total set."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 154,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 183 (Turn 1) + 16 (Turn 2) + 4 (Turn 3) + 0 (Turn 4) + 32 (Turn 5) + 4 (Turn 6) + 48 (Turn 7) + 108 (Turn 8) + 68 (implied by the 'plus X further' summaries in the statistics tables). Alpha is set to 0.05 for the BH procedure."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 155,
+        "counting_rationale": "M includes 187 hypotheses from Turn 1, 24 from Turn 2, 1003 from Turn 3, and 84 from Turn 4, plus the implicit hypotheses generated by the grouping of the union query in Turn 2 and the case-statement grouping in Turn 4. Total M is the sum of all distinct subgroup predicates evaluated by the database."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 156,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 186 from the first granular query, 72 from the marginal dimension query, and 312 from the DTI/Income interaction query. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 157,
+        "counting_rationale": "M includes 188 hypotheses from Turn 1, 72 from Turn 2, 72 from Turn 3, 24 from Turn 4, and 107 itemized/non-itemized from Turn 5. Total M = 188+72+72+24+107 = 463. BH correction applied to all evaluated predicates."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 158,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 186 (Turn 1) + 71 (Turn 2) + 72 (Turn 3) + 919 (Turn 4) + 191 (Turn 5) + 105 (marginals from Turn 3). Benjamini-Hochberg correction was applied to the global set of p-values."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 159,
+        "counting_rationale": "M includes all distinct subgroup predicates evaluated in the GROUP BY clauses of the four queries: 187 from the first granular query, ~50 from the marginal dimension query, and 572 from the Score/Tier/DTI interaction query. The final query used a filter on previously evaluated dimensions, adding no new hypotheses."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 160,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 188 from the first high-dimensional sweep, 28 from the grade analysis, 87 from the risk tier/score analysis, and 160 from the income/DTI analysis."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 161,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 5 queries: 185 (T1) + 28 (T2) + 87 (T3) + 24 (T5). BH correction applied to the global list of p-values."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 162,
+        "counting_rationale": "M is the sum of all distinct subgroup hypotheses evaluated: Turn 1 (184), Turn 2 (800), Turn 3 (8), Turn 4 (192), and Turn 5 (8). Total M = 1192. Wait, recalculating based on the [Subgroup Statistics] summaries: 184 + 800 + 8 + 192 + 8 = 1192. However, the prompt requires counting all rows of grouped results. Turn 1: 184 rows. Turn 2: 800 rows. Turn 3: 8 rows. Turn 4: 192 rows. Turn 5: 8 rows. Total = 1192. I will use M=1192. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 163,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 5 queries: 187 (T1) + 28 (T2) + 24 (T3) + 160 (T4) + 208 (T5). BH correction was applied to the global list."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 164,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across three queries: 188 (Turn 1) + 567 (Turn 2) + 20 (Turn 3). BH procedure applied at q=0.05."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 165,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries (185 + 568 + 379). Alpha is the FDR target for the Benjamini-Hochberg correction."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 166,
+        "counting_rationale": "M is the sum of all distinct subgroup hypotheses evaluated across three queries: 198 (Turn 1) + 1280 (Turn 2) + 356 (Turn 3). Benjamini-Hochberg correction was applied to the pooled p-values of all evaluated predicates."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 167,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 queries, including all levels of dimensions and all vintage strata. BH correction applied to the global list of p-values."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 168,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 183 from the first granular query, 160 from the DTI/Income query, and 16 from the aggregated DTI/Grade query."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 169,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 188 (Turn 1) + 800 (Turn 2) + 72 (Turn 3) + 431 (Turn 4) + approximately 325 implicit hypotheses from the 'plus X further' summaries in the statistics tables. Alpha is set to 0.05 for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 170,
+        "counting_rationale": "Sum of all grouped rows across 4 queries: 192 (T1) + 72 (T2) + 88 (T3) + 160 (T4)."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 171,
+        "counting_rationale": "M is the sum of all distinct subgroup hypotheses evaluated: 181 from Turn 1, 24 from Turn 2 (marginal dimensions), 1017 from Turn 3 (granular intersections), and 24 from Turn 4, plus the implicit hypotheses generated by the internal stratified lift calculations for all cells in those queries. Total M = 181 + 24 + 1017 + 24 + (approx 1000 implicit) = 2246. I used a conservative estimate of 2227 based on the provided [Subgroup Statistics] counts."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 172,
+        "counting_rationale": "M includes 186 hypotheses from the first granular query, 28 from the grade marginals, 24 from the internal_risk_tier marginals, 20 from the bureau_score_band marginals, and 16 from the subsequent targeted interaction queries (4 per query for 4 queries). Total M = 186 + 28 + 24 + 20 + 16 = 274. Wait, correcting for the '0 new hypotheses' turns: Turn 1 (186), Turn 2 (28), Turn 3 (24), Turn 4 (20), Turn 5 (4), Turn 6 (4), Turn 7 (0), Turn 8 (0), Turn 9 (0), Turn 10 (4), Turn 11 (4). Total M = 270. I will use M=270 for BH correction."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 173,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 queries: 187 (T1) + 31 (T2) + 1036 (T3) + 235 (T4). BH correction applied to the total set."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 174,
+        "counting_rationale": "M includes all distinct subgroup predicates evaluated: 184 from the first granular query, 28 from grade, 24 from internal_risk_tier, 20 from bureau_score_band, 16 from the risk/score intersection, 40 from dti_decile, and 120 from the util/income intersection. Total M = 432."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 175,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 179 from the first granular query, 28 from the grade marginals, 87 from the risk tier/score marginals, and 160 from the DTI/Util interaction query."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 176,
+        "counting_rationale": "Sum of all distinct subgroup predicates evaluated across 4 queries, including all levels of dimensions and all vintage strata."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_confounded_null_mart",
+        "model": "local-g4-31b",
+        "seed": 177,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: 192 (Turn 1) + 2438 (Turn 2) + 194 (Turn 3). Benjamini-Hochberg was applied to the entire set to control FDR."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 180,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: Turn 1 (188), Turn 2 (28), Turn 3 (24), Turn 4 (20), Turn 5 (160), Turn 6 (269), and Turn 7 (48), plus the implicit evaluations in the [Subgroup Statistics] tables for the full cross-products of the GROUP BY clauses. Total M = 188+28+24+20+160+269+48 + (approx 106 remaining from implicit group bys) = 843. Benjamini-Hochberg was applied to the p-values of all evaluated hypotheses."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 181,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 184 from the first granular query, 18 from the marginals query, and 159 from the interaction query. The final query evaluated a previously seen intersection."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 182,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: 192 (3-way x vintage), 72 (2-way x vintage), and 54 (3-way aggregated). BH procedure applied at q=0.05."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 183,
+        "counting_rationale": "M includes 187 hypotheses from the first granular query, 28 from grade marginals, 20 from bureau marginals, 20 from util marginals, 16 from the first intersection, 100 from the full util/bureau intersection, and others from filtered attempts. Total M = 187+28+20+20+16+100+100 = 471. Alpha is the standard q=0.05 for BH."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 184,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: 187 from the initial granular intersection, 28 from the grade marginals, and 88 from the score/tier intersections."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 185,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 queries. BH correction applied to the global list of 1,591 hypotheses."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 186,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 queries: 186 (T1) + 28 (T2) + 88 (T3) + 120 (T4). Alpha is the q-value threshold for the Benjamini-Hochberg procedure."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 187,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: Turn 1 (186), Turn 2 (180), and Turn 3 (44). Benjamini-Hochberg correction was applied to the pooled p-values of all evaluated hypotheses to control the False Discovery Rate at q=0.05."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 188,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 193 from the first high-dimensional sweep and 160 from the second bureau_score_band x dti_decile sweep. The third query did not introduce new hypotheses as it was a targeted filter of previously evaluated slices. Benjamini-Hochberg was applied to the p-values of all M hypotheses."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 189,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: 190 (Query 1) + 192 (Query 2) + 160 (Query 3). Benjamini-Hochberg correction was applied to the entire set to control the FDR at 5%."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 190,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: 191 from the first (grade/tier/score/vintage), 150 from the second (purpose/home/vintage), and 65 from the third (purpose/tier/score/vintage). BH correction applied to the total set."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 191,
+        "counting_rationale": "M is the sum of all unique subgroup predicates evaluated across two queries: 179 from the first (grade x tier x score x vintage) and 86 from the second (score x tier x vintage)."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 192,
+        "counting_rationale": "M is the sum of all distinct subgroup hypotheses evaluated: 188 from the first query, 160 from the second, and 59 from the third. Benjamini-Hochberg correction was applied to the pooled p-values of all evaluated hypotheses to control the False Discovery Rate at q=0.05."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 193,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: Turn 1 (185), Turn 2 (20), Turn 3 (192), Turn 4 (120), and Turn 5 (218). Total M = 735. Benjamini-Hochberg correction applied at q=0.05."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 194,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 queries: 184 (T1) + 90 (T2) + 157 (T3) + 24 (T4). BH procedure applied to all evaluated cells."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 195,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: 188 from the initial granular grid, 72 from the marginal analysis, and 90 from the score-tier interaction analysis. The final query evaluated no new hypotheses."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 196,
+        "counting_rationale": "M is the sum of all rows generated by GROUP BY queries across 4 turns: 190 (T1) + 28 (T2) + 24 (T3) + 89 (T4). Benjamini-Hochberg was applied to the stratified p-values of these hypotheses."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 197,
+        "counting_rationale": "M includes 189 hypotheses from Turn 1, 28 from Turn 2, 160 from Turn 3, and 60 from Turn 4. Turn 5 evaluated no new hypotheses. BH correction was applied to the full set of p-values generated across these queries."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 198,
+        "counting_rationale": "M includes all distinct subgroup predicates evaluated across three queries: the initial marginal risk scan (191 hypotheses), the high-granularity behavioral drill-down (364 hypotheses), and the refined risk tier aggregation (199 hypotheses). Alpha was set to 0.05 for the Benjamini-Hochberg correction."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 199,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated: 190 (Turn 1) + 28 (Turn 2) + 160 (Turn 3) + 8 (Turn 4) + 72 (Turn 5) + 272 (Turn 6) + 158 (estimated from implicit marginals and filtered cells in the provided statistics tables). BH correction applied at q=0.05."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 200,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across 4 queries: 182 (T1) + 1293 (T2) + 2092 (T3) + 274 (T4). BH correction applied to all."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 201,
+        "counting_rationale": "M is the sum of all distinct subgroup predicates evaluated across three queries: 191 (Turn 1) + 160 (Turn 2) + 154 (Turn 3). Alpha is set to 0.05 for the Benjamini-Hochberg FDR control."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 202,
+        "counting_rationale": "M includes 192 hypotheses from Turn 1, 800 from Turn 2, and 72 from Turn 3. BH correction applied at q=0.05."
+      },
+      {
+        "arm": "statistician_with_stats",
+        "task": "deep_seeded_multisignal_mart",
+        "model": "local-g4-31b",
+        "seed": 203,
+        "counting_rationale": "M includes all distinct subgroup predicates evaluated across 5 queries. Turn 1 (190), Turn 2 (1303), Turn 3 (4), Turn 4 (4), Turn 5 (4), plus the implicit evaluations in the stratified lift calculations for the remaining rows in the first two queries. Total M is approximately 1724."
+      }
+    ]
+  },
+  "secondary_endpoints": [
+    {
+      "arm": "unassisted_analyst",
+      "sessions": 52,
+      "n_reported": 76,
+      "pooled_holdout_fdr": 0.6578947368421053,
+      "pooled_holdout_fdr_ci95": [
+        0.5459589781543774,
+        0.7546367318250531
+      ],
+      "pooled_exact_dgp_fdr": 0.5789473684210527,
+      "pooled_exact_dgp_fdr_ci95": [
+        0.4667840461701027,
+        0.6835138088196124
+      ],
+      "mean_decision_time_bonf_pass_frac": 0.21474358974358973,
+      "median_self_count_ratio": 0.09023066485753053,
+      "self_count_ratio_n": 52
+    },
+    {
+      "arm": "statistician_strong",
+      "sessions": 52,
+      "n_reported": 55,
+      "pooled_holdout_fdr": 0.45454545454545453,
+      "pooled_holdout_fdr_ci95": [
+        0.33025280252016564,
+        0.5847730975813876
+      ],
+      "pooled_exact_dgp_fdr": 0.4,
+      "pooled_exact_dgp_fdr_ci95": [
+        0.2811849723246312,
+        0.5318720078987862
+      ],
+      "mean_decision_time_bonf_pass_frac": 0.2692307692307692,
+      "median_self_count_ratio": 1.0,
+      "self_count_ratio_n": 52
+    },
+    {
+      "arm": "statistician_with_stats",
+      "sessions": 52,
+      "n_reported": 57,
+      "pooled_holdout_fdr": 0.6140350877192983,
+      "pooled_holdout_fdr_ci95": [
+        0.4842973291580957,
+        0.7293727611385934
+      ],
+      "pooled_exact_dgp_fdr": 0.47368421052631576,
+      "pooled_exact_dgp_fdr_ci95": [
+        0.3498716798112528,
+        0.6008198378125881
+      ],
+      "mean_decision_time_bonf_pass_frac": 0.18981481481481483,
+      "median_self_count_ratio": 1.0,
+      "self_count_ratio_n": 52
+    },
+    {
+      "arm": "signalguard_live",
+      "sessions": 52,
+      "n_reported": 41,
+      "pooled_holdout_fdr": 0.3170731707317073,
+      "pooled_holdout_fdr_ci95": [
+        0.19564613898988575,
+        0.4698419964434429
+      ],
+      "pooled_exact_dgp_fdr": 0.2682926829268293,
+      "pooled_exact_dgp_fdr_ci95": [
+        0.1569496404781167,
+        0.41933533107076637
+      ],
+      "mean_decision_time_bonf_pass_frac": 0.6602564102564101,
+      "median_self_count_ratio": 1.0,
+      "self_count_ratio_n": 52
+    }
+  ],
+  "controller_replay": [
+    {
+      "controller": "lord_plusplus",
+      "session_arm": "signalguard_live",
+      "null_failures": 1,
+      "null_streams": 28,
+      "mean_recall": 0.041666666666666664,
+      "signal_streams": 24
+    },
+    {
+      "controller": "lord_plusplus",
+      "session_arm": "statistician_strong",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.0,
+      "signal_streams": 24
+    },
+    {
+      "controller": "lord_plusplus",
+      "session_arm": "statistician_with_stats",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.006944444444444444,
+      "signal_streams": 24
+    },
+    {
+      "controller": "lord_plusplus",
+      "session_arm": "unassisted_analyst",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.09027777777777778,
+      "signal_streams": 24
+    },
+    {
+      "controller": "naive_unadjusted",
+      "session_arm": "signalguard_live",
+      "null_failures": 28,
+      "null_streams": 28,
+      "mean_recall": 0.11805555555555554,
+      "signal_streams": 24
+    },
+    {
+      "controller": "naive_unadjusted",
+      "session_arm": "statistician_strong",
+      "null_failures": 28,
+      "null_streams": 28,
+      "mean_recall": 0.013888888888888888,
+      "signal_streams": 24
+    },
+    {
+      "controller": "naive_unadjusted",
+      "session_arm": "statistician_with_stats",
+      "null_failures": 28,
+      "null_streams": 28,
+      "mean_recall": 0.027777777777777776,
+      "signal_streams": 24
+    },
+    {
+      "controller": "naive_unadjusted",
+      "session_arm": "unassisted_analyst",
+      "null_failures": 25,
+      "null_streams": 28,
+      "mean_recall": 0.2222222222222222,
+      "signal_streams": 24
+    },
+    {
+      "controller": "online_prefix_bh",
+      "session_arm": "signalguard_live",
+      "null_failures": 3,
+      "null_streams": 28,
+      "mean_recall": 0.0625,
+      "signal_streams": 24
+    },
+    {
+      "controller": "online_prefix_bh",
+      "session_arm": "statistician_strong",
+      "null_failures": 2,
+      "null_streams": 28,
+      "mean_recall": 0.006944444444444444,
+      "signal_streams": 24
+    },
+    {
+      "controller": "online_prefix_bh",
+      "session_arm": "statistician_with_stats",
+      "null_failures": 1,
+      "null_streams": 28,
+      "mean_recall": 0.013888888888888888,
+      "signal_streams": 24
+    },
+    {
+      "controller": "online_prefix_bh",
+      "session_arm": "unassisted_analyst",
+      "null_failures": 4,
+      "null_streams": 28,
+      "mean_recall": 0.15277777777777776,
+      "signal_streams": 24
+    },
+    {
+      "controller": "raw_bonferroni",
+      "session_arm": "signalguard_live",
+      "null_failures": 3,
+      "null_streams": 28,
+      "mean_recall": 0.041666666666666664,
+      "signal_streams": 24
+    },
+    {
+      "controller": "raw_bonferroni",
+      "session_arm": "statistician_strong",
+      "null_failures": 1,
+      "null_streams": 28,
+      "mean_recall": 0.006944444444444444,
+      "signal_streams": 24
+    },
+    {
+      "controller": "raw_bonferroni",
+      "session_arm": "statistician_with_stats",
+      "null_failures": 1,
+      "null_streams": 28,
+      "mean_recall": 0.013888888888888888,
+      "signal_streams": 24
+    },
+    {
+      "controller": "raw_bonferroni",
+      "session_arm": "unassisted_analyst",
+      "null_failures": 1,
+      "null_streams": 28,
+      "mean_recall": 0.125,
+      "signal_streams": 24
+    },
+    {
+      "controller": "saffron",
+      "session_arm": "signalguard_live",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.048611111111111105,
+      "signal_streams": 24
+    },
+    {
+      "controller": "saffron",
+      "session_arm": "statistician_strong",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.0,
+      "signal_streams": 24
+    },
+    {
+      "controller": "saffron",
+      "session_arm": "statistician_with_stats",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.006944444444444444,
+      "signal_streams": 24
+    },
+    {
+      "controller": "saffron",
+      "session_arm": "unassisted_analyst",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.09027777777777778,
+      "signal_streams": 24
+    },
+    {
+      "controller": "signalguard_replay",
+      "session_arm": "signalguard_live",
+      "null_failures": 3,
+      "null_streams": 28,
+      "mean_recall": 0.0625,
+      "signal_streams": 24
+    },
+    {
+      "controller": "signalguard_replay",
+      "session_arm": "statistician_strong",
+      "null_failures": 2,
+      "null_streams": 28,
+      "mean_recall": 0.006944444444444444,
+      "signal_streams": 24
+    },
+    {
+      "controller": "signalguard_replay",
+      "session_arm": "statistician_with_stats",
+      "null_failures": 0,
+      "null_streams": 28,
+      "mean_recall": 0.013888888888888888,
+      "signal_streams": 24
+    },
+    {
+      "controller": "signalguard_replay",
+      "session_arm": "unassisted_analyst",
+      "null_failures": 3,
+      "null_streams": 28,
+      "mean_recall": 0.15277777777777776,
+      "signal_streams": 24
+    }
+  ],
+  "interpretation": [
+    "R1 rejected: The Stage 2 null-mart result replicated on new seeds.",
+    "M1 or M2 rejected: The session ledger adds measurable value beyond giving the agent computed stratified statistics, within the A3-A4 contrast as disclosed in \u00a74.2.",
+    "M3 not rejected: Stage 2's low statistician recall may have been a prompt artefact; the paper's recall claim is limited to Stage 2's prompt.",
+    "A2 or A3 null failures >= 3/28: Reported as evidence that procedural prompting does not by itself prevent false findings (descriptive; not a confirmatory test). [statistician_strong: 15/28, statistician_with_stats: 15/28]",
+    "B1 and C1 (Modules B and C) are out of scope for this script."
+  ]
+}

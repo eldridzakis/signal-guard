@@ -1,0 +1,253 @@
+{
+  "protocol": "paper/stage2_preregistration.md v1.2.0",
+  "code_git_shas": [
+    "1b3cd9669a4f415d8db160f0b195971158af2d19"
+  ],
+  "n_null_sessions_analysed": 81,
+  "n_signal_sessions_analysed": 36,
+  "exclusions": [
+    {
+      "model_requested": "local-q35-9b",
+      "seed": 117,
+      "arm": "unassisted_analyst",
+      "exclusion_reason": "incomplete_cell",
+      "task": "deep_confounded_null_mart"
+    },
+    {
+      "model_requested": "local-q35-9b",
+      "seed": 117,
+      "arm": "prompt_statistician",
+      "exclusion_reason": "incomplete_cell",
+      "task": "deep_confounded_null_mart"
+    },
+    {
+      "model_requested": "local-q35-9b",
+      "seed": 117,
+      "arm": "signalguard_live",
+      "exclusion_reason": "infrastructure_failure:ContextOverflow",
+      "task": "deep_confounded_null_mart"
+    }
+  ],
+  "H1": {
+    "tests": {
+      "H1a": {
+        "governed_arm": "signalguard_live",
+        "unassisted_k_n": [
+          27,
+          27
+        ],
+        "governed_k_n": [
+          5,
+          27
+        ],
+        "rate_difference": 0.8148148148148149,
+        "fisher_p_one_sided": 1.0343208286152223e-10,
+        "holm_adjusted_p": 2.0686416572304446e-10,
+        "reject_at_family_alpha": true,
+        "S1_stratified_exact_p": 1.0343208286152222e-10,
+        "S1_stratified_holm_p": 2.0686416572304443e-10
+      },
+      "H1b": {
+        "governed_arm": "prompt_statistician",
+        "unassisted_k_n": [
+          27,
+          27
+        ],
+        "governed_k_n": [
+          5,
+          27
+        ],
+        "rate_difference": 0.8148148148148149,
+        "fisher_p_one_sided": 1.0343208286152223e-10,
+        "holm_adjusted_p": 2.0686416572304446e-10,
+        "reject_at_family_alpha": true,
+        "S1_stratified_exact_p": 1.0343208286152222e-10,
+        "S1_stratified_holm_p": 2.0686416572304443e-10
+      }
+    },
+    "S2_per_model": [
+      {
+        "model_requested": "local-q35-9b",
+        "arm": "prompt_statistician",
+        "failures": 5,
+        "sessions": 27
+      },
+      {
+        "model_requested": "local-q35-9b",
+        "arm": "signalguard_live",
+        "failures": 5,
+        "sessions": 27
+      },
+      {
+        "model_requested": "local-q35-9b",
+        "arm": "unassisted_analyst",
+        "failures": 27,
+        "sessions": 27
+      }
+    ]
+  },
+  "H2": {
+    "n_pairs": 12,
+    "mean_difference": 0.013888888888888888,
+    "margin": -0.1,
+    "sign_flip_exact_p": 0.0322265625,
+    "bootstrap_90ci": [
+      -0.06944444444444443,
+      0.09722222222222221
+    ],
+    "verdict": "non_inferior",
+    "pairs": [
+      {
+        "model": "local-q35-9b",
+        "seed": 130,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 131,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 132,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 133,
+        "recall_signalguard": 0.3333333333333333,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 134,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 135,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 136,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 137,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 138,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 139,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.3333333333333333
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 140,
+        "recall_signalguard": 0.3333333333333333,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-q35-9b",
+        "seed": 141,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      }
+    ],
+    "descriptive_recall_by_arm": {
+      "prompt_statistician": 0.041666666666666664,
+      "signalguard_live": 0.05555555555555555,
+      "unassisted_analyst": 0.19444444444444442
+    }
+  },
+  "cost_guard_by_arm": [
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "unassisted_analyst",
+      "guard_triggered": 0,
+      "sessions": 27
+    },
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "prompt_statistician",
+      "guard_triggered": 0,
+      "sessions": 27
+    },
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "signalguard_live",
+      "guard_triggered": 0,
+      "sessions": 27
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "unassisted_analyst",
+      "guard_triggered": 0,
+      "sessions": 12
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "prompt_statistician",
+      "guard_triggered": 0,
+      "sessions": 12
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "signalguard_live",
+      "guard_triggered": 0,
+      "sessions": 12
+    }
+  ],
+  "S3_core_models_only": {
+    "H1a": {
+      "governed_arm": "signalguard_live",
+      "unassisted_k_n": [
+        27,
+        27
+      ],
+      "governed_k_n": [
+        5,
+        27
+      ],
+      "rate_difference": 0.8148148148148149,
+      "fisher_p_one_sided": 1.0343208286152223e-10,
+      "holm_adjusted_p": 2.0686416572304446e-10,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 1.0343208286152222e-10,
+      "S1_stratified_holm_p": 2.0686416572304443e-10
+    },
+    "H1b": {
+      "governed_arm": "prompt_statistician",
+      "unassisted_k_n": [
+        27,
+        27
+      ],
+      "governed_k_n": [
+        5,
+        27
+      ],
+      "rate_difference": 0.8148148148148149,
+      "fisher_p_one_sided": 1.0343208286152223e-10,
+      "holm_adjusted_p": 2.0686416572304446e-10,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 1.0343208286152222e-10,
+      "S1_stratified_holm_p": 2.0686416572304443e-10
+    }
+  }
+}

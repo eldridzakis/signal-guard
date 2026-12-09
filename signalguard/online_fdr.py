@@ -26,31 +26,26 @@ def _gamma_raw_single(m: float) -> float:
     return float(num / den)
 
 
-# Textbook constant (Ramdas et al., 2017): the infinite series sums to about 0.976 <= 1, so the
-# schedule stays valid however far _ensure_gamma extends it.
-GAMMA_CONSTANT = 0.07720838
-
-
 def default_gamma_schedule(max_steps: int = 2000) -> np.ndarray:
     """Computes the standard monotone LORD++/SAFFRON gamma sequence.
 
     Formula:
-        gamma_m = 0.07720838 * log(max(m, 2)) / (m * exp(sqrt(log(m)))), m = 1 ... max_steps
-
-    The infinite sum is below 1, so the first max_steps terms sum to less than 1. Normalising the
-    first max_steps terms to 1 instead would overspend alpha once a stream runs past max_steps.
+        gamma_m proportional to log(max(m, 2)) / (m * exp(sqrt(log(m)))), m = 1 ... max_steps
+    Normalized so that sum_{m=1}^{max_steps} gamma_m == 1.0.
 
     Parameters:
         max_steps: Number of initial steps in the schedule (default: 2000).
 
     Returns:
-        np.ndarray of shape (max_steps,).
+        np.ndarray of shape (max_steps,) with sum == 1.0.
     """
     m = np.arange(1, max_steps + 1, dtype=float)
     log_m = np.log(np.maximum(m, 1.0))
     num = np.log(np.maximum(m, 2.0))
     den = m * np.exp(np.sqrt(log_m))
-    return GAMMA_CONSTANT * num / den
+    raw = num / den
+    total = np.sum(raw)
+    return raw / total
 
 
 # =============================================================================

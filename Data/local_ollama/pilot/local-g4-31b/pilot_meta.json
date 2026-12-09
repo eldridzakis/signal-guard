@@ -1,6 +1,0 @@
-{
-  "label": "local-g4-31b",
-  "num_ctx": 49152,
-  "size_class": "large",
-  "tag": "gemma4:31b-it-q8_0"
-}

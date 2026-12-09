@@ -1,6 +1,6 @@
 """Estimator evaluation, Phase 1: replay recorded agent query streams through candidate gates ($0 API cost).
 
-EXPLORATORY (paper/estimator_evaluation_plan.md, Phase 1). Not part of any pre-registered analysis; it does not
+EXPLORATORY (paper/estimator_replay_results.md, Section 4). Not part of any pre-registered analysis; it does not
 re-analyse the Stage 2 or Stage 3 confirmatory tests. Choosing a gate on these streams makes them development data.
 
 Each recorded session's SQL is re-executed through a fresh UnredactedSQLSessionTracker to recover the subgroup

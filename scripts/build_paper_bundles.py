@@ -1,17 +1,22 @@
 """Build the Overleaf and arXiv upload bundles for the paper.
 
 Writes paper/overleaf_bundle.zip and paper/arxiv_bundle.tar.gz (both gitignored)
-from the files committed at HEAD: main.tex, references.bib, main.bbl and every
-figure that main.tex includes.
+from the files committed at HEAD: main.tex, references.bib, main.bbl, the local
+.bst file named in \\bibliographystyle (if there is one) and every figure that
+main.tex includes.
 
 Figures are optimised for compile time. Each is flattened onto white (pdfLaTeX
 is slow on PNGs with an alpha channel) and downscaled to at most 2400 px wide
 (about 380 dpi at the 6.27 in text width). The repository's own figures are not
 modified.
 
+--extra adds a committed file under paper/ to the Overleaf zip only (not the
+arXiv tarball), at its path relative to paper/. It may be repeated.
+
 Usage:
-    python scripts/build_paper_bundles.py
+    python scripts/build_paper_bundles.py [--extra revision/note.md ...]
 """
+import argparse
 import io
 import re
 import subprocess
@@ -48,10 +53,24 @@ def optimise_png(data: bytes) -> bytes:
     return out.getvalue()
 
 
+def tracked(path: str) -> bool:
+    return bool(subprocess.run(
+        ["git", "ls-files", "--error-unmatch", path], cwd=ROOT, capture_output=True
+    ).returncode == 0)
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--extra", action="append", default=[],
+                    help="committed file under paper/ to add to the Overleaf zip only")
+    args = ap.parse_args()
+
     tex = blob("paper/main.tex").decode("utf-8")
     figs = sorted(set(re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{(figures/[^}]+)\}", tex)))
     files = {n: blob(f"paper/{n}") for n in ("main.tex", "references.bib", "main.bbl")}
+    style = re.search(r"^[^%\n]*\\bibliographystyle\{([^}]+)\}", tex, re.M)
+    if style and tracked(f"paper/{style.group(1)}.bst"):
+        files[f"{style.group(1)}.bst"] = blob(f"paper/{style.group(1)}.bst")
     for f in figs:
         raw = blob(f"paper/{f}")
         files[f] = optimise_png(raw) if f.lower().endswith(".png") else raw
@@ -62,8 +81,9 @@ def main() -> None:
 
     import time
     dt = time.gmtime(ts)[:6]
+    extras = {e: blob(f"paper/{e}") for e in args.extra}
     with zipfile.ZipFile(ROOT / "paper/overleaf_bundle.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for n, data in files.items():
+        for n, data in {**files, **extras}.items():
             info = zipfile.ZipInfo(n, date_time=dt)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
@@ -78,6 +98,8 @@ def main() -> None:
     for n, data in files.items():
         print(f"{len(data):>9,}  {n}")
     print(f"{total:>9,}  total ({len(figs)} figures)")
+    for n, data in extras.items():
+        print(f"{len(data):>9,}  {n}  (Overleaf zip only)")
 
 
 if __name__ == "__main__":

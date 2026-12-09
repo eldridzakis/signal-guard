@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or data, please cite the paper below. To cite a specific
+  release of the code, use the DOI of that release on Zenodo.
+title: "SignalGuard: research harness for 'Multiplicity Amnesia and Paralysis in LLM Data Agents'"
+type: software
+authors:
+  - family-names: Eldridge
+    given-names: Peter S.
+    orcid: "https://orcid.org/0000-0002-1358-7897"
+    affiliation: Independent Researcher
+license: MIT
+repository-code: "https://github.com/eldridzakis/signal-guard"
+keywords:
+  - LLM agents
+  - multiple testing
+  - false discovery rate
+  - data agents
+  - text-to-SQL
+  - pre-registration
+# TODO at release: add version (the release tag), date-released, and after the arXiv
+# announcement add the arXiv identifier and DOI to preferred-citation.
+preferred-citation:
+  type: article
+  title: "Multiplicity Amnesia and Paralysis in LLM Data Agents: Two Pre-Registered Studies of Statistical Guardrails"
+  authors:
+    - family-names: Eldridge
+      given-names: Peter S.
+      orcid: "https://orcid.org/0000-0002-1358-7897"
+      affiliation: Independent Researcher
+  year: 2026

@@ -374,7 +374,7 @@ add_md("""## Section 7: Key Architectural Recommendations for Agent Builders
 SignalGuard is available under the MIT License.
 To reproduce this benchmark or integrate the MCP guardrail into your agents:
 ```bash
-pip install signalguard
+pip install -e .  # from a clone of the repository; not on PyPI
 python scripts/run_daily_frontier_eval.py --model-name gemini-3.5-flash-lite
 ```
 """)

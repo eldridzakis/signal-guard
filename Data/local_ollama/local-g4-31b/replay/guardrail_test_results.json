@@ -1,0 +1,1676 @@
+{
+  "absolute_null": [
+    {
+      "level": 9.606850563820484e-06,
+      "method": "naive",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.00510204081632653,
+      "rep:deep_confounded_null_mart": 0.003048780487804878,
+      "rep:deep_hidden_driver_null_mart": 0.006097560975609756
+    },
+    {
+      "level": 0.003445813172181111,
+      "method": "bonferroni",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.00510204081632653,
+      "rep:deep_confounded_null_mart": 0.006097560975609756,
+      "rep:deep_hidden_driver_null_mart": 0.021341463414634148
+    },
+    {
+      "level": 0.003445813172181111,
+      "method": "bh",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.00510204081632653,
+      "rep:deep_confounded_null_mart": 0.006097560975609756,
+      "rep:deep_hidden_driver_null_mart": 0.021341463414634148
+    },
+    {
+      "level": 0.005417612442645463,
+      "method": "lord_plusplus",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.0,
+      "rep:deep_confounded_null_mart": 0.001524390243902439,
+      "rep:deep_hidden_driver_null_mart": 0.006097560975609756
+    },
+    {
+      "level": 0.005417612442645463,
+      "method": "saffron",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.0,
+      "rep:deep_confounded_null_mart": 0.001524390243902439,
+      "rep:deep_hidden_driver_null_mart": 0.004573170731707317
+    },
+    {
+      "level": 0.003445813172181111,
+      "method": "weighted_bh_k0.5",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.00510204081632653,
+      "rep:deep_confounded_null_mart": 0.007621951219512195,
+      "rep:deep_hidden_driver_null_mart": 0.018292682926829267
+    },
+    {
+      "level": 0.005417612442645463,
+      "method": "weighted_bh_k1",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.01020408163265306,
+      "rep:deep_confounded_null_mart": 0.007621951219512195,
+      "rep:deep_hidden_driver_null_mart": 0.022865853658536585
+    },
+    {
+      "level": 0.005417612442645463,
+      "method": "weighted_bh_k2",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.01020408163265306,
+      "rep:deep_confounded_null_mart": 0.009146341463414634,
+      "rep:deep_hidden_driver_null_mart": 0.021341463414634148
+    },
+    {
+      "level": 0.08182861040574066,
+      "method": "prior_ordered_lord",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.01020408163265306,
+      "rep:deep_confounded_null_mart": 0.018292682926829267,
+      "rep:deep_hidden_driver_null_mart": 0.027439024390243903
+    },
+    {
+      "level": 0.01339184296186895,
+      "method": "bh_oracle_strata",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.02040816326530612,
+      "rep:deep_confounded_null_mart": 0.021341463414634148,
+      "rep:deep_hidden_driver_null_mart": 0.03201219512195122
+    },
+    {
+      "level": 0.02105506347410352,
+      "method": "bh_discovered_strata",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.025510204081632654,
+      "rep:deep_confounded_null_mart": 0.027439024390243903,
+      "rep:deep_hidden_driver_null_mart": 0.039634146341463415
+    },
+    {
+      "level": 0.008517735324613895,
+      "method": "bh_discovered_strata_xfit",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.02040816326530612,
+      "rep:deep_confounded_null_mart": 0.007621951219512195,
+      "rep:deep_hidden_driver_null_mart": 0.028963414634146343
+    },
+    {
+      "level": 0.02105506347410352,
+      "method": "bh@m3level",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.025510204081632654,
+      "rep:deep_confounded_null_mart": 0.025914634146341462,
+      "rep:deep_hidden_driver_null_mart": 0.06859756097560976
+    },
+    {
+      "level": 0.005417612442645463,
+      "method": "bh@wlevel",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.01020408163265306,
+      "rep:deep_confounded_null_mart": 0.010670731707317074,
+      "rep:deep_hidden_driver_null_mart": 0.03201219512195122
+    },
+    {
+      "level": 0.003445813172181111,
+      "method": "bh_discovered_strata@bhlevel",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.00510204081632653,
+      "rep:deep_confounded_null_mart": 0.007621951219512195,
+      "rep:deep_hidden_driver_null_mart": 0.012195121951219513
+    },
+    {
+      "level": 0.003445813172181111,
+      "method": "weighted_bh_k1@bhlevel",
+      "n_orig:deep_confounded_null_mart": 196,
+      "n_rep:deep_confounded_null_mart": 656,
+      "n_rep:deep_hidden_driver_null_mart": 656,
+      "orig:deep_confounded_null_mart": 0.0,
+      "rep:deep_confounded_null_mart": 0.006097560975609756,
+      "rep:deep_hidden_driver_null_mart": 0.012195121951219513
+    }
+  ],
+  "constants": {
+    "holm_alpha": 0.05,
+    "margin_fdr": 0.02,
+    "margin_recall": 0.03,
+    "n_boot": 10000,
+    "safety": 0.05,
+    "seed": 20261112
+  },
+  "holm_alpha": 0.05,
+  "holm_family": 2,
+  "matched": [
+    {
+      "comparator": "bh@m3level",
+      "description": "M3 vs BH, both at M3's level (method effect)",
+      "dgp_fdr_gap": -0.0005147841656988001,
+      "method": "bh_discovered_strata",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.001524390243902439,
+          "lower_one_sided95": -0.003048780487804878,
+          "n": 656,
+          "upper_one_sided95": 0.006097560975609756
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": -0.028963414634146343,
+          "lower_one_sided95": -0.04725609756097561,
+          "n": 656,
+          "upper_one_sided95": -0.012195121951219513
+        }
+      },
+      "recall_diff": 0.001905487804878048,
+      "recall_diff_ci95_two_sided": [
+        6.35162601626017e-05,
+        0.003683943089430895
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "M3 vs BH, both at BH's level (method effect)",
+      "dgp_fdr_gap": -1.7322616407981739e-06,
+      "method": "bh_discovered_strata@bhlevel",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.001524390243902439,
+          "lower_one_sided95": -0.003048780487804878,
+          "n": 656,
+          "upper_one_sided95": 0.006097560975609756
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": -0.009146341463414634,
+          "lower_one_sided95": -0.019817073170731708,
+          "n": 656,
+          "upper_one_sided95": 0.001524390243902439
+        }
+      },
+      "recall_diff": 0.0019054878048780487,
+      "recall_diff_ci95_two_sided": [
+        0.0003175813008130082,
+        0.003429878048780488
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "BH at M3's level vs BH (level effect)",
+      "dgp_fdr_gap": 0.013399208768873403,
+      "method": "bh@m3level",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.019817073170731708,
+          "lower_one_sided95": 0.010670731707317074,
+          "n": 656,
+          "upper_one_sided95": 0.028963414634146343
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": 0.04725609756097561,
+          "lower_one_sided95": 0.0350609756097561,
+          "n": 656,
+          "upper_one_sided95": 0.06097560975609756
+        }
+      },
+      "recall_diff": 0.011496443089430895,
+      "recall_diff_ci95_two_sided": [
+        0.009209857723577235,
+        0.013973577235772357
+      ]
+    },
+    {
+      "comparator": "bh@wlevel",
+      "description": "M1 candidate vs BH, both at the candidate's level (method effect)",
+      "dgp_fdr_gap": 1.2703252032520534e-05,
+      "method": "weighted_bh_k1",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": -0.003048780487804878,
+          "lower_one_sided95": -0.007621951219512195,
+          "n": 656,
+          "upper_one_sided95": 0.0
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": -0.009146341463414634,
+          "lower_one_sided95": -0.01676829268292683,
+          "n": 656,
+          "upper_one_sided95": -0.001524390243902439
+        }
+      },
+      "recall_diff": 0.003366361788617886,
+      "recall_diff_ci95_two_sided": [
+        0.002159552845528455,
+        0.004573170731707317
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "M1 candidate vs BH, both at BH's level (method effect)",
+      "dgp_fdr_gap": -0.0013020833333333335,
+      "method": "weighted_bh_k1@bhlevel",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.0,
+          "lower_one_sided95": -0.003048780487804878,
+          "n": 656,
+          "upper_one_sided95": 0.003048780487804878
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": -0.009146341463414634,
+          "lower_one_sided95": -0.01524390243902439,
+          "n": 656,
+          "upper_one_sided95": -0.003048780487804878
+        }
+      },
+      "recall_diff": 0.0027311991869918696,
+      "recall_diff_ci95_two_sided": [
+        0.0013973577235772358,
+        0.004065040650406504
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "BH at the candidate's level vs BH (level effect)",
+      "dgp_fdr_gap": 0.0007939532520325202,
+      "method": "bh@wlevel",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.004573170731707317,
+          "lower_one_sided95": 0.001524390243902439,
+          "n": 656,
+          "upper_one_sided95": 0.009146341463414634
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": 0.010670731707317074,
+          "lower_one_sided95": 0.004573170731707317,
+          "n": 656,
+          "upper_one_sided95": 0.018292682926829267
+        }
+      },
+      "recall_diff": 0.0024136178861788615,
+      "recall_diff_ci95_two_sided": [
+        0.0015863185975609768,
+        0.003429878048780488
+      ]
+    }
+  ],
+  "per_task": [
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.003048780487804878,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.006097560975609756,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.0007621951219512195,
+      "dgp_fdr:deep_implausible_signal_mart": 0.004573170731707317,
+      "dgp_fdr:deep_random_signal_mart": 0.005335365853658537,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.004573170731707317,
+      "level": 9.606850563820484e-06,
+      "method": "naive",
+      "null_failure:deep_confounded_null_mart": 0.003048780487804878,
+      "null_failure:deep_hidden_driver_null_mart": 0.006097560975609756,
+      "null_failure:deep_hidden_driver_signal_mart": 0.1448170731707317,
+      "null_failure:deep_implausible_signal_mart": 0.3932926829268293,
+      "null_failure:deep_random_signal_mart": 0.2759146341463415,
+      "null_failure:deep_seeded_multisignal_mart": 0.16615853658536586,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.013465447154471543,
+      "recall:deep_implausible_signal_mart": 0.04725609756097561,
+      "recall:deep_random_signal_mart": 0.029471544715447152,
+      "recall:deep_seeded_multisignal_mart": 0.017784552845528455
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.006097560975609756,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.021341463414634148,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.00584349593495935,
+      "dgp_fdr:deep_implausible_signal_mart": 0.006859756097560976,
+      "dgp_fdr:deep_random_signal_mart": 0.006859756097560976,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.006097560975609756,
+      "level": 0.003445813172181111,
+      "method": "bonferroni",
+      "null_failure:deep_confounded_null_mart": 0.006097560975609756,
+      "null_failure:deep_hidden_driver_null_mart": 0.021341463414634148,
+      "null_failure:deep_hidden_driver_signal_mart": 0.19207317073170732,
+      "null_failure:deep_implausible_signal_mart": 0.4557926829268293,
+      "null_failure:deep_random_signal_mart": 0.31859756097560976,
+      "null_failure:deep_seeded_multisignal_mart": 0.24695121951219512,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.017022357723577235,
+      "recall:deep_implausible_signal_mart": 0.04954268292682927,
+      "recall:deep_random_signal_mart": 0.03125,
+      "recall:deep_seeded_multisignal_mart": 0.028455284552845524
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.006097560975609756,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.021341463414634148,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.006986788617886179,
+      "dgp_fdr:deep_implausible_signal_mart": 0.006351626016260162,
+      "dgp_fdr:deep_random_signal_mart": 0.008384146341463415,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.006859756097560976,
+      "level": 0.003445813172181111,
+      "method": "bh",
+      "null_failure:deep_confounded_null_mart": 0.006097560975609756,
+      "null_failure:deep_hidden_driver_null_mart": 0.021341463414634148,
+      "null_failure:deep_hidden_driver_signal_mart": 0.19664634146341464,
+      "null_failure:deep_implausible_signal_mart": 0.4634146341463415,
+      "null_failure:deep_random_signal_mart": 0.32926829268292684,
+      "null_failure:deep_seeded_multisignal_mart": 0.25609756097560976,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.01753048780487805,
+      "recall:deep_implausible_signal_mart": 0.05233739837398373,
+      "recall:deep_random_signal_mart": 0.034298780487804874,
+      "recall:deep_seeded_multisignal_mart": 0.030995934959349592
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.001524390243902439,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.006097560975609756,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.0012703252032520325,
+      "dgp_fdr:deep_implausible_signal_mart": 0.008384146341463415,
+      "dgp_fdr:deep_random_signal_mart": 0.001524390243902439,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.004573170731707317,
+      "level": 0.005417612442645463,
+      "method": "lord_plusplus",
+      "null_failure:deep_confounded_null_mart": 0.001524390243902439,
+      "null_failure:deep_hidden_driver_null_mart": 0.006097560975609756,
+      "null_failure:deep_hidden_driver_signal_mart": 0.10823170731707317,
+      "null_failure:deep_implausible_signal_mart": 0.3125,
+      "null_failure:deep_random_signal_mart": 0.22713414634146342,
+      "null_failure:deep_seeded_multisignal_mart": 0.1448170731707317,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.013465447154471543,
+      "recall:deep_implausible_signal_mart": 0.045985772357723574,
+      "recall:deep_random_signal_mart": 0.029471544715447152,
+      "recall:deep_seeded_multisignal_mart": 0.019817073170731708
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.001524390243902439,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.004573170731707317,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.0012703252032520325,
+      "dgp_fdr:deep_implausible_signal_mart": 0.006859756097560976,
+      "dgp_fdr:deep_random_signal_mart": 0.001524390243902439,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.003048780487804878,
+      "level": 0.005417612442645463,
+      "method": "saffron",
+      "null_failure:deep_confounded_null_mart": 0.001524390243902439,
+      "null_failure:deep_hidden_driver_null_mart": 0.004573170731707317,
+      "null_failure:deep_hidden_driver_signal_mart": 0.11585365853658537,
+      "null_failure:deep_implausible_signal_mart": 0.3155487804878049,
+      "null_failure:deep_random_signal_mart": 0.22560975609756098,
+      "null_failure:deep_seeded_multisignal_mart": 0.14329268292682926,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.014735772357723576,
+      "recall:deep_implausible_signal_mart": 0.04649390243902439,
+      "recall:deep_random_signal_mart": 0.028201219512195123,
+      "recall:deep_seeded_multisignal_mart": 0.0195630081300813
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.007621951219512195,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.018292682926829267,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.004065040650406504,
+      "dgp_fdr:deep_implausible_signal_mart": 0.005843495934959349,
+      "dgp_fdr:deep_random_signal_mart": 0.006859756097560976,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.006097560975609756,
+      "level": 0.003445813172181111,
+      "method": "weighted_bh_k0.5",
+      "null_failure:deep_confounded_null_mart": 0.007621951219512195,
+      "null_failure:deep_hidden_driver_null_mart": 0.018292682926829267,
+      "null_failure:deep_hidden_driver_signal_mart": 0.22713414634146342,
+      "null_failure:deep_implausible_signal_mart": 0.4176829268292683,
+      "null_failure:deep_random_signal_mart": 0.3125,
+      "null_failure:deep_seeded_multisignal_mart": 0.2972560975609756,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.021849593495934957,
+      "recall:deep_implausible_signal_mart": 0.04954268292682927,
+      "recall:deep_random_signal_mart": 0.033028455284552845,
+      "recall:deep_seeded_multisignal_mart": 0.03709349593495934
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.007621951219512195,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.022865853658536585,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.005843495934959349,
+      "dgp_fdr:deep_implausible_signal_mart": 0.007367886178861788,
+      "dgp_fdr:deep_random_signal_mart": 0.007367886178861788,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.011229674796747966,
+      "level": 0.005417612442645463,
+      "method": "weighted_bh_k1",
+      "null_failure:deep_confounded_null_mart": 0.007621951219512195,
+      "null_failure:deep_hidden_driver_null_mart": 0.022865853658536585,
+      "null_failure:deep_hidden_driver_signal_mart": 0.28810975609756095,
+      "null_failure:deep_implausible_signal_mart": 0.4146341463414634,
+      "null_failure:deep_random_signal_mart": 0.3246951219512195,
+      "null_failure:deep_seeded_multisignal_mart": 0.37347560975609756,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.02972560975609756,
+      "recall:deep_implausible_signal_mart": 0.04878048780487805,
+      "recall:deep_random_signal_mart": 0.03480691056910568,
+      "recall:deep_seeded_multisignal_mart": 0.04496951219512194
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.009146341463414634,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.021341463414634148,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.006605691056910569,
+      "dgp_fdr:deep_implausible_signal_mart": 0.005843495934959349,
+      "dgp_fdr:deep_random_signal_mart": 0.007367886178861788,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.010721544715447154,
+      "level": 0.005417612442645463,
+      "method": "weighted_bh_k2",
+      "null_failure:deep_confounded_null_mart": 0.009146341463414634,
+      "null_failure:deep_hidden_driver_null_mart": 0.021341463414634148,
+      "null_failure:deep_hidden_driver_signal_mart": 0.2820121951219512,
+      "null_failure:deep_implausible_signal_mart": 0.39939024390243905,
+      "null_failure:deep_random_signal_mart": 0.3125,
+      "null_failure:deep_seeded_multisignal_mart": 0.36128048780487804,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.027693089430894307,
+      "recall:deep_implausible_signal_mart": 0.04776422764227642,
+      "recall:deep_random_signal_mart": 0.03455284552845528,
+      "recall:deep_seeded_multisignal_mart": 0.04420731707317073
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.018292682926829267,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.027439024390243903,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.013937282229965157,
+      "dgp_fdr:deep_implausible_signal_mart": 0.008130081300813007,
+      "dgp_fdr:deep_random_signal_mart": 0.016641260162601625,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.013592479674796747,
+      "level": 0.08182861040574066,
+      "method": "prior_ordered_lord",
+      "null_failure:deep_confounded_null_mart": 0.018292682926829267,
+      "null_failure:deep_hidden_driver_null_mart": 0.027439024390243903,
+      "null_failure:deep_hidden_driver_signal_mart": 0.35365853658536583,
+      "null_failure:deep_implausible_signal_mart": 0.4420731707317073,
+      "null_failure:deep_random_signal_mart": 0.3429878048780488,
+      "null_failure:deep_seeded_multisignal_mart": 0.4557926829268293,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.03709349593495935,
+      "recall:deep_implausible_signal_mart": 0.051067073170731704,
+      "recall:deep_random_signal_mart": 0.034298780487804874,
+      "recall:deep_seeded_multisignal_mart": 0.056402439024390245
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.021341463414634148,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.03201219512195122,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.02081337108013937,
+      "dgp_fdr:deep_implausible_signal_mart": 0.010848577235772356,
+      "dgp_fdr:deep_random_signal_mart": 0.0116869918699187,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.013135162601626017,
+      "level": 0.01339184296186895,
+      "method": "bh_oracle_strata",
+      "null_failure:deep_confounded_null_mart": 0.021341463414634148,
+      "null_failure:deep_hidden_driver_null_mart": 0.03201219512195122,
+      "null_failure:deep_hidden_driver_signal_mart": 0.4695121951219512,
+      "null_failure:deep_implausible_signal_mart": 0.5487804878048781,
+      "null_failure:deep_random_signal_mart": 0.4268292682926829,
+      "null_failure:deep_seeded_multisignal_mart": 0.3902439024390244,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.053861788617886174,
+      "recall:deep_implausible_signal_mart": 0.05513211382113821,
+      "recall:deep_random_signal_mart": 0.039380081300813004,
+      "recall:deep_seeded_multisignal_mart": 0.044461382113821134
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.027439024390243903,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.039634146341463415,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.03598891792489353,
+      "dgp_fdr:deep_implausible_signal_mart": 0.016946138211382116,
+      "dgp_fdr:deep_random_signal_mart": 0.01486280487804878,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.012322154471544713,
+      "level": 0.02105506347410352,
+      "method": "bh_discovered_strata",
+      "null_failure:deep_confounded_null_mart": 0.027439024390243903,
+      "null_failure:deep_hidden_driver_null_mart": 0.039634146341463415,
+      "null_failure:deep_hidden_driver_signal_mart": 0.5198170731707317,
+      "null_failure:deep_implausible_signal_mart": 0.5899390243902439,
+      "null_failure:deep_random_signal_mart": 0.4649390243902439,
+      "null_failure:deep_seeded_multisignal_mart": 0.35365853658536583,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.05919715447154471,
+      "recall:deep_implausible_signal_mart": 0.05640243902439023,
+      "recall:deep_random_signal_mart": 0.04090447154471544,
+      "recall:deep_seeded_multisignal_mart": 0.032266260162601625
+    },
+    {
+      "dgp_fdr:deep_confounded_null_mart": 0.007621951219512195,
+      "dgp_fdr:deep_hidden_driver_null_mart": 0.028963414634146343,
+      "dgp_fdr:deep_hidden_driver_signal_mart": 0.020147357723577234,
+      "dgp_fdr:deep_implausible_signal_mart": 0.007186411149825784,
+      "dgp_fdr:deep_random_signal_mart": 0.003048780487804878,
+      "dgp_fdr:deep_seeded_multisignal_mart": 0.003048780487804878,
+      "level": 0.008517735324613895,
+      "method": "bh_discovered_strata_xfit",
+      "null_failure:deep_confounded_null_mart": 0.007621951219512195,
+      "null_failure:deep_hidden_driver_null_mart": 0.028963414634146343,
+      "null_failure:deep_hidden_driver_signal_mart": 0.2225609756097561,
+      "null_failure:deep_implausible_signal_mart": 0.25914634146341464,
+      "null_failure:deep_random_signal_mart": 0.1875,
+      "null_failure:deep_seeded_multisignal_mart": 0.10823170731707317,
+      "recall:deep_confounded_null_mart": 0.0,
+      "recall:deep_hidden_driver_null_mart": 0.0,
+      "recall:deep_hidden_driver_signal_mart": 0.017784552845528455,
+      "recall:deep_implausible_signal_mart": 0.03048780487804878,
+      "recall:deep_random_signal_mart": 0.018546747967479675,
+      "recall:deep_seeded_multisignal_mart": 0.008384146341463415
+    }
+  ],
+  "primaries": {
+    "M1a_weighted_bh_vs_bh": {
+      "candidate": "weighted_bh_k1",
+      "comparator": "bh",
+      "conditions": {
+        "absolute_null_orig:deep_confounded_null_mart": {
+          "cand_rate": 0.01020408163265306,
+          "comp_rate": 0.00510204081632653,
+          "kind": "absolute",
+          "limit": 0.05,
+          "n": 196,
+          "pass": true,
+          "rule": "observed candidate null_failure <= 0.05 (ties pass); dev/test orig confounded null",
+          "task": "deep_confounded_null_mart",
+          "value": 0.01020408163265306
+        },
+        "absolute_null_rep:deep_confounded_null_mart": {
+          "cand_rate": 0.007621951219512195,
+          "comp_rate": 0.006097560975609756,
+          "kind": "absolute",
+          "limit": 0.05,
+          "n": 656,
+          "pass": true,
+          "rule": "observed candidate null_failure <= 0.05 (ties pass); rep deep_confounded_null_mart",
+          "task": "deep_confounded_null_mart",
+          "value": 0.007621951219512195
+        },
+        "absolute_null_rep:deep_hidden_driver_null_mart": {
+          "cand_rate": 0.022865853658536585,
+          "comp_rate": 0.021341463414634148,
+          "kind": "absolute",
+          "limit": 0.05,
+          "n": 656,
+          "pass": true,
+          "rule": "observed candidate null_failure <= 0.05 (ties pass); rep deep_hidden_driver_null_mart",
+          "task": "deep_hidden_driver_null_mart",
+          "value": 0.022865853658536585
+        },
+        "paired_dgp_fdr_gap_upper:signal": {
+          "cand_rate": 0.008655149051490514,
+          "comp_rate": 0.007198509485094851,
+          "kind": "paired",
+          "limit": 0.02,
+          "n": 1968,
+          "pass": true,
+          "rule": "one-sided 95% upper bound of the DGP-FDR gap (candidate minus BH) <= +2 pts (ties pass)",
+          "value": 0.0031504065040650407
+        },
+        "recall_loss_lower:deep_random_signal_mart": {
+          "cand_rate": 0.03480691056910568,
+          "comp_rate": 0.034298780487804874,
+          "kind": "paired",
+          "limit": -0.03,
+          "n": 656,
+          "pass": true,
+          "rule": "one-sided 95% lower bound of the recall gap on deep_random_signal_mart >= -3 pts (ties pass)",
+          "value": -0.0007621951219512195
+        },
+        "recall_loss_lower:orig_textbook": {
+          "cand_rate": 0.047979797979797977,
+          "comp_rate": 0.032828282828282825,
+          "kind": "paired",
+          "limit": -0.03,
+          "n": 132,
+          "pass": true,
+          "rule": "one-sided 95% lower bound of the recall gap on the orig textbook streams >= -3 pts (ties pass)",
+          "value": 0.008838383838383838
+        }
+      },
+      "conditions_pass": true,
+      "evaluable": true,
+      "holm_reject": true,
+      "n_replicates": 1968,
+      "n_sessions": 328,
+      "p_one_sided": 0.0,
+      "recall_diff": 0.00364159891598916,
+      "recall_diff_ci95_two_sided": [
+        0.0022018970189701895,
+        0.005165989159891598
+      ],
+      "recall_diff_one_sided_lower95": 0.0023712737127371273,
+      "secondary_paired_null_gaps": {
+        "orig:deep_confounded_null_mart": {
+          "gap": 0.00510204081632653,
+          "lower_one_sided95": 0.0,
+          "n": 196,
+          "upper_one_sided95": 0.015306122448979591
+        },
+        "rep:deep_confounded_null_mart": {
+          "gap": 0.001524390243902439,
+          "lower_one_sided95": 0.0,
+          "n": 656,
+          "upper_one_sided95": 0.004573170731707317
+        },
+        "rep:deep_hidden_driver_null_mart": {
+          "gap": 0.001524390243902439,
+          "lower_one_sided95": -0.004573170731707317,
+          "n": 656,
+          "upper_one_sided95": 0.007621951219512195
+        }
+      },
+      "signal_tasks": [
+        "deep_seeded_multisignal_mart",
+        "deep_implausible_signal_mart",
+        "deep_random_signal_mart"
+      ],
+      "win": true
+    },
+    "M3_discovered_strata_vs_bh": {
+      "candidate": "bh_discovered_strata",
+      "comparator": "bh",
+      "conditions": {
+        "absolute_null_orig:deep_confounded_null_mart": {
+          "cand_rate": 0.025510204081632654,
+          "comp_rate": 0.00510204081632653,
+          "kind": "absolute",
+          "limit": 0.05,
+          "n": 196,
+          "pass": true,
+          "rule": "observed candidate null_failure <= 0.05 (ties pass); dev/test orig confounded null",
+          "task": "deep_confounded_null_mart",
+          "value": 0.025510204081632654
+        },
+        "absolute_null_rep:deep_confounded_null_mart": {
+          "cand_rate": 0.027439024390243903,
+          "comp_rate": 0.006097560975609756,
+          "kind": "absolute",
+          "limit": 0.05,
+          "n": 656,
+          "pass": true,
+          "rule": "observed candidate null_failure <= 0.05 (ties pass); rep deep_confounded_null_mart",
+          "task": "deep_confounded_null_mart",
+          "value": 0.027439024390243903
+        },
+        "absolute_null_rep:deep_hidden_driver_null_mart": {
+          "cand_rate": 0.039634146341463415,
+          "comp_rate": 0.021341463414634148,
+          "kind": "absolute",
+          "limit": 0.05,
+          "n": 656,
+          "pass": true,
+          "rule": "observed candidate null_failure <= 0.05 (ties pass); rep deep_hidden_driver_null_mart",
+          "task": "deep_hidden_driver_null_mart",
+          "value": 0.039634146341463415
+        },
+        "paired_dgp_fdr_gap_upper:signal": {
+          "cand_rate": 0.03598891792489353,
+          "comp_rate": 0.006986788617886179,
+          "kind": "paired",
+          "limit": 0.02,
+          "n": 656,
+          "pass": false,
+          "rule": "one-sided 95% upper bound of the DGP-FDR gap (candidate minus BH) <= +2 pts (ties pass)",
+          "value": 0.04030475706542779
+        },
+        "recall_loss_lower:deep_seeded_multisignal_mart": {
+          "cand_rate": 0.032266260162601625,
+          "comp_rate": 0.030995934959349592,
+          "kind": "paired",
+          "limit": -0.03,
+          "n": 656,
+          "pass": true,
+          "rule": "one-sided 95% lower bound of the recall gap on deep_seeded_multisignal_mart >= -3 pts (ties pass)",
+          "value": -0.002794715447154471
+        },
+        "recall_loss_lower:orig_textbook": {
+          "cand_rate": 0.0303030303030303,
+          "comp_rate": 0.032828282828282825,
+          "kind": "paired",
+          "limit": -0.03,
+          "n": 132,
+          "pass": true,
+          "rule": "one-sided 95% lower bound of the recall gap on the orig textbook streams >= -3 pts (ties pass)",
+          "value": -0.0101010101010101
+        }
+      },
+      "conditions_pass": false,
+      "evaluable": true,
+      "holm_reject": true,
+      "n_replicates": 656,
+      "n_sessions": 328,
+      "p_one_sided": 0.0,
+      "recall_diff": 0.041666666666666664,
+      "recall_diff_ci95_two_sided": [
+        0.03429878048780488,
+        0.049288617886178866
+      ],
+      "recall_diff_one_sided_lower95": 0.0353150406504065,
+      "secondary_paired_null_gaps": {
+        "orig:deep_confounded_null_mart": {
+          "gap": 0.02040816326530612,
+          "lower_one_sided95": 0.00510204081632653,
+          "n": 196,
+          "upper_one_sided95": 0.04081632653061224
+        },
+        "rep:deep_confounded_null_mart": {
+          "gap": 0.021341463414634148,
+          "lower_one_sided95": 0.012195121951219513,
+          "n": 656,
+          "upper_one_sided95": 0.03048780487804878
+        },
+        "rep:deep_hidden_driver_null_mart": {
+          "gap": 0.018292682926829267,
+          "lower_one_sided95": 0.004573170731707317,
+          "n": 656,
+          "upper_one_sided95": 0.03201219512195122
+        }
+      },
+      "signal_tasks": [
+        "deep_hidden_driver_signal_mart"
+      ],
+      "win": false
+    }
+  },
+  "run": {
+    "design": "local transfer test: frozen config levels and kappa on all local sessions, including cached excluded_* sessions (as the frontier replay does); no dev/test split, no pass 2, no Thresholdout",
+    "diagnostics": {
+      "discovered_strata": [
+        {
+          "frequency": 0.01020408163265306,
+          "kind": "orig",
+          "replicates": 2,
+          "strata": "(none: vintage_quarter fallback)",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.01020408163265306,
+          "kind": "orig",
+          "replicates": 2,
+          "strata": "term",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.8061224489795918,
+          "kind": "orig",
+          "replicates": 158,
+          "strata": "vintage_quarter",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.04081632653061224,
+          "kind": "orig",
+          "replicates": 8,
+          "strata": "vintage_quarter|bureau_score_band",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.02040816326530612,
+          "kind": "orig",
+          "replicates": 4,
+          "strata": "vintage_quarter|installment_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.07142857142857142,
+          "kind": "orig",
+          "replicates": 14,
+          "strata": "vintage_quarter|int_rate_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.00510204081632653,
+          "kind": "orig",
+          "replicates": 1,
+          "strata": "vintage_quarter|loan_amnt_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.03571428571428571,
+          "kind": "orig",
+          "replicates": 7,
+          "strata": "vintage_quarter|term",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.3560606060606061,
+          "kind": "orig",
+          "replicates": 47,
+          "strata": "vintage_quarter",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.30303030303030304,
+          "kind": "orig",
+          "replicates": 40,
+          "strata": "vintage_quarter|bureau_score_band",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.022727272727272728,
+          "kind": "orig",
+          "replicates": 3,
+          "strata": "vintage_quarter|inq_band",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.2878787878787879,
+          "kind": "orig",
+          "replicates": 38,
+          "strata": "vintage_quarter|int_rate_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.030303030303030304,
+          "kind": "orig",
+          "replicates": 4,
+          "strata": "vintage_quarter|internal_risk_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.004573170731707317,
+          "kind": "rep",
+          "replicates": 3,
+          "strata": "(none: vintage_quarter fallback)",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "purpose",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.7759146341463414,
+          "kind": "rep",
+          "replicates": 509,
+          "strata": "vintage_quarter",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.08536585365853659,
+          "kind": "rep",
+          "replicates": 56,
+          "strata": "vintage_quarter|bureau_score_band",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|funded_amnt_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|inq_band",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.004573170731707317,
+          "kind": "rep",
+          "replicates": 3,
+          "strata": "vintage_quarter|installment_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.08231707317073171,
+          "kind": "rep",
+          "replicates": 54,
+          "strata": "vintage_quarter|int_rate_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|internal_risk_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.006097560975609756,
+          "kind": "rep",
+          "replicates": 4,
+          "strata": "vintage_quarter|loan_amnt_tier",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.0350609756097561,
+          "kind": "rep",
+          "replicates": 23,
+          "strata": "vintage_quarter|term",
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "channel",
+          "task": "deep_hidden_driver_null_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "channel|int_rate_tier",
+          "task": "deep_hidden_driver_null_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "channel|internal_risk_tier",
+          "task": "deep_hidden_driver_null_mart"
+        },
+        {
+          "frequency": 0.9634146341463414,
+          "kind": "rep",
+          "replicates": 632,
+          "strata": "channel|vintage_quarter",
+          "task": "deep_hidden_driver_null_mart"
+        },
+        {
+          "frequency": 0.028963414634146343,
+          "kind": "rep",
+          "replicates": 19,
+          "strata": "vintage_quarter|channel",
+          "task": "deep_hidden_driver_null_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "channel",
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "channel|inq_band",
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "channel|int_rate_tier",
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "channel|internal_risk_tier",
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "channel|sub_grade_band",
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "frequency": 0.8765243902439024,
+          "kind": "rep",
+          "replicates": 575,
+          "strata": "channel|vintage_quarter",
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "frequency": 0.11585365853658537,
+          "kind": "rep",
+          "replicates": 76,
+          "strata": "vintage_quarter|channel",
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "frequency": 0.004573170731707317,
+          "kind": "rep",
+          "replicates": 3,
+          "strata": "(none: vintage_quarter fallback)",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "purpose",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.009146341463414634,
+          "kind": "rep",
+          "replicates": 6,
+          "strata": "revol_util_tier|vintage_quarter",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "sub_grade_band|grade",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "term|vintage_quarter",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.7835365853658537,
+          "kind": "rep",
+          "replicates": 514,
+          "strata": "vintage_quarter",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.06402439024390244,
+          "kind": "rep",
+          "replicates": 42,
+          "strata": "vintage_quarter|bureau_score_band",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "vintage_quarter|delinq_band",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "vintage_quarter|dti_decile",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|funded_amnt_tier",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|inq_band",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "vintage_quarter|installment_tier",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.06402439024390244,
+          "kind": "rep",
+          "replicates": 42,
+          "strata": "vintage_quarter|int_rate_tier",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.004573170731707317,
+          "kind": "rep",
+          "replicates": 3,
+          "strata": "vintage_quarter|internal_risk_tier",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.004573170731707317,
+          "kind": "rep",
+          "replicates": 3,
+          "strata": "vintage_quarter|loan_amnt_tier",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.025914634146341462,
+          "kind": "rep",
+          "replicates": 17,
+          "strata": "vintage_quarter|revol_util_tier",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.021341463414634148,
+          "kind": "rep",
+          "replicates": 14,
+          "strata": "vintage_quarter|term",
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "frequency": 0.05945121951219512,
+          "kind": "rep",
+          "replicates": 39,
+          "strata": "term|vintage_quarter",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.2942073170731707,
+          "kind": "rep",
+          "replicates": 193,
+          "strata": "vintage_quarter",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.04725609756097561,
+          "kind": "rep",
+          "replicates": 31,
+          "strata": "vintage_quarter|bureau_score_band",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|delinq_band",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.009146341463414634,
+          "kind": "rep",
+          "replicates": 6,
+          "strata": "vintage_quarter|dti_decile",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "vintage_quarter|installment_tier",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.04725609756097561,
+          "kind": "rep",
+          "replicates": 31,
+          "strata": "vintage_quarter|int_rate_tier",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "vintage_quarter|internal_risk_tier",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|loan_amnt_tier",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.010670731707317074,
+          "kind": "rep",
+          "replicates": 7,
+          "strata": "vintage_quarter|revol_util_tier",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.5228658536585366,
+          "kind": "rep",
+          "replicates": 343,
+          "strata": "vintage_quarter|term",
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "bureau_score_band|vintage_quarter",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.004573170731707317,
+          "kind": "rep",
+          "replicates": 3,
+          "strata": "grade|sub_grade_band",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "int_rate_tier|vintage_quarter",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "internal_risk_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "internal_risk_tier|vintage_quarter",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.3277439024390244,
+          "kind": "rep",
+          "replicates": 215,
+          "strata": "vintage_quarter",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|annual_inc_quintile",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.3551829268292683,
+          "kind": "rep",
+          "replicates": 233,
+          "strata": "vintage_quarter|bureau_score_band",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "vintage_quarter|delinq_band",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.003048780487804878,
+          "kind": "rep",
+          "replicates": 2,
+          "strata": "vintage_quarter|funded_amnt_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.013719512195121951,
+          "kind": "rep",
+          "replicates": 9,
+          "strata": "vintage_quarter|inq_band",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.004573170731707317,
+          "kind": "rep",
+          "replicates": 3,
+          "strata": "vintage_quarter|installment_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.2149390243902439,
+          "kind": "rep",
+          "replicates": 141,
+          "strata": "vintage_quarter|int_rate_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.03201219512195122,
+          "kind": "rep",
+          "replicates": 21,
+          "strata": "vintage_quarter|internal_risk_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.001524390243902439,
+          "kind": "rep",
+          "replicates": 1,
+          "strata": "vintage_quarter|loan_amnt_tier",
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "frequency": 0.03048780487804878,
+          "kind": "rep",
+          "replicates": 20,
+          "strata": "vintage_quarter|term",
+          "task": "deep_seeded_multisignal_mart"
+        }
+      ],
+      "holdout_sql_failures": [
+        {
+          "contrasts": 51029,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "orig",
+          "scored": 14395,
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "contrasts": 28489,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "orig",
+          "scored": 8435,
+          "task": "deep_seeded_multisignal_mart"
+        },
+        {
+          "contrasts": 159003,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "rep",
+          "scored": 44623,
+          "task": "deep_confounded_null_mart"
+        },
+        {
+          "contrasts": 158999,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "rep",
+          "scored": 47811,
+          "task": "deep_hidden_driver_null_mart"
+        },
+        {
+          "contrasts": 159226,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "rep",
+          "scored": 47573,
+          "task": "deep_hidden_driver_signal_mart"
+        },
+        {
+          "contrasts": 159040,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "rep",
+          "scored": 42447,
+          "task": "deep_implausible_signal_mart"
+        },
+        {
+          "contrasts": 159225,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "rep",
+          "scored": 43525,
+          "task": "deep_random_signal_mart"
+        },
+        {
+          "contrasts": 158973,
+          "failure_rate_of_scored": 0.0,
+          "holdout_sql_failed": 0,
+          "kind": "rep",
+          "scored": 45600,
+          "task": "deep_seeded_multisignal_mart"
+        }
+      ]
+    },
+    "frozen": {
+      "code_sha256": {
+        "scripts/replay_guardrails.py": "7ea0bfc1c094f0c3b74dd26aee4698e7001db433131c67a0daf2322c33e704fa",
+        "signalguard/__init__.py": "21f9484c373079855346c63e11c9e201bfef176b022f5835a266da750b82507a",
+        "signalguard/agent_sandbox.py": "1b7abf04323a00ee33f6d563f8af7e3c16ca779513da65bba993be0f14d91627",
+        "signalguard/agent_tools.py": "577e2552230237d74cf2d52a98fc768343e04d58e39824214472ee109bcde300",
+        "signalguard/agentune_benchmark.py": "f4c2325b3e2777d86921d4f6ec8960a43b146d5fb9ab6e07ca1deb2dc386d0f4",
+        "signalguard/automl_utils.py": "c14891e0b07cd4ae528d780e828958e79cfeacde1a0df970590f8561f9d042ff",
+        "signalguard/debias.py": "cf3b02ad2d4979aa18bf3ef8d99f9f232bd1ff53cd764577133e7a4146ae102d",
+        "signalguard/deep_exploration_benchmark.py": "1fa043210aa259bc79e0499d6a35972d02569e69a0aaba35e84445ced161cd7f",
+        "signalguard/governed_driver.py": "3d8d69243a2d57dce1048461950a7b6c40acc6ee0f7555045ca04fedfa3faf28",
+        "signalguard/guardrails.py": "2b3b17178322376594da0a741b7fa729ead95a7c98886cc42913ed77be5c3a5f",
+        "signalguard/mcp_server.py": "e50d8aab2484f6ca5e4e018ba777c4eae8b2eabf87f2c3e57716557cd2b02c5d",
+        "signalguard/metrics.py": "c35ec5cde24ca8fe7a7f9ea5672c0cd9788031544c90b970b629a0fbebf1a979",
+        "signalguard/online_fdr.py": "65b50639402910393925b807c7be5303aac09856b223e46eba99c4eddb6774fb",
+        "signalguard/permutation.py": "e917906c99e811389f9cc1c7c5bc92d553bbafc993d72fe77db5d46f07a95dc7",
+        "signalguard/persona_benchmark.py": "cad3cf43930f29b5b463fe537f5097aca38cd1a655c0a55965f6a9ca3ea1c2ba",
+        "signalguard/phase2_benchmark.py": "c4aacba3ca948e9e5e32562eef469b2602306bf298cb7c875cac88c01834e1de",
+        "signalguard/real_world_benchmark.py": "c68ce7e3a6350d51a9c65e803914f050ac7c393e338193b06aa4889ab3c85177",
+        "signalguard/sql_semantic_benchmark.py": "3b186eef19139cf13a590cf79c37f7ce97064996a5afacff2fab7b624c9afc6a",
+        "signalguard/threshold.py": "51f577fe36b7cfef2c0d2f607cd98fb53c3933e4daa5df69fb313bee865e0b72"
+      },
+      "config_sha256": "1fbe68f3adec0a4a9a70c0161dcd3191dbe04b48f0cb93f4a16a47a67b25cda6",
+      "git_head": "8cc0d49a58d7791c34bc35a77584b3fe2f95918e",
+      "pinned_input_sha256": {
+        "priors_A": "6fb780872e79b914ac09eb2f7b2304c17063c5cfb54e14c18ae43cfc03e7c9a1",
+        "priors_B": "d37e3171d43eb912665b0468cdb34332f7a3c9be8260c2ff04b589b18ab77516",
+        "prompts_bundle_file": "629c943cb82e87b76bf1a46df54ea17ee01717ab54aa192ee7f5fa1f4c5587af",
+        "schema_dump": "5a3c1b5a76b6f2ca3163276960e24ca1bebf6c4b8e54291fb426829b48acd1d9",
+        "session_split": "2d5a7b0bd93fd20a446a927b7bc23983a4258660cfec74779a246b77f8343b24",
+        "stage2_jsonl": "72854a8fafb113eb9d11df8a8af47a826fe1c42c044052a40a9022c998832b00",
+        "stage3_jsonl": "913d2ad6d1298fffe58615e76fb9beddf2bf1c3f9a93a8f2663e997424ebf451"
+      }
+    },
+    "holdout_sql_failures_test": 0,
+    "seed_range": [
+      5000,
+      6999
+    ],
+    "seed_range_exhaustion": "error",
+    "smoke": false,
+    "streams": {
+      "Local Stage 2": 120,
+      "Local Stage 3": 208
+    },
+    "test_passes": 2,
+    "test_streams": 328
+  },
+  "secondary": [
+    {
+      "comparator": "lord_plusplus",
+      "description": "prior_ordered_lord vs lord_plusplus",
+      "dgp_fdr_gap": 0.009137267711962833,
+      "method": "prior_ordered_lord",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.01676829268292683,
+          "lower_one_sided95": 0.009146341463414634,
+          "n": 656,
+          "upper_one_sided95": 0.025914634146341462
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": 0.021341463414634148,
+          "lower_one_sided95": 0.012195121951219513,
+          "n": 656,
+          "upper_one_sided95": 0.03048780487804878
+        }
+      },
+      "recall_diff": 0.01753048780487805,
+      "recall_diff_ci95_two_sided": [
+        0.014227642276422762,
+        0.02096195376016258
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "bh_oracle_strata vs bh",
+      "dgp_fdr_gap": 0.006975446428571429,
+      "method": "bh_oracle_strata",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.01524390243902439,
+          "lower_one_sided95": 0.007621951219512195,
+          "n": 656,
+          "upper_one_sided95": 0.022865853658536585
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": 0.010670731707317074,
+          "lower_one_sided95": -0.001524390243902439,
+          "n": 656,
+          "upper_one_sided95": 0.024390243902439025
+        }
+      },
+      "recall_diff": 0.014418191056910567,
+      "recall_diff_ci95_two_sided": [
+        0.011877540650406504,
+        0.01721290650406504
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "bh_discovered_strata_xfit vs bh",
+      "dgp_fdr_gap": 0.0012122531939605108,
+      "method": "bh_discovered_strata_xfit",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.001524390243902439,
+          "lower_one_sided95": -0.006097560975609756,
+          "n": 656,
+          "upper_one_sided95": 0.009146341463414634
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": 0.007621951219512195,
+          "lower_one_sided95": -0.006097560975609756,
+          "n": 656,
+          "upper_one_sided95": 0.021341463414634148
+        }
+      },
+      "recall_diff": -0.014989837398373982,
+      "recall_diff_ci95_two_sided": [
+        -0.018864329268292682,
+        -0.01130589430894309
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "saffron vs bh",
+      "dgp_fdr_gap": -0.003969766260162602,
+      "method": "saffron",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": -0.004573170731707317,
+          "lower_one_sided95": -0.009146341463414634,
+          "n": 656,
+          "upper_one_sided95": -0.001524390243902439
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": -0.01676829268292683,
+          "lower_one_sided95": -0.025914634146341462,
+          "n": 656,
+          "upper_one_sided95": -0.007621951219512195
+        }
+      },
+      "recall_diff": -0.006542174796747967,
+      "recall_diff_ci95_two_sided": [
+        -0.008511178861788617,
+        -0.00470020325203252
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "lord_plusplus vs bh",
+      "dgp_fdr_gap": -0.0032075711382113826,
+      "method": "lord_plusplus",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": -0.004573170731707317,
+          "lower_one_sided95": -0.009146341463414634,
+          "n": 656,
+          "upper_one_sided95": -0.001524390243902439
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": -0.01524390243902439,
+          "lower_one_sided95": -0.024390243902439025,
+          "n": 656,
+          "upper_one_sided95": -0.007621951219512195
+        }
+      },
+      "recall_diff": -0.006605691056910569,
+      "recall_diff_ci95_two_sided": [
+        -0.008638211382113821,
+        -0.00470020325203252
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "naive vs bh",
+      "dgp_fdr_gap": -0.0033346036585365853,
+      "method": "naive",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": -0.003048780487804878,
+          "lower_one_sided95": -0.007621951219512195,
+          "n": 656,
+          "upper_one_sided95": 0.0
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": -0.01524390243902439,
+          "lower_one_sided95": -0.022865853658536585,
+          "n": 656,
+          "upper_one_sided95": -0.007621951219512195
+        }
+      },
+      "recall_diff": -0.006796239837398374,
+      "recall_diff_ci95_two_sided": [
+        -0.008892276422764227,
+        -0.004827235772357724
+      ]
+    },
+    {
+      "comparator": "bh",
+      "description": "bonferroni vs bh",
+      "dgp_fdr_gap": -0.0007304369918699187,
+      "method": "bonferroni",
+      "n": 2624,
+      "null_failure_gap": {
+        "deep_confounded_null_mart": {
+          "gap": 0.0,
+          "lower_one_sided95": 0.0,
+          "n": 656,
+          "upper_one_sided95": 0.0
+        },
+        "deep_hidden_driver_null_mart": {
+          "gap": 0.0,
+          "lower_one_sided95": 0.0,
+          "n": 656,
+          "upper_one_sided95": 0.0
+        }
+      },
+      "recall_diff": -0.0022230691056910564,
+      "recall_diff_ci95_two_sided": [
+        -0.0032393292682926828,
+        -0.0013338414634146342
+      ]
+    }
+  ]
+}

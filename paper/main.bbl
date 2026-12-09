@@ -1,178 +1,355 @@
 \begin{thebibliography}{10}
 
-\bibitem{mcp2024}
+\bibitem{anthropic2024mcp}
 {Anthropic}.
-\newblock Model context protocol ({MCP}) specification.
+\newblock {Model context protocol (MCP) specification}.
 \newblock \url{https://modelcontextprotocol.io}, 2024.
 
 \bibitem{asher2026phack}
-Samuel G.~Z. Asher, Janet Malzahn, Jessica~M. Persano, Elliot~J. Paschal, Andrew C.~W. Myers, and Andrew~B. Hall.
-\newblock Do {Claude Code} and {Codex} {P}-hack? {S}ycophancy and statistical analysis in large language models.
+Samuel G.~Z. Asher, Janet Malzahn, Jessica~M. Persano, Elliot~J. Paschal,
+  Andrew C.~W. Myers, and Andrew~B. Hall.
+\newblock {Do Claude Code and Codex P-hack? Sycophancy and statistical analysis
+  in large language models}.
 \newblock Working paper, 2026.
 
-\bibitem{benjamini1995}
+\bibitem{benjamini1995fdr}
 Yoav Benjamini and Yosef Hochberg.
-\newblock Controlling the false discovery rate: A practical and powerful approach to multiple testing.
-\newblock {\em Journal of the Royal Statistical Society: Series B (Methodological)}, 57(1):289--300, 1995.
+\newblock {Controlling the false discovery rate: A practical and powerful
+  approach to multiple testing}.
+\newblock {\em Journal of the Royal Statistical Society: Series B
+  (Methodological)}, 57(1):289--300, 1995.
+\newblock \doi{10.1111/j.2517-6161.1995.tb02031.x}.
+
+\bibitem{berk2013posi}
+Richard Berk, Lawrence Brown, Andreas Buja, Kai Zhang, and Linda Zhao.
+\newblock {Valid post-selection inference}.
+\newblock {\em The Annals of Statistics}, 41(2):802--837, 2013.
+\newblock \doi{10.1214/12-AOS1077}.
 
 \bibitem{bonferroni1936}
 Carlo~E. Bonferroni.
-\newblock Teoria statistica delle classi e calcolo delle probabilit{\`a}.
-\newblock {\em Pubblicazioni del R Istituto Superiore di Scienze Economiche e Commerciali di Firenze}, 8:3--62, 1936.
+\newblock {Teoria statistica delle classi e calcolo delle probabilit\`a}.
+\newblock {\em Pubblicazioni del R Istituto Superiore di Scienze Economiche e
+  Commerciali di Firenze}, 8:3--62, 1936.
 
 \bibitem{cheverud2001}
 James~M. Cheverud.
-\newblock A simple correction for unenumerated comparisons.
-\newblock {\em Journal of Evolutionary Biology}, 14(3):403--408, 2001.
+\newblock {A simple correction for multiple comparisons in interval mapping
+  genome scans}.
+\newblock {\em Heredity}, 87(1):52--58, 2001.
+\newblock \doi{10.1046/j.1365-2540.2001.00901.x}.
 
-\bibitem{cover2006}
+\bibitem{cover2006elements}
 Thomas~M. Cover and Joy~A. Thomas.
 \newblock {\em Elements of Information Theory}.
 \newblock John Wiley \& Sons, 2nd edition, 2006.
+\newblock \doi{10.1002/047174882X}.
 
 \bibitem{dbt2026semantic}
 {dbt Labs}.
-\newblock Semantic layer vs. text-to-{SQL}: 2026 benchmark.
-\newblock \url{https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026}, 2026.
+\newblock {Semantic layer vs. text-to-SQL: 2026 benchmark}.
+\newblock
+  \url{https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026}, 2026.
 
 \bibitem{deng2013cuped}
 Alex Deng, Ya~Xu, Ron Kohavi, and Toby Walker.
-\newblock Improving the sensitivity of online controlled experiments by utilizing pre-experiment data.
-\newblock In {\em Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM)}, 2013.
+\newblock {Improving the sensitivity of online controlled experiments by
+  utilizing pre-experiment data}.
+\newblock In {\em Proceedings of the Sixth ACM International Conference on Web
+  Search and Data Mining (WSDM)}, pages 123--132, 2013.
+\newblock \doi{10.1145/2433396.2433413}.
 
 \bibitem{ding2019quickinsights}
 Rui Ding, Shi Han, Yong Xu, Haidong Zhang, and Dongmei Zhang.
-\newblock {QuickInsights}: Quick and automatic discovery of insights from multi-dimensional data.
-\newblock In {\em Proceedings of the 2019 International Conference on Management of Data (SIGMOD)}, 2019.
+\newblock {QuickInsights: Quick and automatic discovery of insights from
+  multi-dimensional data}.
+\newblock In {\em Proceedings of the 2019 International Conference on
+  Management of Data (SIGMOD)}, pages 317--332, 2019.
+\newblock \doi{10.1145/3299869.3314037}.
 
-\bibitem{dwork2015}
-Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold, and Aaron Roth.
-\newblock The reusable holdout: Preserving validity in adaptive data analysis.
+\bibitem{dwork2015reusable}
+Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold,
+  and Aaron Roth.
+\newblock {The reusable holdout: Preserving validity in adaptive data
+  analysis}.
 \newblock {\em Science}, 349(6248):636--638, 2015.
+\newblock \doi{10.1126/science.aaa9375}.
 
-\bibitem{foster2008}
+\bibitem{egg2025dabstep}
+Alex Egg, Martin~Iglesias Goyanes, Friso Kingma, Andreu Mora, Leandro von
+  Werra, and Thomas Wolf.
+\newblock {DABstep: Data agent benchmark for multi-step reasoning}.
+\newblock {\em arXiv preprint arXiv:2506.23719}, 2025.
+\newblock \doi{10.48550/arXiv.2506.23719}.
+
+\bibitem{foster2008alpha}
 Dean~P. Foster and Robert~A. Stine.
-\newblock $\alpha$-investing: a strategy for local control of error rate.
-\newblock {\em Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 70(2):429--444, 2008.
+\newblock {$\alpha$-investing: a procedure for sequential control of expected
+  false discoveries}.
+\newblock {\em Journal of the Royal Statistical Society: Series B (Statistical
+  Methodology)}, 70(2):429--444, 2008.
+\newblock \doi{10.1111/j.1467-9868.2007.00643.x}.
 
-\bibitem{gelman2012}
+\bibitem{gao2026trust}
+Zihe Gao, Zhengling Qi, and Yifan Cui.
+\newblock {Trustworthy recursive self-improvement with statistical guarantees}.
+\newblock {\em arXiv preprint arXiv:2611.10787}, 2026.
+\newblock \doi{10.48550/arXiv.2611.10787}.
+
+\bibitem{gelman2012multiple}
 Andrew Gelman, Jennifer Hill, and Masanao Yajima.
-\newblock Why we (usually) don't have to worry about multiple comparisons.
-\newblock {\em Journal of Research on Educational Effectiveness}, 5(2):189--211, 2012.
+\newblock {Why we (usually) don't have to worry about multiple comparisons}.
+\newblock {\em Journal of Research on Educational Effectiveness},
+  5(2):189--211, 2012.
+\newblock \doi{10.1080/19345747.2011.618213}.
 
-\bibitem{bigquery2026keydrivers}
+\bibitem{google2026keydrivers}
 {Google Cloud}.
-\newblock The {AI.KEY\_DRIVERS} function.
-\newblock BigQuery documentation, \url{https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-key-drivers}, accessed November 2026, 2026.
+\newblock {The AI.KEY\_DRIVERS function}.
+\newblock BigQuery documentation,
+  \url{https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-key-drivers},
+  accessed November 2026.
 
 \bibitem{gu2024blade}
-Ken Gu, Ruoxi Shang, Ruien Jiang, Keying Kuang, Richard-John Lin, Donghe Lyu, Yue Mao, Youran Pan, Teng Wu, Jiaqian Yu, Yikun Zhang, Tianmai~M. Zhang, Lanyi Zhu, Mike~A. Merrill, Jeffrey Heer, and Tim Althoff.
-\newblock {BLADE}: Benchmarking language model agents for data-driven science.
-\newblock In {\em Findings of the Association for Computational Linguistics: EMNLP 2024}, 2024.
+Ken Gu, Ruoxi Shang, Ruien Jiang, Keying Kuang, Richard-John Lin, Donghe Lyu,
+  Yue Mao, Youran Pan, Teng Wu, Jiaqian Yu, Yikun Zhang, Tianmai~M. Zhang,
+  Lanyi Zhu, Mike~A. Merrill, Jeffrey Heer, and Tim Althoff.
+\newblock {BLADE: Benchmarking language model agents for data-driven science}.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  EMNLP 2024}, pages 13936--13971, 2024.
+\newblock \doi{10.18653/v1/2024.findings-emnlp.815}.
 
-\bibitem{gumbel1958}
+\bibitem{gumbel1958extremes}
 Emil~J. Gumbel.
 \newblock {\em Statistics of Extremes}.
 \newblock Columbia University Press, New York, 1958.
+\newblock \doi{10.7312/gumb92958}.
+
+\bibitem{harlfoxem_kingcounty}
+harlfoxem.
+\newblock {House sales in King County, USA}.
+\newblock Kaggle,
+  \url{https://www.kaggle.com/datasets/harlfoxem/housesalesprediction}.
 
 \bibitem{holm1979}
 Sture Holm.
-\newblock A simple sequentially rejective multiple test procedure.
+\newblock {A simple sequentially rejective multiple test procedure}.
 \newblock {\em Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
 
+\bibitem{hu2024infiagent}
+Xueyu Hu, Ziyu Zhao, Shuang Wei, et~al.
+\newblock {InfiAgent-DABench: Evaluating agents on data analysis tasks}.
+\newblock In {\em Proceedings of the 41st International Conference on Machine
+  Learning (ICML)}, volume 235 of {\em PMLR}, pages 19544--19572, 2024.
+
 \bibitem{huang2025popper}
-Kexin Huang, Ying Jin, Ryan Li, Michael~Y. Li, Emmanuel Cand{\`e}s, and Jure Leskovec.
-\newblock Automated hypothesis validation with agentic sequential falsifications.
-\newblock In {\em Proceedings of the 42nd International Conference on Machine Learning (ICML)}, volume 267 of {\em PMLR}, 2025.
+Kexin Huang, Ying Jin, Ryan Li, Michael~Y. Li, Emmanuel Cand\`es, and Jure
+  Leskovec.
+\newblock {Automated hypothesis validation with agentic sequential
+  falsifications}.
+\newblock In {\em Proceedings of the 42nd International Conference on Machine
+  Learning (ICML)}, volume 267 of {\em PMLR}, pages 25372--25437, 2025.
 
 \bibitem{ioannidis2005}
 John P.~A. Ioannidis.
-\newblock Why most published research findings are false.
+\newblock {Why most published research findings are false}.
 \newblock {\em PLoS Medicine}, 2(8):e124, 2005.
+\newblock \doi{10.1371/journal.pmed.0020124}.
 
 \bibitem{james1961}
 W.~James and Charles Stein.
-\newblock Estimation with quadratic loss.
-\newblock In {\em Proceedings of the Fourth Berkeley Symposium on Mathematical Statistics and Probability}, volume~1, pages 361--379, 1961.
+\newblock {Estimation with quadratic loss}.
+\newblock In {\em Proceedings of the Fourth Berkeley Symposium on Mathematical
+  Statistics and Probability}, volume~1, pages 361--379, 1961.
 
-\bibitem{javanmard2018}
+\bibitem{javanmard2018online}
 Adel Javanmard and Andrea Montanari.
-\newblock Online rules for control of false discovery rate and false discovery exceedance.
+\newblock {Online rules for control of false discovery rate and false discovery
+  exceedance}.
 \newblock {\em The Annals of Statistics}, 46(2):526--554, 2018.
+\newblock \doi{10.1214/17-AOS1559}.
 
-\bibitem{li2005}
+\bibitem{jing2025dsbench}
+Liqiang Jing, Zhehui Huang, Xiaoyang Wang, Wenlin Yao, Wenhao Yu, Kaixin Ma,
+  Hongming Zhang, Xinya Du, and Dong Yu.
+\newblock {DSBench: How far are data science agents from becoming data science
+  experts?}
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2025.
+
+\bibitem{lee2016exact}
+Jason~D. Lee, Dennis~L. Sun, Yuekai Sun, and Jonathan~E. Taylor.
+\newblock {Exact post-selection inference, with application to the lasso}.
+\newblock {\em The Annals of Statistics}, 44(3):907--927, 2016.
+\newblock \doi{10.1214/15-AOS1371}.
+
+\bibitem{lei2025spider2}
+Fangyu Lei, Jixuan Chen, Yuxiao Ye, et~al.
+\newblock {Spider 2.0: Evaluating language models on real-world enterprise
+  text-to-SQL workflows}.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2025.
+
+\bibitem{lendingclub_data}
+{LendingClub Corporation}.
+\newblock {LendingClub loan data (LoanStats files)}.
+\newblock Public loan-level data; this study uses a cleaned subset of loans
+  issued from 2007 to 2014, described in \texttt{Data/SOURCES.md}.
+
+\bibitem{li2005meff}
 Jian Li and Lin Ji.
-\newblock Adjusting multiple testing in multilocus analyses using the eigenvalues of a correlation matrix.
+\newblock {Adjusting multiple testing in multilocus analyses using the
+  eigenvalues of a correlation matrix}.
 \newblock {\em Heredity}, 95(3):221--227, 2005.
+\newblock \doi{10.1038/sj.hdy.6800717}.
 
-\bibitem{bird2023}
+\bibitem{li2023bird}
 Jinyang Li, Binyuan Hui, Ge~Qu, et~al.
-\newblock Can {LLM} already serve as a database interface? a {BIg} bench for large-scale database grounded text-to-{SQLs}.
-\newblock In {\em Advances in Neural Information Processing Systems (Datasets and Benchmarks Track)}, volume~36, 2023.
+\newblock {Can LLM already serve as a database interface? A BIg bench for
+  large-scale database grounded text-to-SQLs}.
+\newblock In {\em Advances in Neural Information Processing Systems (Datasets
+  and Benchmarks Track)}, volume~36, pages 42330--42357, 2023.
+\newblock \doi{10.52202/075280-1835}.
+
+\bibitem{liu2026returnagents}
+Chang Liu.
+\newblock {Evaluating LLM research agents as tests of return predictability}.
+\newblock {\em arXiv preprint arXiv:2611.04070}, 2026.
+\newblock \doi{10.48550/arXiv.2611.04070}.
+
+\bibitem{majumder2025discoverybench}
+Bodhisattwa~Prasad Majumder, Harshit Surana, Dhruv Agarwal, Bhavana~Dalvi
+  Mishra, Abhijeetsingh Meena, Aryan Prakhar, Tirth Vora, Tushar Khot, Ashish
+  Sabharwal, and Peter Clark.
+\newblock {DiscoveryBench: Towards data-driven discovery with large language
+  models}.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2025.
+
+\bibitem{miao2026fisherr1}
+Jiacheng Miao, Jin Mu, Guanhua Chen, and James Zou.
+\newblock {Fisher-R1: Training LLM agents for reliable hypothesis testing}.
+\newblock In {\em Advances in Neural Information Processing Systems}, 2026.
+\newblock \doi{10.48550/arXiv.2608.07437}.
+
+\bibitem{moro2014datadriven}
+S\'ergio Moro, Paulo Cortez, and Paulo Rita.
+\newblock {A data-driven approach to predict the success of bank
+  telemarketing}.
+\newblock {\em Decision Support Systems}, 62:22--31, 2014.
+\newblock \doi{10.1016/j.dss.2014.03.001}.
+
+\bibitem{moro2014bankmarketing}
+S\'ergio Moro, Paulo Rita, and Paulo Cortez.
+\newblock {Bank marketing}.
+\newblock UCI Machine Learning Repository, 2014.
+\newblock CC BY 4.0.
+\newblock \doi{10.24432/C5K306}.
 
 \bibitem{nyholt2004}
 Dale~R. Nyholt.
-\newblock A simple correction for multiple testing for single-nucleotide polymorphisms in linkage disequilibrium with each other.
+\newblock {A simple correction for multiple testing for single-nucleotide
+  polymorphisms in linkage disequilibrium with each other}.
 \newblock {\em The American Journal of Human Genetics}, 74(4):765--769, 2004.
+\newblock \doi{10.1086/383251}.
 
-\bibitem{poesia2022}
-Gabriel Poesia, Alex Polozov, Vu~Le, Ashish Tiwari, Gustavo Soares, Christopher Meek, and Sumit Gulwani.
-\newblock Synchromesh: Reliable code generation from pre-trained language models.
-\newblock In {\em International Conference on Learning Representations (ICLR)}, 2022.
+\bibitem{poesia2022synchromesh}
+Gabriel Poesia, Alex Polozov, Vu~Le, Ashish Tiwari, Gustavo Soares, Christopher
+  Meek, and Sumit Gulwani.
+\newblock {Synchromesh: Reliable code generation from pre-trained language
+  models}.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2022.
 
-\bibitem{ramdas2017}
+\bibitem{ramdas2017lord}
 Aaditya Ramdas, Fanny Yang, Martin~J. Wainwright, and Michael~I. Jordan.
-\newblock Online control of the false discovery rate with decaying memory.
-\newblock In {\em Advances in Neural Information Processing Systems}, volume~30, 2017.
+\newblock {Online control of the false discovery rate with decaying memory}.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~30, 2017.
 
 \bibitem{ramdas2018saffron}
 Aaditya Ramdas, Tijana Zrnic, Martin~J. Wainwright, and Michael~I. Jordan.
-\newblock {SAFFRON}: an adaptive algorithm for online control of the false discovery rate.
-\newblock In {\em International Conference on Machine Learning (ICML)}, pages 4286--4294, 2018.
+\newblock {SAFFRON: an adaptive algorithm for online control of the false
+  discovery rate}.
+\newblock In {\em International Conference on Machine Learning (ICML)}, pages
+  4286--4294, 2018.
 
-\bibitem{scholak2021}
+\bibitem{scholak2021picard}
 Torsten Scholak, Nathan Schucher, and Dzmitry Bahdanau.
-\newblock {PICARD}: Parsing incrementally for constrained auto-regressive decoding from language models.
-\newblock In {\em Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 9895--9901, 2021.
+\newblock {PICARD: Parsing incrementally for constrained auto-regressive
+  decoding from language models}.
+\newblock In {\em Proceedings of the 2021 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 9895--9901, 2021.
+\newblock \doi{10.18653/v1/2021.emnlp-main.779}.
 
-\bibitem{stein1981}
+\bibitem{stein1981sure}
 Charles~M. Stein.
-\newblock Estimation of the mean of a multivariate normal distribution.
+\newblock {Estimation of the mean of a multivariate normal distribution}.
 \newblock {\em The Annals of Statistics}, 9(6):1135--1151, 1981.
+\newblock \doi{10.1214/aos/1176345632}.
 
 \bibitem{tang2017topk}
 Bo~Tang, Shi Han, Man~Lung Yiu, Rui Ding, and Dongmei Zhang.
-\newblock Extracting top-{K} insights from multi-dimensional data.
-\newblock In {\em Proceedings of the 2017 ACM International Conference on Management of Data (SIGMOD)}, pages 1509--1524, 2017.
+\newblock {Extracting top-K insights from multi-dimensional data}.
+\newblock In {\em Proceedings of the 2017 ACM International Conference on
+  Management of Data (SIGMOD)}, pages 1509--1524, 2017.
+\newblock \doi{10.1145/3035918.3035922}.
 
 \bibitem{teng2023vispur}
 Xian Teng, Yongsu Ahn, and Yu-Ru Lin.
-\newblock {VISPUR}: Visual aids for identifying and interpreting spurious associations in data-driven decisions.
-\newblock {\em arXiv preprint arXiv:2307.14448}, 2023.
+\newblock {VISPUR: Visual aids for identifying and interpreting spurious
+  associations in data-driven decisions}.
+\newblock {\em IEEE Transactions on Visualization and Computer Graphics},
+  30(1):219--229, 2024.
+\newblock \doi{10.1109/TVCG.2023.3326587}.
 
-\bibitem{thomas2026prereg}
+\bibitem{thomas2026preregistering}
 Maria Thomas, Kristina Gligoric, and Nihar~B. Shah.
-\newblock Mitigating {LLM}-based p-hacking by preregistering for the next {LLM}.
+\newblock {Mitigating LLM-based p-hacking by preregistering for the next LLM}.
 \newblock {\em arXiv preprint arXiv:2606.27687}, 2026.
+\newblock \doi{10.48550/arXiv.2606.27687}.
+
+\bibitem{wang2007subgroup}
+Rui Wang, Stephen~W. Lagakos, James~H. Ware, David~J. Hunter, and Jeffrey~M.
+  Drazen.
+\newblock {Statistics in medicine---reporting of subgroup analyses in clinical
+  trials}.
+\newblock {\em The New England Journal of Medicine}, 357(21):2189--2194, 2007.
+\newblock \doi{10.1056/NEJMsr077003}.
 
 \bibitem{wilks1938}
 Samuel~S. Wilks.
-\newblock The large-sample distribution of the likelihood ratio for testing composite hypotheses.
+\newblock {The large-sample distribution of the likelihood ratio for testing
+  composite hypotheses}.
 \newblock {\em The Annals of Mathematical Statistics}, 9(1):60--62, 1938.
+\newblock \doi{10.1214/aoms/1177732360}.
 
-\bibitem{willard2023}
-Brandon~T. Willard and R{'e}mi Louf.
-\newblock Efficient guided generation for large language models.
+\bibitem{willard2023outlines}
+Brandon~T. Willard and R{\'e}mi Louf.
+\newblock {Efficient guided generation for large language models}.
 \newblock {\em arXiv preprint arXiv:2307.09702}, 2023.
+\newblock \doi{10.48550/arXiv.2307.09702}.
 
-\bibitem{zgraggen2018}
+\bibitem{zgraggen2018multiple}
 Emanuel Zgraggen, Zheguang Zhao, Robert Zeleznik, and Tim Kraska.
-\newblock Investigating the effect of the multiple comparisons problem in visual analysis.
-\newblock In {\em Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems}, 2018.
+\newblock {Investigating the effect of the multiple comparisons problem in
+  visual analysis}.
+\newblock In {\em Proceedings of the 2018 CHI Conference on Human Factors in
+  Computing Systems}, pages 1--12, 2018.
+\newblock \doi{10.1145/3173574.3174053}.
 
-\bibitem{zhao2017qude}
-Zheguang Zhao, Lorenzo De~Stefani, Emanuel Zgraggen, Carsten Binnig, Eli Upfal, and Tim Kraska.
-\newblock Controlling false discoveries during interactive data analysis.
-\newblock In {\em Proceedings of the 2017 ACM International Conference on Management of Data (SIGMOD)}, pages 527--542, 2017.
+\bibitem{zhao2017controlling}
+Zheguang Zhao, Lorenzo~De Stefani, Emanuel Zgraggen, Carsten Binnig, Eli Upfal,
+  and Tim Kraska.
+\newblock {Controlling false discoveries during interactive data exploration}.
+\newblock In {\em Proceedings of the 2017 ACM International Conference on
+  Management of Data (SIGMOD)}, pages 527--540, 2017.
+\newblock \doi{10.1145/3035918.3064019}.
+
+\bibitem{zhu2024statqa}
+Yizhang Zhu, Shiyin Du, Boyan Li, Yuyu Luo, and Nan Tang.
+\newblock {Are large language models good statisticians?}
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~37, pages 62697--62731, 2024.
 
 \end{thebibliography}

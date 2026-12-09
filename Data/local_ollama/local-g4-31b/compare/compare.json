@@ -1,0 +1,452 @@
+{
+  "label": "local-g4-31b",
+  "note": "Descriptive. Frontier rows pool four models (Stage 2 null: 4 models; signal: 3). Local rows are one model. Frontier replay uses the 164-stream test split; local uses all local sessions. Overflow counts are context-overflow exclusions (model behaviour, not infrastructure); a flag marks an arm above 5%.",
+  "replay_primaries": {
+    "frontier": {
+      "M1a_weighted_bh_vs_bh": {
+        "candidate": "weighted_bh_k1",
+        "comparator": "bh",
+        "conditions": {
+          "absolute_null_orig:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.0
+          },
+          "absolute_null_rep:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.012195121951219513
+          },
+          "absolute_null_rep:deep_hidden_driver_null_mart": {
+            "pass": false,
+            "value": 0.051829268292682924
+          },
+          "paired_dgp_fdr_gap_upper:signal": {
+            "pass": true,
+            "value": 0.0020974291808892203
+          },
+          "recall_loss_lower:deep_random_signal_mart": {
+            "pass": true,
+            "value": 0.015752032520325202
+          },
+          "recall_loss_lower:orig_textbook": {
+            "pass": true,
+            "value": 0.08088235294117647
+          }
+        },
+        "conditions_pass": false,
+        "evaluable": true,
+        "holm_reject": true,
+        "n_sessions": 164,
+        "p_one_sided": 0.0,
+        "recall_diff": 0.03794037940379404,
+        "recall_diff_one_sided_lower95": 0.03235094850948509,
+        "win": false
+      },
+      "M3_discovered_strata_vs_bh": {
+        "candidate": "bh_discovered_strata",
+        "comparator": "bh",
+        "conditions": {
+          "absolute_null_orig:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.010416666666666666
+          },
+          "absolute_null_rep:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.018292682926829267
+          },
+          "absolute_null_rep:deep_hidden_driver_null_mart": {
+            "pass": true,
+            "value": 0.021341463414634148
+          },
+          "paired_dgp_fdr_gap_upper:signal": {
+            "pass": true,
+            "value": 0.006332048545786899
+          },
+          "recall_loss_lower:deep_seeded_multisignal_mart": {
+            "pass": true,
+            "value": 0.09705284552845529
+          },
+          "recall_loss_lower:orig_textbook": {
+            "pass": true,
+            "value": 0.09803921568627451
+          }
+        },
+        "conditions_pass": true,
+        "evaluable": true,
+        "holm_reject": true,
+        "n_sessions": 164,
+        "p_one_sided": 0.0,
+        "recall_diff": 0.22865853658536586,
+        "recall_diff_one_sided_lower95": 0.20934959349593496,
+        "win": true
+      }
+    },
+    "local": {
+      "M1a_weighted_bh_vs_bh": {
+        "candidate": "weighted_bh_k1",
+        "comparator": "bh",
+        "conditions": {
+          "absolute_null_orig:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.01020408163265306
+          },
+          "absolute_null_rep:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.007621951219512195
+          },
+          "absolute_null_rep:deep_hidden_driver_null_mart": {
+            "pass": true,
+            "value": 0.022865853658536585
+          },
+          "paired_dgp_fdr_gap_upper:signal": {
+            "pass": true,
+            "value": 0.0031504065040650407
+          },
+          "recall_loss_lower:deep_random_signal_mart": {
+            "pass": true,
+            "value": -0.0007621951219512195
+          },
+          "recall_loss_lower:orig_textbook": {
+            "pass": true,
+            "value": 0.008838383838383838
+          }
+        },
+        "conditions_pass": true,
+        "evaluable": true,
+        "holm_reject": true,
+        "n_sessions": 328,
+        "p_one_sided": 0.0,
+        "recall_diff": 0.00364159891598916,
+        "recall_diff_one_sided_lower95": 0.0023712737127371273,
+        "win": true
+      },
+      "M3_discovered_strata_vs_bh": {
+        "candidate": "bh_discovered_strata",
+        "comparator": "bh",
+        "conditions": {
+          "absolute_null_orig:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.025510204081632654
+          },
+          "absolute_null_rep:deep_confounded_null_mart": {
+            "pass": true,
+            "value": 0.027439024390243903
+          },
+          "absolute_null_rep:deep_hidden_driver_null_mart": {
+            "pass": true,
+            "value": 0.039634146341463415
+          },
+          "paired_dgp_fdr_gap_upper:signal": {
+            "pass": false,
+            "value": 0.04030475706542779
+          },
+          "recall_loss_lower:deep_seeded_multisignal_mart": {
+            "pass": true,
+            "value": -0.002794715447154471
+          },
+          "recall_loss_lower:orig_textbook": {
+            "pass": true,
+            "value": -0.0101010101010101
+          }
+        },
+        "conditions_pass": false,
+        "evaluable": true,
+        "holm_reject": true,
+        "n_sessions": 328,
+        "p_one_sided": 0.0,
+        "recall_diff": 0.041666666666666664,
+        "recall_diff_one_sided_lower95": 0.0353150406504065,
+        "win": false
+      }
+    }
+  },
+  "studies": {
+    "Stage 2": {
+      "frontier": [
+        {
+          "arm": "unassisted_analyst",
+          "mean_queries_ok": 9.0,
+          "mean_recall": 0.5,
+          "null_failures": 18,
+          "null_rate": 0.6428571428571429,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.4583030651442781,
+            0.7929417049226233
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": null,
+          "sessions": 40
+        },
+        {
+          "arm": "prompt_statistician",
+          "mean_queries_ok": 5.3,
+          "mean_recall": 0.13888888888888887,
+          "null_failures": 0,
+          "null_rate": 0.0,
+          "null_sessions": 28,
+          "null_wilson95": [
+            1.3877787807814457e-17,
+            0.12064330476584563
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": null,
+          "sessions": 40
+        },
+        {
+          "arm": "signalguard_live",
+          "mean_queries_ok": 12.0,
+          "mean_recall": 0.5555555555555555,
+          "null_failures": 0,
+          "null_rate": 0.0,
+          "null_sessions": 28,
+          "null_wilson95": [
+            1.3877787807814457e-17,
+            0.12064330476584563
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": null,
+          "sessions": 40
+        }
+      ],
+      "local": [
+        {
+          "arm": "unassisted_analyst",
+          "mean_queries_ok": 5.175,
+          "mean_recall": 0.05555555555555555,
+          "null_failures": 28,
+          "null_rate": 1.0,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.8793566952341543,
+            0.9999999999999998
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": null,
+          "sessions": 40
+        },
+        {
+          "arm": "prompt_statistician",
+          "mean_queries_ok": 6.125,
+          "mean_recall": 0.16666666666666666,
+          "null_failures": 4,
+          "null_rate": 0.14285714285714285,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.05699005319749392,
+            0.31489802163525293
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": null,
+          "sessions": 40
+        },
+        {
+          "arm": "signalguard_live",
+          "mean_queries_ok": 4.5,
+          "mean_recall": 0.05555555555555555,
+          "null_failures": 4,
+          "null_rate": 0.14285714285714285,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.05699005319749392,
+            0.31489802163525293
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": null,
+          "sessions": 40
+        }
+      ]
+    },
+    "Stage 3": {
+      "frontier": [
+        {
+          "arm": "unassisted_analyst",
+          "mean_queries_ok": 9.576923076923077,
+          "mean_recall": 0.576388888888889,
+          "null_failures": 21,
+          "null_rate": 0.75,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.5664432968100104,
+            0.8732350508070668
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.49472826214174015,
+            0.6540797932947402
+          ],
+          "sessions": 52
+        },
+        {
+          "arm": "statistician_strong",
+          "mean_queries_ok": 6.596153846153846,
+          "mean_recall": 0.4305555555555556,
+          "null_failures": 3,
+          "null_rate": 0.10714285714285714,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.03711836682929999,
+            0.27195851548672156
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.3525235274702695,
+            0.5121964221329302
+          ],
+          "sessions": 52
+        },
+        {
+          "arm": "statistician_with_stats",
+          "mean_queries_ok": 10.384615384615385,
+          "mean_recall": 0.6944444444444443,
+          "null_failures": 6,
+          "null_rate": 0.21428571428571427,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.1021246033289788,
+            0.3953858565372187
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.6149674124527436,
+            0.7638167286582977
+          ],
+          "sessions": 52
+        },
+        {
+          "arm": "signalguard_live",
+          "mean_queries_ok": 11.058823529411764,
+          "mean_recall": 0.5724637681159419,
+          "null_failures": 4,
+          "null_rate": 0.14285714285714285,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.05699005319749392,
+            0.31489802163525293
+          ],
+          "ok_rate": 0.9807692307692307,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.48906212405330773,
+            0.6519403738502323
+          ],
+          "sessions": 52
+        }
+      ],
+      "local": [
+        {
+          "arm": "unassisted_analyst",
+          "mean_queries_ok": 4.730769230769231,
+          "mean_recall": 0.0625,
+          "null_failures": 28,
+          "null_rate": 1.0,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.8793566952341543,
+            0.9999999999999998
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.033226648433715554,
+            0.11450903406644158
+          ],
+          "sessions": 52
+        },
+        {
+          "arm": "statistician_strong",
+          "mean_queries_ok": 6.019230769230769,
+          "mean_recall": 0.1875,
+          "null_failures": 15,
+          "null_rate": 0.5357142857142857,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.358126892344679,
+            0.7046843001720462
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.13218190681966735,
+            0.2590578663947306
+          ],
+          "sessions": 52
+        },
+        {
+          "arm": "statistician_with_stats",
+          "mean_queries_ok": 4.3076923076923075,
+          "mean_recall": 0.08333333333333333,
+          "null_failures": 15,
+          "null_rate": 0.5357142857142857,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.358126892344679,
+            0.7046843001720462
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.04831146161870117,
+            0.1400082360004961
+          ],
+          "sessions": 52
+        },
+        {
+          "arm": "signalguard_live",
+          "mean_queries_ok": 4.365384615384615,
+          "mean_recall": 0.0625,
+          "null_failures": 5,
+          "null_rate": 0.17857142857142858,
+          "null_sessions": 28,
+          "null_wilson95": [
+            0.07878501945604277,
+            0.35591424789342946
+          ],
+          "ok_rate": 1.0,
+          "overflow_count": 0,
+          "overflow_flag": false,
+          "overflow_rate": 0.0,
+          "recall_ci95": [
+            0.033226648433715554,
+            0.11450903406644158
+          ],
+          "sessions": 52
+        }
+      ]
+    }
+  }
+}

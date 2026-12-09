@@ -1,6 +1,0 @@
-{
-  "label": "local-q35-9b",
-  "num_ctx": 49152,
-  "size_class": "small",
-  "tag": "qwen3.5:9b-q8_0"
-}

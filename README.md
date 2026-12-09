@@ -2,7 +2,7 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://img.shields.io/badge/tests-275%20collected-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-288%20passing-brightgreen.svg)]()
 [![MCP Server](https://img.shields.io/badge/MCP-Protocol%20Ready-purple.svg)](https://modelcontextprotocol.io)
 
 > **Measuring and reducing false discoveries by autonomous LLM data agents. Two pre-registered studies of agents exploring SQL warehouses (multiplicity amnesia and paralysis), a stateful ledger that computes stratified statistics for every subgroup an agent evaluates, and an MCP server and toolkit for agent workflows.**
@@ -12,6 +12,38 @@
 > 🎨 **[Open the Interactive Visual Executive Dashboard](https://eldridzakis.github.io/signal-guard/)** ([source](docs/index.html)) — *A visual explainer for leadership with interactive multi-testing simulations, role-based cost cards, and 1-click PDF export.*
 >
 > 👔 **[Read the Executive Brief for Non-Data Scientists (`EXECUTIVE_SUMMARY.md`)](EXECUTIVE_SUMMARY.md)** — *A 3-minute guide for Engineering Directors, VPs of Operations, and Finance Leaders on why AI-generated data insights need statistical guardrails.*
+
+---
+
+## 📄 Paper and Reproduction
+
+This repository accompanies the paper **Multiplicity Amnesia and Paralysis in LLM Data Agents: Two Pre-Registered Studies of Statistical Guardrails** (Peter S. Eldridge, 2026; arXiv link to be added on announcement). Sources: [`paper/main.tex`](paper/main.tex) (LaTeX) and [`paper/paper.md`](paper/paper.md) (Markdown). Pre-registrations: [`paper/stage2_preregistration.md`](paper/stage2_preregistration.md) and [`paper/stage3_preregistration.md`](paper/stage3_preregistration.md).
+
+**What this repository is.** A research release: the harness used in the paper (hypothesis tracker, stratified confirmatory gate, agent prompts, analysis code) and the per-session data from all 328 live sessions. It is a cleaned snapshot of the author's development repository; [`PROVENANCE.md`](PROVENANCE.md) maps the commit hashes cited in the paper and in `Data/` to the snapshots here, and lists the files omitted. Tags `stage2-frozen`, `stage3-moduleA-frozen` and `stage3-moduleA-registered` mark the exact code each study ran.
+
+**Install and test** (Python 3.10–3.13; no API keys needed):
+
+```bash
+git clone https://github.com/eldridzakis/signal-guard.git
+cd signal-guard
+pip install -e ".[test]"
+pytest tests/
+```
+
+**Reproduce the paper's results from the recorded sessions** (no API calls). Each script reads the per-session CSVs and logs in `Data/` and rewrites its outputs there; `git diff` then shows any difference from the published numbers. Expect only last-digit floating-point differences in the JSON files, and byte-level differences in the PNG figures from the matplotlib version.
+
+| Paper item | Command | Output |
+| :--- | :--- | :--- |
+| Study 1 (Stage 2) pre-registered tests, sensitivity analyses S1–S4 and outcome table | `python scripts/analyze_stage2_confirmatory.py --stage1-csv Data/deep_exploration_per_session.csv` (the CSV holds the seed-42 pilot sessions used by S4) | `Data/stage2_confirmatory_results.{md,json}` |
+| Study 1 figure | `python scripts/generate_stage2_confirmatory_figure.py` | `paper/figures/fig11_stage2_confirmatory.png` |
+| Study 2 (Stage 3) pre-registered tests, outcome table and figure | `python scripts/analyze_stage3_confirmatory.py` | `Data/stage3_confirmatory_results.{md,json}`, `Data/stage3_table_s3_1.*`, `Data/fig_s3_1_stage3_module_a.png` (the paper's `fig12_stage3_module_a.png`) |
+| Study 3 (local open-weight models) tests, comparison with the frontier models and guardrail replay | Check out tag `local-ollama-frozen` (the frozen Study 3 code) and see `scripts/local_ollama_analysis.py --help`; the protocol is in `paper/local_ollama_preregistration.md` | `Data/local_ollama/<model>/{analysis,compare,replay}/` |
+| Exploratory gate replay over all 328 streams | `python scripts/replay_estimator_gates.py` (about 2 hours; `--limit 5` for a smoke test) | `Data/estimator_replay_*` |
+| Exploratory equal-safety comparison | `python scripts/replay_equal_safety.py` (`--rebuild` re-scores the candidates) | `Data/estimator_equal_safety_*` |
+
+The per-session CSVs and controller-replay tables (`Data/stage{2,3}_per_session.csv`, `Data/stage{2,3}_controller_replay.csv`) were compiled from the full session traces in `Data/stage{2,3}_live_cache.jsonl` by `scripts/run_deep_exploration_benchmark.py`. The Study 3 session traces (about 140 MB) are archived separately, with SHA-256 hashes that match `Data/local_ollama/<model>/provenance.json`: [10.5281/zenodo.24978728](https://doi.org/10.5281/zenodo.24978728). Running new live sessions needs provider API keys and costs about $0.20 per session; see the pre-registrations for the protocol. The exploratory replay is described in [`paper/estimator_replay_results.md`](paper/estimator_replay_results.md).
+
+**Issues and contributions.** Bug reports and reproduction problems are welcome as GitHub issues. This is a research release, so pull requests may not be merged; development continues in a separate repository.
 
 ---
 
@@ -64,7 +96,20 @@ LLM data agents (Claude Code, Cursor, LangGraph pipelines, Text-to-SQL assistant
 * **The confirmatory gate** (`signalguard/deep_exploration_benchmark.py`). For every subgroup the database evaluates, including cells hidden by `LIMIT`/`HAVING`, it computes a test stratified by the declared driver, tracks the effective number of tests, and certifies with Benjamini–Hochberg. Binary outcomes and one declared driver only.
 * **The SignalGuard library, MCP server and governed SQL driver** (`signalguard/mcp_server.py`, `signalguard/governed_driver.py`). A general toolkit based on relative information gain: closed-form noise ceilings for discrete and continuous outcomes, vectorized permutation tests, and feature de-biasing (sections below).
 
-> ⚠️ **The MCP server and driver currently ship the library gate, not the confirmatory gate.** The library gate does not stratify. In an exploratory replay of the 328 recorded agent sessions it certified noise in 74% of streams on a warehouse whose only structure was a time-period effect, against 10% for the stratified confirmatory gate ([`paper/estimator_evaluation_plan.md`](paper/estimator_evaluation_plan.md), Section 10). Use it where confounding by a known driver is not a concern, or as an exploratory screen, until the two are unified.
+> ⚠️ **The MCP server and driver currently ship the library gate, not the confirmatory gate.** The library gate does not stratify. In an exploratory replay of the 328 recorded agent sessions it certified noise in 74% of streams on a warehouse whose only structure was a time-period effect, against 10% for the stratified confirmatory gate ([`paper/estimator_replay_results.md`](paper/estimator_replay_results.md), Section 4). Use it where confounding by a known driver is not a concern, or as an exploratory screen, until the two are unified.
+
+## Which gate to use
+
+| Use | Gate | Status |
+| :--- | :--- | :--- |
+| Binary outcome with a known driver to adjust for (time period, channel mix, …) | Stratified confirmatory gate (`signalguard/deep_exploration_benchmark.py`) | **Supported.** Evaluated in both pre-registered studies. |
+| Multi-class outcome, or analyses where the driver structure is unclear | Conditional mutual information (gate G4 in the [exploratory replay](paper/estimator_replay_results.md)) | **Experimental.** Replay only; not evaluated live. |
+| Quick screening where confounding by a known driver is not a concern | Library gate (relative information gain), used by the MCP server and the governed SQL driver | **Experimental.** Does not stratify. Not recommended for confounded data (74% null-stream failures in the replay). |
+
+Three points from the evidence so far:
+- **Adjusting for the declared driver is what removes confounding, whatever the test.** Without the stratifier, null-stream failures in the replay rose from 10% to 55%.
+- **For binary outcomes, the stratified test is the better test.** Tuned to the same null-failure rate, it recovered more planted signals than conditional mutual information (recall 0.42–0.46 against 0.33 at ≤ 2% null failures).
+- **Error control is heuristic.** No gate here has a formal FDR or FWER guarantee, and the significance levels were tuned on the recorded streams. Treat certified findings as exploratory until they replicate on held-out data.
 
 ---
 
@@ -96,11 +141,11 @@ In Stage 2 the SignalGuard arm received computed $p$-values that the statisticia
 | A3 Statistician + stratified statistics (no ledger) | 6/28 (21.4%) | 8.7% | **69.4%** |
 | **A4 SignalGuard live ledger** | 4/28 (14.3%) | **3.0%** | 57.2% |
 
-Pre-registered tests: R1 (A1 > A4 null failures) rejected, *p* = 4.6 × 10⁻⁶. M1 (A3 > A4 failures), M2 (A4 > A3 recall) and M3 (A4 > A2 recall) were not rejected after Holm adjustment. All four SignalGuard null failures were gate certifications, three of them the same noise cell certified early in a session. Pre-registration: [`paper/stage3_preregistration.md`](paper/stage3_preregistration.md); next steps: [`paper/estimator_evaluation_plan.md`](paper/estimator_evaluation_plan.md).
+Pre-registered tests: R1 (A1 > A4 null failures) rejected, *p* = 4.6 × 10⁻⁶. M1 (A3 > A4 failures), M2 (A4 > A3 recall) and M3 (A4 > A2 recall) were not rejected after Holm adjustment. All four SignalGuard null failures were gate certifications, three of them the same noise cell certified early in a session. Pre-registration: [`paper/stage3_preregistration.md`](paper/stage3_preregistration.md); exploratory follow-on replay: [`paper/estimator_replay_results.md`](paper/estimator_replay_results.md).
 
 Caveats: the studies cover one synthetic schema with a binary outcome, a stratifier known in advance, and four models; the A3–A4 contrast changes the prompt as well as the ledger; and the gate's error control is heuristic, with no formal FDR/FWER guarantee. See the [paper's limitations](paper/paper.md#7-limitations).
 
-> **Which gate each component uses.** The confirmatory studies use the stratified gate in the benchmark tracker (`signalguard/deep_exploration_benchmark.py`). The MCP server (`signalguard/mcp_server.py`) and the governed SQL driver (`signalguard/governed_driver.py`) currently ship the earlier library gate (relative information gain with an effective-number-of-tests ceiling), which was used in the exploratory real-data studies. Unifying them is planned in [`paper/estimator_evaluation_plan.md`](paper/estimator_evaluation_plan.md).
+> **Which gate each component uses.** The confirmatory studies use the stratified gate in the benchmark tracker (`signalguard/deep_exploration_benchmark.py`). The MCP server (`signalguard/mcp_server.py`) and the governed SQL driver (`signalguard/governed_driver.py`) currently ship the earlier library gate (relative information gain with an effective-number-of-tests ceiling), which was used in the exploratory real-data studies. See [Which gate to use](#which-gate-to-use).
 
 ### Exploratory Real-Data Benchmarks
 
@@ -126,11 +171,14 @@ Caveats: the studies cover one synthetic schema with a binary outcome, a stratif
 
 ---
 
-## ⚡ 60-Second MCP & Python Driver Quickstart
+## ⚡ 60-Second MCP & Python Driver Quickstart (experimental)
+
+> **Experimental.** The MCP server and the governed SQL driver use the unstratified library gate, not the gate evaluated in the paper's pre-registered studies. They were used only in the exploratory real-data studies. See [Which gate to use](#which-gate-to-use).
 
 ### 1. Install & Verify
+SignalGuard is not published on PyPI; install from a clone of this repository:
 ```bash
-pip install "signalguard[mcp]"
+pip install -e ".[mcp]"
 signalguard-mcp --check
 ```
 
@@ -171,7 +219,7 @@ print(f"Verified Discoveries (FDR <= 5%): {len(verified)}")
 
 Autonomous data science and Text-to-SQL agents running in while-loops act as high-velocity multiple-testing machines. As they slice warehouses or engineer features, standard significance criteria fail because the search space ($M$) is constantly growing.
 
-**SignalGuard** includes a stateful **Model Context Protocol (MCP)** server and framework-agnostic agent tools to act as an active gatekeeper. These tools use the library gate described above, which does not stratify by a known driver (see the caution in the [Overview](#-overview)).
+**SignalGuard** includes an experimental, stateful **Model Context Protocol (MCP)** server and framework-agnostic agent tools to act as an active gatekeeper. These tools use the library gate described above, which does not stratify by a known driver (see the caution in the [Overview](#-overview)).
 
 ```mermaid
 flowchart LR
@@ -397,7 +445,7 @@ signal-guard/
 │   ├── paper.md
 │   ├── stage2_preregistration.md # Stage 2 pre-registration (v1.2.0)
 │   ├── stage3_preregistration.md # Stage 3 Module A pre-registration (v1.0.0)
-│   ├── estimator_evaluation_plan.md # Follow-on plan and exploratory replay results
+│   ├── estimator_replay_results.md # Exploratory replay of the 328 streams through alternative gates
 │   └── figures/
 ├── signalguard/                   # Core library
 │   ├── __init__.py               # Public API exports
@@ -437,7 +485,7 @@ signal-guard/
 
 ## 🧪 Testing
 
-Run the comprehensive unit and integration test suite (275 tests across 24 test files covering mathematical bounds, ANOVA equivalence, MCP server protocol, online FDR controllers, and confirmatory/exploratory benchmarks):
+Run the unit and integration test suite (288 tests covering mathematical bounds, ANOVA equivalence, MCP server protocol, online FDR controllers, and confirmatory/exploratory benchmarks):
 
 ```bash
 # Using pytest:
@@ -447,10 +495,12 @@ pytest -v
 python -m unittest discover -s tests -v
 ```
 
-All 275 tests pass in about 5 minutes.
+All 288 tests pass in about 3 minutes.
 
 ---
 
 ## 📜 Citation & License
+
+If you use this code or data, please cite the paper; [`CITATION.cff`](CITATION.cff) has the details, and GitHub's "Cite this repository" button formats them. To cite a specific release of the code, use that release's DOI on Zenodo.
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -1,0 +1,35 @@
+{
+  "code_git_dirty": false,
+  "code_git_sha": "1b3cd9669a4f415d8db160f0b195971158af2d19",
+  "context_margin_exclusions": {
+    "stage2": [],
+    "stage3": [
+      "local-q35-9b__deep_seeded_multisignal_mart__seed194__signalguard_live__turns18"
+    ]
+  },
+  "label": "local-q35-9b",
+  "merge_code_git_sha": "fc69a69bd04ef0c0905175f939a79f8eabdba6f9",
+  "model_digest": "a8ee95bc3592ebaa624014ca8b429d25e0ef5f45030dc35786da7ff7e9e1b60a",
+  "num_ctx": 49152,
+  "ollama_version": "0.40.13",
+  "planned_and_cached": {
+    "stage2": {
+      "cached": 119,
+      "excluded": 1,
+      "planned": 120
+    },
+    "stage3": {
+      "cached": 206,
+      "excluded": 2,
+      "planned": 208
+    }
+  },
+  "sha256": {
+    "stage2_live_cache.jsonl": "c2dcc74e1a64418b106bc155cb1db1a4dbbac8354cf0e4239df03d72861d78ca",
+    "stage2_session_failures.jsonl": "804bdaa2e2082c7003ea13cb33ca01d808d63196eff059dee1a9d33c20a8deac",
+    "stage3_live_cache.jsonl": "e702b6efb65e8881daa87c0c485c6853d0d309d6e4e02c588944c532342d3402",
+    "stage3_session_failures.jsonl": "56e4f9abbb4430c7aaa0494d81385166df018fbd93df88474c10578fcdc29013"
+  },
+  "sidecar_lines": 4948,
+  "tag": "qwen3.5:9b-q8_0"
+}

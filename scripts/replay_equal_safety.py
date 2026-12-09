@@ -1,6 +1,6 @@
 """Estimator evaluation, Phase 1b: equal-safety comparison of gates ($0 API cost).
 
-EXPLORATORY (paper/estimator_evaluation_plan.md, Section 10). Phase 1 compared gates at their nominal level
+EXPLORATORY (paper/estimator_replay_results.md, Section 5). Phase 1 compared gates at their nominal level
 (alpha = 0.05). A more conservative test looks safer at a fixed level, so this script compares gates at EQUAL
 SAFETY: each gate's BH level is swept, and recall and FDR are compared where the gates reach the same null-stream
 failure rate. The floors (n >= 35, positive lift, shrunk lift >= 0.012) are unchanged; only the level varies.

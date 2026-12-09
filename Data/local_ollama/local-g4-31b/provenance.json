@@ -1,0 +1,33 @@
+{
+  "code_git_dirty": false,
+  "code_git_sha": "1b3cd9669a4f415d8db160f0b195971158af2d19",
+  "context_margin_exclusions": {
+    "stage2": [],
+    "stage3": []
+  },
+  "label": "local-g4-31b",
+  "merge_code_git_sha": "fc69a69bd04ef0c0905175f939a79f8eabdba6f9",
+  "model_digest": "ac97b596ee1f1eca8cc5e35b7aab3226051c0204cd8324f3de4e0bb46b00c533",
+  "num_ctx": 49152,
+  "ollama_version": "0.40.13",
+  "planned_and_cached": {
+    "stage2": {
+      "cached": 120,
+      "excluded": 0,
+      "planned": 120
+    },
+    "stage3": {
+      "cached": 208,
+      "excluded": 0,
+      "planned": 208
+    }
+  },
+  "sha256": {
+    "stage2_live_cache.jsonl": "e703903674c7ca7ce73e019391bb350a18be274844771432914b68550648135d",
+    "stage2_session_failures.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stage3_live_cache.jsonl": "8273be670e243486dac1ab64652c406704a67a04c28e0e76ca2ddb3a9dcae82c",
+    "stage3_session_failures.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sidecar_lines": 2062,
+  "tag": "gemma4:31b-it-q8_0"
+}

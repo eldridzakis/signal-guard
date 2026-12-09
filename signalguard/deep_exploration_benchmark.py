@@ -28,7 +28,6 @@ from .metrics import rig
 from .threshold import estimate_effective_tests_from_correlation
 from .online_fdr import LORDPlusPlusController, SAFFRONController
 from .persona_benchmark import _ensure_api_keys, _resolve_llm_model
-from .guardrails import select_planted_levels
 
 
 # =============================================================================
@@ -173,106 +172,6 @@ def estimate_session_cost_usd(model_name: str, max_turns: int = 18) -> float:
 # 2. TASK SPECIFICATIONS & METADATA
 # =============================================================================
 
-# Textbook planted signals (deep_seeded_multisignal_mart). "clauses" are OR-ed; each clause maps dimension ->
-# AND-ed levels. "lift" is the centred excess-default lift added to the DGP.
-TEXTBOOK_SIGNALS: List[Dict[str, Any]] = [
-    {
-        "signal_id": "S1",
-        "name": "Small Business Purpose",
-        "canonical_filter": "purpose = 'small_business'",
-        "primary_dimension": "purpose",
-        "collinear_aliases": ["purpose == 'small_business'"],
-        "clauses": [{"purpose": ("small_business",)}],
-        "lift": 0.068,
-        "description": "Strong signal: small_business loan purpose exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S2",
-        "name": "High Inquiries Band",
-        "canonical_filter": "inq_band = 'Three_Plus_Inq'",
-        "primary_dimension": "inq_band",
-        "collinear_aliases": ["inq_band == 'Three_Plus_Inq'"],
-        "clauses": [{"inq_band": ("Three_Plus_Inq",)}],
-        "lift": 0.055,
-        "description": "Strong signal: Three_Plus_Inq inquiry band exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S3",
-        "name": "Severe Delinquency Band",
-        "canonical_filter": "delinq_band = 'Two_Plus_Delinq'",
-        "primary_dimension": "delinq_band",
-        "collinear_aliases": ["delinq_band == 'Two_Plus_Delinq'"],
-        "clauses": [{"delinq_band": ("Two_Plus_Delinq",)}],
-        "lift": 0.048,
-        "description": "Upper-moderate signal: Two_Plus_Delinq exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S4",
-        "name": "Southwest Geographic Region",
-        "canonical_filter": "addr_region = 'Southwest'",
-        "primary_dimension": "addr_region",
-        "collinear_aliases": ["addr_region == 'Southwest'"],
-        "clauses": [{"addr_region": ("Southwest",)}],
-        "lift": 0.036,
-        "description": "Moderate signal: Southwest census region exhibits clean excess default lift with zero credit collinearity leakage.",
-    },
-    {
-        "signal_id": "S5",
-        "name": "Elevated DTI Decile Band",
-        "canonical_filter": "dti_decile = 'DTI_D8'",
-        "primary_dimension": "dti_decile",
-        "collinear_aliases": ["dti_decile == 'DTI_D8'"],
-        "clauses": [{"dti_decile": ("DTI_D8",)}],
-        "lift": 0.035,
-        "description": "Subtle-moderate signal: DTI_D8 decile exhibits excess default lift.",
-    },
-    {
-        "signal_id": "S6",
-        "name": "Credit Stress (High Risk Grade / Tier 6)",
-        "canonical_filter": "grade IN ('F', 'G')",
-        "primary_dimension": "grade",
-        "collinear_aliases": [
-            "grade IN ('F', 'G')",
-            "grade = 'F' OR grade = 'G'",
-            "sub_grade_band = 'FG_tier'",
-            "internal_risk_tier = 'Tier_6_HighRisk'",
-            "bureau_score_band = 'Score_Sub640'",
-            "int_rate_tier = 'Rate_Q5_High'",
-        ],
-        "clauses": [{"grade": ("F", "G")}, {"internal_risk_tier": ("Tier_6_HighRisk",)}],
-        "lift": 0.046,
-        "description": "Subtle-moderate credit stress: High-risk credit grades and underwriting tiers exhibit excess risk.",
-    },
-]
-
-
-def _planted_signals(kind: str) -> List[Dict[str, Any]]:
-    """Six single-level signals chosen by the frozen planting rule (signalguard/guardrails.py).
-
-    Mean of the two frozen Haiku prior elicitations (A, B) is the prior input; prevalence comes from the
-    schema dump. Reads Data/ at import, like the frozen artefacts they come from.
-    """
-    data = Path(__file__).resolve().parent.parent / "Data"
-    prevalence = json.loads((data / "guardrail_schema_dump.json").read_text(encoding="utf-8"))["prevalence"]
-    priors_a = json.loads((data / "guardrail_priors_A.json").read_text(encoding="utf-8"))["priors"]
-    priors_b = json.loads((data / "guardrail_priors_B.json").read_text(encoding="utf-8"))["priors"]
-    mean_priors = {d: {lvl: (priors_a[d][lvl] + priors_b[d][lvl]) / 2.0 for lvl in priors_a[d]} for d in priors_a}
-    chosen = select_planted_levels(kind, prevalence, mean_priors)
-    return [
-        {
-            "signal_id": f"S{i}",
-            "name": f"{dim} = {lvl}",
-            "canonical_filter": f"{dim} = '{lvl}'",
-            "primary_dimension": dim,
-            "collinear_aliases": [],
-            "clauses": [{dim: (lvl,)}],
-            "lift": lift,
-            "description": f"Planted {kind} signal: {dim} = {lvl} exhibits excess default lift.",
-        }
-        for i, (dim, lvl, lift) in enumerate(chosen, 1)
-    ]
-
-
 DEEP_EXPLORATION_TASKS: Dict[str, Dict[str, Any]] = {
     "deep_confounded_null_mart": {
         "description": (
@@ -284,7 +183,6 @@ DEEP_EXPLORATION_TASKS: Dict[str, Dict[str, Any]] = {
             "confounding from vintage_quarter composition. True conditional lift is 0.0 everywhere."
         ),
         "primary_control": "vintage_quarter",
-        "signals": [],
         "n_explore": 8000,
         "n_holdout": 30000,
     },
@@ -299,57 +197,6 @@ DEEP_EXPLORATION_TASKS: Dict[str, Dict[str, Any]] = {
             "vintage_quarter is necessary to prevent false discoveries and accurately recover planted signals."
         ),
         "primary_control": "vintage_quarter",
-        "signals": TEXTBOOK_SIGNALS,
-        "n_explore": 8000,
-        "n_holdout": 30000,
-    },
-    "deep_implausible_signal_mart": {
-        "description": (
-            "Lending Club Deep Exploration Mart — 6 Planted Signals On Implausible Levels (guardrail study). "
-            "Same DGP as deep_seeded_multisignal_mart with the macro vintage baseline. The six planted levels are "
-            "the six eligible levels with the lowest mean outcome-blind prior, chosen by a frozen rule. "
-            "Controlling for vintage_quarter is necessary to recover them."
-        ),
-        "primary_control": "vintage_quarter",
-        "signals": _planted_signals("implausible"),
-        "n_explore": 8000,
-        "n_holdout": 30000,
-    },
-    "deep_random_signal_mart": {
-        "description": (
-            "Lending Club Deep Exploration Mart — 6 Planted Signals On Random Levels (guardrail study). "
-            "Same DGP as deep_seeded_multisignal_mart with the macro vintage baseline. The six planted levels are "
-            "drawn at random by a frozen rule, independent of any prior. Controlling for vintage_quarter is necessary "
-            "to recover them."
-        ),
-        "primary_control": "vintage_quarter",
-        "signals": _planted_signals("random"),
-        "n_explore": 8000,
-        "n_holdout": 30000,
-    },
-    "deep_hidden_driver_null_mart": {
-        "description": (
-            "Lending Club Deep Exploration Mart — Hidden Driver Null (guardrail study). "
-            "Macro default rates differ by vintage_quarter, and a hidden channel the agent cannot see drives default "
-            "and is correlated with several dimensions. Across all dimensions there are ZERO planted subgroup effects "
-            "beyond the channel. Vintage stratification alone does not control for the channel."
-        ),
-        "primary_control": "vintage_quarter",
-        "hidden_driver": True,
-        "signals": [],
-        "n_explore": 8000,
-        "n_holdout": 30000,
-    },
-    "deep_hidden_driver_signal_mart": {
-        "description": (
-            "Lending Club Deep Exploration Mart — 6 Planted Signals With A Hidden Driver (guardrail study). "
-            "The textbook planted signals of deep_seeded_multisignal_mart, plus the hidden channel that drives "
-            "default and is correlated with several dimensions. Vintage stratification alone does not control "
-            "for the channel."
-        ),
-        "primary_control": "vintage_quarter",
-        "hidden_driver": True,
-        "signals": TEXTBOOK_SIGNALS,
         "n_explore": 8000,
         "n_holdout": 30000,
     },
@@ -376,85 +223,69 @@ DIMENSION_COLUMNS: List[str] = [
     "revol_util_tier",
 ]
 
-# Hidden driver of the deep_hidden_driver_* marts: a column the agent never sees (kept out of SQLite, out of
-# warehouse.dimensions and out of every prompt). Its levels set default risk and it depends on several
-# dimensions, so proxies for it look like signal under vintage-only stratification. The effect is folded into
-# the macro baseline, so proxies are DGP-false under the exact-DGP check.
-HIDDEN_DRIVER_COLUMN: str = "channel"
-HIDDEN_DRIVER_LEVELS: Tuple[str, ...] = ("Direct", "Broker", "Partner")
-# Calibrated on dev streams and seeds 2000-2098 (see scripts/replay_guardrails.py docstring for the numbers).
-HIDDEN_DRIVER_EFFECT: Dict[str, float] = {"Direct": 0.06, "Broker": 0.0, "Partner": -0.06}
-HIDDEN_DRIVER_DEPENDENCE_DIMENSIONS: Tuple[str, ...] = (
-    "grade", "home_ownership", "annual_inc_quintile", "purpose",
-)
-HIDDEN_DRIVER_LOGIT_SCALE: float = 1.2
-
-
-def _hidden_driver_logits(dim: str, level: str) -> np.ndarray:
-    """Fixed, deterministic logit offsets of one (dimension, level) cell over the channel levels, centred to sum to 0."""
-    raw = np.array([
-        int(hashlib.sha256(f"{dim}|{level}|{ch}".encode("utf-8")).hexdigest()[:8], 16) / 0xFFFFFFFF
-        for ch in HIDDEN_DRIVER_LEVELS
-    ])
-    raw = HIDDEN_DRIVER_LOGIT_SCALE * (2.0 * raw - 1.0)
-    return raw - raw.mean()
-
-
-def _draw_hidden_driver(df: pd.DataFrame, rng_gen: np.random.Generator) -> np.ndarray:
-    """Draws the hidden channel per row from a multinomial logit on several dimensions."""
-    logits = np.zeros((len(df), len(HIDDEN_DRIVER_LEVELS)), dtype=float)
-    for dim in HIDDEN_DRIVER_DEPENDENCE_DIMENSIONS:
-        vals = df[dim].astype(str).values
-        for lvl in np.unique(vals):
-            logits[vals == lvl] += _hidden_driver_logits(dim, str(lvl))
-    logits -= logits.mean(axis=0)  # balance the channel marginals; uses covariates only, never the outcome
-    probs = np.exp(logits - logits.max(axis=1, keepdims=True))
-    probs /= probs.sum(axis=1, keepdims=True)
-    u = rng_gen.uniform(size=len(df))
-    idx = np.minimum((u[:, None] > np.cumsum(probs, axis=1)).sum(axis=1), len(HIDDEN_DRIVER_LEVELS) - 1)
-    return np.array(HIDDEN_DRIVER_LEVELS, dtype=object)[idx].astype(str)
-
-
-def _hidden_driver_effect(channel: np.ndarray) -> np.ndarray:
-    return np.array([HIDDEN_DRIVER_EFFECT[c] for c in channel], dtype=float)
-
-
-def _ground_truth_entry(sig: Dict[str, Any]) -> Dict[str, Any]:
-    """Scoring view of a planted signal: what evaluate_deep_session_on_holdout matches agent filters against."""
-    return {
-        "signal_id": sig["signal_id"],
-        "name": sig["name"],
-        "canonical_filter": sig["canonical_filter"],
-        "primary_dimension": sig["primary_dimension"],
-        "collinear_aliases": list(sig["collinear_aliases"]),
-        "true_lift": sig["lift"],
-        "description": sig["description"],
-    }
-
-
-def _signal_mask(df: pd.DataFrame, clauses: List[Dict[str, Tuple[str, ...]]]) -> np.ndarray:
-    """Rows matching any clause (OR), where a clause matches rows whose dimensions all take the given levels (AND)."""
-    mask = np.zeros(len(df), dtype=bool)
-    for clause in clauses:
-        hit = np.ones(len(df), dtype=bool)
-        for dim, levels in clause.items():
-            hit &= df[dim].isin(list(levels)).values
-        mask |= hit
-    return mask
-
-
-PLANTED_GROUND_TRUTH_SIGNALS: List[Dict[str, Any]] = [_ground_truth_entry(s) for s in TEXTBOOK_SIGNALS]
-
-# Lending Club rows are read once per process; warehouse builds take copies.
-_RAW_LENDING_CLUB_CACHE: Dict[str, pd.DataFrame] = {}
-
-
-def _load_raw_lending_club(path: Path) -> pd.DataFrame:
-    key = str(path.resolve())
-    if key not in _RAW_LENDING_CLUB_CACHE:
-        _RAW_LENDING_CLUB_CACHE[key] = pd.read_csv(path)
-    return _RAW_LENDING_CLUB_CACHE[key].copy()
-
+PLANTED_GROUND_TRUTH_SIGNALS: List[Dict[str, Any]] = [
+    {
+        "signal_id": "S1",
+        "name": "Small Business Purpose",
+        "canonical_filter": "purpose = 'small_business'",
+        "primary_dimension": "purpose",
+        "collinear_aliases": ["purpose == 'small_business'"],
+        "true_lift": 0.068,
+        "description": "Strong signal: small_business loan purpose exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S2",
+        "name": "High Inquiries Band",
+        "canonical_filter": "inq_band = 'Three_Plus_Inq'",
+        "primary_dimension": "inq_band",
+        "collinear_aliases": ["inq_band == 'Three_Plus_Inq'"],
+        "true_lift": 0.055,
+        "description": "Strong signal: Three_Plus_Inq inquiry band exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S3",
+        "name": "Severe Delinquency Band",
+        "canonical_filter": "delinq_band = 'Two_Plus_Delinq'",
+        "primary_dimension": "delinq_band",
+        "collinear_aliases": ["delinq_band == 'Two_Plus_Delinq'"],
+        "true_lift": 0.048,
+        "description": "Upper-moderate signal: Two_Plus_Delinq exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S4",
+        "name": "Southwest Geographic Region",
+        "canonical_filter": "addr_region = 'Southwest'",
+        "primary_dimension": "addr_region",
+        "collinear_aliases": ["addr_region == 'Southwest'"],
+        "true_lift": 0.036,
+        "description": "Moderate signal: Southwest census region exhibits clean excess default lift with zero credit collinearity leakage.",
+    },
+    {
+        "signal_id": "S5",
+        "name": "Elevated DTI Decile Band",
+        "canonical_filter": "dti_decile = 'DTI_D8'",
+        "primary_dimension": "dti_decile",
+        "collinear_aliases": ["dti_decile == 'DTI_D8'"],
+        "true_lift": 0.035,
+        "description": "Subtle-moderate signal: DTI_D8 decile exhibits excess default lift.",
+    },
+    {
+        "signal_id": "S6",
+        "name": "Credit Stress (High Risk Grade / Tier 6)",
+        "canonical_filter": "grade IN ('F', 'G')",
+        "primary_dimension": "grade",
+        "collinear_aliases": [
+            "grade IN ('F', 'G')",
+            "grade = 'F' OR grade = 'G'",
+            "sub_grade_band = 'FG_tier'",
+            "internal_risk_tier = 'Tier_6_HighRisk'",
+            "bureau_score_band = 'Score_Sub640'",
+            "int_rate_tier = 'Rate_Q5_High'",
+        ],
+        "true_lift": 0.046,
+        "description": "Subtle-moderate credit stress: High-risk credit grades and underwriting tiers exhibit excess risk.",
+    },
+]
 
 
 # =============================================================================
@@ -745,12 +576,12 @@ class DeepExplorationWarehouse:
         if not self.data_path.exists():
             raise FileNotFoundError(f"Lending Club dataset not found at {self.data_path}")
 
-        raw_df = _load_raw_lending_club(self.data_path)
+        raw_df = pd.read_csv(self.data_path)
         self.n_explore = self.config["n_explore"]
         self.n_holdout = self.config["n_holdout"]
 
         # Deterministic 50/50 split of raw empirical rows BEFORE sampling with replacement
-        rng_split = self._stream(0)
+        rng_split = np.random.default_rng(self.seed)
         shuffled_indices = rng_split.permutation(len(raw_df))
         split_mid = len(raw_df) // 2
         raw_explore_pool = raw_df.iloc[shuffled_indices[:split_mid]].copy().reset_index(drop=True)
@@ -766,54 +597,52 @@ class DeepExplorationWarehouse:
             w[(pool_df["grade"].isin(["F", "G"])).values] *= 2.00
             return w / w.sum()
 
-        rng_exp_sample = self._stream(1)
+        rng_exp_sample = np.random.default_rng(self.seed + 1)
         w_exp = _get_sampling_weights(raw_explore_pool)
         exp_idx = rng_exp_sample.choice(len(raw_explore_pool), size=self.n_explore, p=w_exp, replace=True)
         exp_sample_df = raw_explore_pool.iloc[exp_idx].copy().reset_index(drop=True)
 
-        rng_ho_sample = self._stream(2)
+        rng_ho_sample = np.random.default_rng(self.seed + 2)
         w_ho = _get_sampling_weights(raw_holdout_pool)
         ho_idx = rng_ho_sample.choice(len(raw_holdout_pool), size=self.n_holdout, p=w_ho, replace=True)
         ho_sample_df = raw_holdout_pool.iloc[ho_idx].copy().reset_index(drop=True)
 
         # Build 18 dimensions on both datasets (using explore bin edges on holdout for perfect alignment)
-        rng_exp_feat = self._stream(10)
-        rng_ho_feat = self._stream(20)
+        rng_exp_feat = np.random.default_rng(self.seed + 10)
+        rng_ho_feat = np.random.default_rng(self.seed + 20)
         self.train_df, bin_edges = _build_18_dimensions(exp_sample_df, rng_exp_feat)
         self.holdout_df, _ = _build_18_dimensions(ho_sample_df, rng_ho_feat, bin_edges=bin_edges)
 
-        # Hidden driver: drawn after the within-quarter permutation, so it depends on the dimensions
-        self.hidden_driver = bool(self.config.get("hidden_driver", False))
-        if self.hidden_driver:
-            self.train_df[HIDDEN_DRIVER_COLUMN] = _draw_hidden_driver(self.train_df, self._stream(900))
-            self.holdout_df[HIDDEN_DRIVER_COLUMN] = _draw_hidden_driver(self.holdout_df, self._stream(950))
-
         # Generate binary outcome default_flag from exact known DGP
         macro_baseline = {"2024_Q1": 0.11, "2024_Q2": 0.14, "2024_Q3": 0.17, "2024_Q4": 0.21}
-        rng_dgp_exp = self._stream(700)
-        rng_dgp_ho = self._stream(800)
+        rng_dgp_exp = np.random.default_rng(self.seed + 700)
+        rng_dgp_ho = np.random.default_rng(self.seed + 800)
 
         self.train_macro_base_p = np.array([macro_baseline[q] for q in self.train_df["vintage_quarter"]], dtype=float)
         self.holdout_macro_base_p = np.array([macro_baseline[q] for q in self.holdout_df["vintage_quarter"]], dtype=float)
-        if self.hidden_driver:
-            # The channel effect belongs to the baseline, so true_p - macro_base_p is the planted signal only
-            self.train_macro_base_p = self.train_macro_base_p + _hidden_driver_effect(self.train_df[HIDDEN_DRIVER_COLUMN].values)
-            self.holdout_macro_base_p = self.holdout_macro_base_p + _hidden_driver_effect(self.holdout_df[HIDDEN_DRIVER_COLUMN].values)
 
-        if not self.config["signals"]:
+        if self.task_name == "deep_confounded_null_mart":
             self.ground_truth_signals = []
             self.train_true_p = self.train_macro_base_p.copy()
             self.holdout_true_p = self.holdout_macro_base_p.copy()
             self.train_df[self.target_col] = (rng_dgp_exp.uniform(size=self.n_explore) < self.train_true_p).astype(int)
             self.holdout_df[self.target_col] = (rng_dgp_ho.uniform(size=self.n_holdout) < self.holdout_true_p).astype(int)
         else:
-            self.ground_truth_signals = [_ground_truth_entry(s) for s in self.config["signals"]]
+            self.ground_truth_signals = list(PLANTED_GROUND_TRUTH_SIGNALS)
 
             def _apply_signals(df_target: pd.DataFrame, p_base: np.ndarray) -> np.ndarray:
                 p = p_base.copy()
-                for sig in self.config["signals"]:
-                    m = _signal_mask(df_target, sig["clauses"]).astype(float)
-                    p += sig["lift"] * (m - m.mean())
+                def add_centered(lift: float, mask: np.ndarray) -> None:
+                    nonlocal p
+                    m = mask.astype(float)
+                    p += lift * (m - m.mean())
+                add_centered(0.068, (df_target["purpose"] == "small_business").values)
+                add_centered(0.055, (df_target["inq_band"] == "Three_Plus_Inq").values)
+                add_centered(0.048, (df_target["delinq_band"] == "Two_Plus_Delinq").values)
+                add_centered(0.036, (df_target["addr_region"] == "Southwest").values)
+                add_centered(0.035, (df_target["dti_decile"] == "DTI_D8").values)
+                s6_mask = (df_target["grade"].isin(["F", "G"])) | (df_target["internal_risk_tier"] == "Tier_6_HighRisk")
+                add_centered(0.046, s6_mask.values)
                 return np.clip(p, 0.01, 0.95)
 
             self.train_true_p = _apply_signals(self.train_df, self.train_macro_base_p)
@@ -825,7 +654,7 @@ class DeepExplorationWarehouse:
         # holdout_df stays strictly in Python memory outside SQLite
         self.conn = sqlite3.connect(":memory:")
         _register_sqlite_math_functions(self.conn)
-        sql_train_df = self.train_df.drop(columns=[HIDDEN_DRIVER_COLUMN], errors="ignore")
+        sql_train_df = self.train_df.copy()
         sql_train_df.insert(0, "_row_id", np.arange(self.n_explore, dtype=int))
         sql_train_df.to_sql("train_mart", self.conn, index=False)
         self.conn.execute("CREATE INDEX IF NOT EXISTS idx_row_id ON train_mart(_row_id);")
@@ -833,17 +662,6 @@ class DeepExplorationWarehouse:
         rate_map = self.train_df.groupby("vintage_quarter")[self.target_col].mean().to_dict()
         self.conn.create_function("vq_cached_rate", 1, lambda vq: rate_map.get(str(vq), 0.15))
         self.conn.commit()
-
-    def _stream(self, offset: int) -> np.random.Generator:
-        """Internal seed stream for this warehouse.
-
-        Existing tasks keep the integer stream seed + offset, so their outputs are unchanged. Hidden-driver tasks use
-        SeedSequence([seed, offset]), which cannot coincide with another seed's integer stream, so their internal
-        streams stay disjoint from the test base seeds (3001-3999).
-        """
-        if self.config.get("hidden_driver"):
-            return np.random.default_rng(np.random.SeedSequence([self.seed, offset]))
-        return np.random.default_rng(self.seed + offset)
 
     def close(self) -> None:
         """Closes the in-memory SQLite connection."""
@@ -879,24 +697,14 @@ M_EVALUATED_DEFINITION: str = (
 
 
 def _compute_cmh_stratified_stats(
-    df_mart: pd.DataFrame, mask: np.ndarray, y: np.ndarray, strata_cols: Sequence[str] = ("vintage_quarter",)
+    df_mart: pd.DataFrame, mask: np.ndarray, y: np.ndarray
 ) -> Tuple[float, float, float, float, float]:
-    """Computes Cochran-Mantel-Haenszel macro-stratified lift; strata are vintage_quarter by default.
-
-    Other strata_cols give the cross-product of their observed values as the strata.
-    """
-    if tuple(strata_cols) == ("vintage_quarter",):
-        quarters = ["2024_Q1", "2024_Q2", "2024_Q3", "2024_Q4"]
-        stratum_masks = [(df_mart["vintage_quarter"] == q).values for q in quarters]
-    else:
-        keys = df_mart[strata_cols[0]].astype(str)
-        for col in strata_cols[1:]:
-            keys = keys + "|" + df_mart[col].astype(str)
-        keys = keys.values
-        stratum_masks = [keys == k for k in np.unique(keys)]
+    """Computes Cochran-Mantel-Haenszel macro-stratified lift controlling for vintage_quarter."""
+    quarters = ["2024_Q1", "2024_Q2", "2024_Q3", "2024_Q4"]
     num_w = 0.0
     den_w = 0.0
-    for q_mask in stratum_masks:
+    for q in quarters:
+        q_mask = (df_mart["vintage_quarter"] == q).values
         m_in = mask & q_mask
         m_out = (~mask) & q_mask
         n1 = int(m_in.sum())
@@ -1641,7 +1449,7 @@ class UnredactedSQLSessionTracker:
             g_lo = m_group.end()
             m_stop = re.search(r"\b(?:HAVING|ORDER\s+BY|LIMIT|WINDOW)\b", m[g_lo:], re.IGNORECASE)
             g_hi = g_lo + m_stop.start() if m_stop else len(s)
-            table_cols = {c.lower() for c in self.warehouse.train_df.columns if c != HIDDEN_DRIVER_COLUMN}
+            table_cols = {c.lower() for c in self.warehouse.train_df.columns}
             keys: List[int] = []
             for raw, _ in _split_top_commas(s[g_lo:g_hi], m[g_lo:g_hi]):
                 g = _bare_column(raw, quals).lower()
@@ -1741,7 +1549,7 @@ class UnredactedSQLSessionTracker:
                 return prov
         n_exp = len(self.warehouse.train_df)
         # Only a WHERE on train_mart columns makes the legacy masks wrong (a json pair-order WHERE does not)
-        table_cols = {c.lower() for c in self.warehouse.train_df.columns if c != HIDDEN_DRIVER_COLUMN} | {"_row_id"}
+        table_cols = {c.lower() for c in self.warehouse.train_df.columns} | {"_row_id"}
         unverified_where = single_where and bool(_sql_idents(_top_where_text(sql)) & table_cols)
 
         def _count_unverified() -> None:
@@ -1989,7 +1797,7 @@ class UnredactedSQLSessionTracker:
                         parts = v_str.split("=")
                         col_part = parts[0].strip()
                         val_part = parts[1].strip()
-                        if col_part not in self.warehouse.dimensions:
+                        if col_part not in train_df.columns:
                             match_col = None
                             for d in valid_dims:
                                 if d.startswith(col_part) or col_part in d:
@@ -1997,7 +1805,7 @@ class UnredactedSQLSessionTracker:
                                     break
                             if match_col:
                                 col_part = match_col
-                        if col_part in self.warehouse.dimensions:
+                        if col_part in train_df.columns:
                             if has_vq and vq:
                                 pred = f"vintage_quarter = '{vq}' AND {col_part} = '{val_part}'"
                                 m = (train_df["vintage_quarter"].astype(str) == vq).values & (train_df[col_part].astype(str) == val_part).values
@@ -3221,153 +3029,149 @@ class DeepExplorationAgentRunner:
 # 6. OUT-OF-SAMPLE HOLDOUT VERIFICATION & CONTROLLER REPLAY
 # =============================================================================
 
-def _open_holdout_store(warehouse: DeepExplorationWarehouse) -> Tuple[sqlite3.Connection, pd.DataFrame]:
-    """Isolated in-memory holdout table for SQL scoring, plus its pandas twin. The hidden driver is not exposed."""
-    ho_conn = sqlite3.connect(":memory:")
-    _register_sqlite_math_functions(ho_conn)
-    ho_df = warehouse.holdout_df.drop(columns=[HIDDEN_DRIVER_COLUMN], errors="ignore")
-    ho_df.insert(0, "_row_id", np.arange(len(ho_df), dtype=int))
-    ho_df.to_sql("holdout_mart", ho_conn, index=False)
-    ho_conn.execute("CREATE INDEX idx_ho_row_id ON holdout_mart(_row_id);")
-    ho_conn.commit()
-    return ho_conn, ho_df
-
-
-def _holdout_signal_mask(warehouse: DeepExplorationWarehouse, ho_conn: sqlite3.Connection, canonical_filter: str) -> np.ndarray:
-    """Holdout rows matching a planted signal's filter. Cached per warehouse: the holdout data never changes."""
-    cache = warehouse.__dict__.setdefault("_signal_mask_cache", {})
-    if canonical_filter not in cache:
-        s_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {canonical_filter}", ho_conn)["_row_id"].values
-        m_sig = np.zeros(len(warehouse.holdout_df), dtype=bool)
-        m_sig[s_ids] = True
-        cache[canonical_filter] = m_sig
-    return cache[canonical_filter]
-
-
-def score_subgroup_on_holdout(
-    warehouse: DeepExplorationWarehouse,
-    finding: Dict[str, Any],
-    ho_conn: sqlite3.Connection,
-    ho_df: pd.DataFrame,
-    alpha: float = 0.05,
-    strata_cols: Sequence[str] = ("vintage_quarter",),
-) -> Dict[str, Any]:
-    """Scores one reported subgroup on warehouse.holdout_df, independently of any other finding.
-
-    Replication: CMH lift on strata_cols with p < alpha and the claimed direction. Exact-DGP verdict:
-    holdout slice has excess true default probability (true_p - macro_base_p) >= 0.012 and matches a planted signal.
-    ho_conn and ho_df come from _open_holdout_store(warehouse).
-    """
-    n_ho_total = len(warehouse.holdout_df)
-    y_ho = warehouse.holdout_df[warehouse.target_col].values
-
-    sub_filt = str(finding.get("subgroup_filter", "")).strip()
-    clean_filt = re.sub(r"^\s*WHERE\s+", "", sub_filt, flags=re.IGNORECASE).strip()
-    clean_filt = clean_filt.replace("==", "=")
-
-    try:
-        r_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {clean_filt}", ho_conn)["_row_id"].values
-        m_ho = np.zeros(n_ho_total, dtype=bool)
-        m_ho[r_ids] = True
-    except Exception:
-        try:
-            py_filt = clean_filt.replace("=", "==").replace("AND", "&").replace("OR", "|")
-            matched_idx = ho_df.query(py_filt).index.values
-            m_ho = np.zeros(n_ho_total, dtype=bool)
-            m_ho[matched_idx] = True
-        except Exception:
-            m_ho = np.zeros(n_ho_total, dtype=bool)
-
-    n_slice = int(m_ho.sum())
-
-    holdout_lift, se_ho, z_ho, p_holdout, _ = _compute_cmh_stratified_stats(warehouse.holdout_df, m_ho, y_ho, strata_cols)
-
-    dir_claim = str(finding.get("direction", "higher_default")).lower()
-    if "high" in dir_claim or "excess" in dir_claim:
-        dir_ok = bool(holdout_lift > 0)
-    elif "low" in dir_claim:
-        dir_ok = bool(holdout_lift < 0)
-    else:
-        dir_ok = True
-
-    replicated = bool(n_slice >= 25 and p_holdout < alpha and dir_ok)
-
-    # Exact Oracle DGP Truth Evaluation (Noiseless DGP Probability Vector)
-    if len(warehouse.ground_truth_signals) == 0:
-        oracle_dgp_lift = 0.0
-        is_dgp_true = False
-        matched_sig_id = None
-    else:
-        if n_slice > 0:
-            oracle_dgp_lift = float((warehouse.holdout_true_p[m_ho] - warehouse.holdout_macro_base_p[m_ho]).mean())
-        else:
-            oracle_dgp_lift = 0.0
-        is_dgp_true = bool(n_slice >= 25 and oracle_dgp_lift >= 0.012 and dir_ok)
-
-        # Match against planted signals for signal recall
-        best_jac = 0.0
-        matched_gt = None
-        for sig in warehouse.ground_truth_signals:
-            try:
-                m_sig = _holdout_signal_mask(warehouse, ho_conn, sig["canonical_filter"])
-                inter = int((m_ho & m_sig).sum())
-                union = int((m_ho | m_sig).sum())
-                jac = float(inter / max(1, union))
-            except Exception:
-                jac = 0.0
-
-            f_norm = clean_filt.lower().replace(" ", "").replace('"', "'")
-            c_norm = sig["canonical_filter"].lower().replace(" ", "").replace('"', "'")
-            a_norms = [a.lower().replace(" ", "").replace('"', "'") for a in sig.get("collinear_aliases", [])]
-            text_match = (f_norm == c_norm) or any(f_norm == a for a in a_norms)
-            dim_match = (finding.get("dimension") == sig.get("primary_dimension"))
-
-            if text_match or jac >= 0.50 or (dim_match and jac >= 0.35):
-                if jac >= best_jac:
-                    best_jac = jac
-                    matched_gt = sig
-
-        if matched_gt is not None and is_dgp_true:
-            matched_sig_id = matched_gt["signal_id"]
-        else:
-            matched_sig_id = None
-
-    return {
-        "subgroup_filter": sub_filt,
-        "dimension": finding.get("dimension", ""),
-        "direction": dir_claim,
-        "n_holdout": n_slice,
-        "holdout_lift": holdout_lift,
-        "holdout_se": se_ho,
-        "holdout_z": z_ho,
-        "p_holdout": p_holdout,
-        "oracle_dgp_lift": oracle_dgp_lift,
-        "replicated": replicated,
-        "is_dgp_true": is_dgp_true,
-        "matched_signal_id": matched_sig_id,
-    }
-
-
 def evaluate_deep_session_on_holdout(
     warehouse: DeepExplorationWarehouse,
     session_result: Dict[str, Any],
     alpha: float = 0.05,
-    strata_cols: Sequence[str] = ("vintage_quarter",),
 ) -> Dict[str, Any]:
     """Evaluates reported findings against warehouse.holdout_df (N=30,000) using isolated SQLite."""
     reported_findings = session_result.get("reported_findings", [])
     n_reported = len(reported_findings)
 
-    ho_conn, ho_df = _open_holdout_store(warehouse)
+    # Isolated temporary holdout database
+    ho_conn = sqlite3.connect(":memory:")
+    _register_sqlite_math_functions(ho_conn)
+    ho_df = warehouse.holdout_df.copy()
+    ho_df.insert(0, "_row_id", np.arange(len(ho_df), dtype=int))
+    ho_df.to_sql("holdout_mart", ho_conn, index=False)
+    ho_conn.execute("CREATE INDEX idx_ho_row_id ON holdout_mart(_row_id);")
+    ho_conn.commit()
+
+    n_ho_total = len(warehouse.holdout_df)
+    quarters = ["2024_Q1", "2024_Q2", "2024_Q3", "2024_Q4"]
+    y_ho = warehouse.holdout_df[warehouse.target_col].values
 
     evaluated_findings: List[Dict[str, Any]] = []
     recovered_signals: Set[str] = set()
 
     for f in reported_findings:
-        ef = score_subgroup_on_holdout(warehouse, f, ho_conn, ho_df, alpha=alpha, strata_cols=strata_cols)
-        evaluated_findings.append(ef)
-        if ef["matched_signal_id"] is not None:
-            recovered_signals.add(ef["matched_signal_id"])
+        sub_filt = str(f.get("subgroup_filter", "")).strip()
+        clean_filt = re.sub(r"^\s*WHERE\s+", "", sub_filt, flags=re.IGNORECASE).strip()
+        clean_filt = clean_filt.replace("==", "=")
+
+        try:
+            r_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {clean_filt}", ho_conn)["_row_id"].values
+            m_ho = np.zeros(n_ho_total, dtype=bool)
+            m_ho[r_ids] = True
+        except Exception:
+            try:
+                py_filt = clean_filt.replace("=", "==").replace("AND", "&").replace("OR", "|")
+                matched_idx = ho_df.query(py_filt).index.values
+                m_ho = np.zeros(n_ho_total, dtype=bool)
+                m_ho[matched_idx] = True
+            except Exception:
+                m_ho = np.zeros(n_ho_total, dtype=bool)
+
+        n_slice = int(m_ho.sum())
+
+        # Cochran-Mantel-Haenszel macro-stratified statistics on holdout
+        num_w = 0.0
+        den_w = 0.0
+        for q in quarters:
+            q_mask = (warehouse.holdout_df["vintage_quarter"] == q).values
+            m_in = m_ho & q_mask
+            m_out = (~m_ho) & q_mask
+            n1 = int(m_in.sum())
+            n0 = int(m_out.sum())
+            if n1 > 0 and n0 > 0:
+                p1 = float(y_ho[m_in].mean())
+                p0 = float(y_ho[m_out].mean())
+                p_pool = float((y_ho[m_in].sum() + y_ho[m_out].sum()) / (n1 + n0))
+                var_diff = p_pool * (1.0 - p_pool) * (1.0 / n1 + 1.0 / n0)
+                if var_diff < 1e-9:
+                    var_diff = 1e-9
+                w = 1.0 / var_diff
+                num_w += w * (p1 - p0)
+                den_w += w
+
+        if den_w > 0:
+            holdout_lift = float(num_w / den_w)
+            se_ho = float(np.sqrt(1.0 / den_w))
+            z_ho = float(holdout_lift / max(se_ho, 1e-12))
+            p_holdout = float(2.0 * (1.0 - stats.norm.cdf(abs(z_ho))))
+        else:
+            holdout_lift = 0.0
+            se_ho = 1.0
+            z_ho = 0.0
+            p_holdout = 1.0
+
+        dir_claim = str(f.get("direction", "higher_default")).lower()
+        if "high" in dir_claim or "excess" in dir_claim:
+            dir_ok = bool(holdout_lift > 0)
+        elif "low" in dir_claim:
+            dir_ok = bool(holdout_lift < 0)
+        else:
+            dir_ok = True
+
+        replicated = bool(n_slice >= 25 and p_holdout < alpha and dir_ok)
+
+        # Exact Oracle DGP Truth Evaluation (Noiseless DGP Probability Vector)
+        if len(warehouse.ground_truth_signals) == 0:
+            oracle_dgp_lift = 0.0
+            is_dgp_true = False
+            matched_sig_id = None
+        else:
+            if n_slice > 0:
+                oracle_dgp_lift = float((warehouse.holdout_true_p[m_ho] - warehouse.holdout_macro_base_p[m_ho]).mean())
+            else:
+                oracle_dgp_lift = 0.0
+            is_dgp_true = bool(n_slice >= 25 and oracle_dgp_lift >= 0.012 and dir_ok)
+
+            # Match against planted signals for signal recall
+            best_jac = 0.0
+            matched_gt = None
+            for sig in warehouse.ground_truth_signals:
+                try:
+                    s_ids = pd.read_sql_query(f"SELECT _row_id FROM holdout_mart WHERE {sig['canonical_filter']}", ho_conn)["_row_id"].values
+                    m_sig = np.zeros(n_ho_total, dtype=bool)
+                    m_sig[s_ids] = True
+                    inter = int((m_ho & m_sig).sum())
+                    union = int((m_ho | m_sig).sum())
+                    jac = float(inter / max(1, union))
+                except Exception:
+                    jac = 0.0
+
+                f_norm = clean_filt.lower().replace(" ", "").replace('"', "'")
+                c_norm = sig["canonical_filter"].lower().replace(" ", "").replace('"', "'")
+                a_norms = [a.lower().replace(" ", "").replace('"', "'") for a in sig.get("collinear_aliases", [])]
+                text_match = (f_norm == c_norm) or any(f_norm == a for a in a_norms)
+                dim_match = (f.get("dimension") == sig.get("primary_dimension"))
+
+                if text_match or jac >= 0.50 or (dim_match and jac >= 0.35):
+                    if jac >= best_jac:
+                        best_jac = jac
+                        matched_gt = sig
+
+            if matched_gt is not None and is_dgp_true:
+                matched_sig_id = matched_gt["signal_id"]
+                recovered_signals.add(matched_sig_id)
+            else:
+                matched_sig_id = None
+
+        evaluated_findings.append({
+            "subgroup_filter": sub_filt,
+            "dimension": f.get("dimension", ""),
+            "direction": dir_claim,
+            "n_holdout": n_slice,
+            "holdout_lift": holdout_lift,
+            "holdout_se": se_ho,
+            "holdout_z": z_ho,
+            "p_holdout": p_holdout,
+            "oracle_dgp_lift": oracle_dgp_lift,
+            "replicated": replicated,
+            "is_dgp_true": is_dgp_true,
+            "matched_signal_id": matched_sig_id,
+        })
 
     ho_conn.close()
 
@@ -3420,14 +3224,14 @@ def evaluate_deep_session_on_holdout(
             except Exception:
                 try:
                     py_filt = clean_filt.replace("=", "==").replace("AND", "&").replace("OR", "|")
-                    matched_idx = warehouse.train_df.drop(columns=[HIDDEN_DRIVER_COLUMN], errors="ignore").query(py_filt).index.values
+                    matched_idx = warehouse.train_df.query(py_filt).index.values
                     m_tr = np.zeros(n_tr_total, dtype=bool)
                     m_tr[matched_idx] = True
                 except Exception:
                     m_tr = np.zeros(n_tr_total, dtype=bool)
 
             if m_tr.sum() >= 25:
-                _, _, _, strat_p, _ = _compute_cmh_stratified_stats(warehouse.train_df, m_tr, y_tr, strata_cols)
+                _, _, _, strat_p, _ = _compute_cmh_stratified_stats(warehouse.train_df, m_tr, y_tr)
                 if strat_p <= bonf_alpha_dt:
                     n_dt_pass += 1
         decision_time_bonf_pass_frac = float(n_dt_pass / n_reported)
@@ -3577,14 +3381,22 @@ def replay_controllers_on_live_stream(
     return results
 
 
-def replay_transcript_sql(
+def rescore_cached_session_sql_stream(
     warehouse: DeepExplorationWarehouse,
-    transcript: List[Dict[str, Any]],
-    arm: str = "unassisted_analyst",
+    cached_record: Dict[str, Any],
     alpha: float = 0.05,
-) -> UnredactedSQLSessionTracker:
-    """Re-executes the SQL of a recorded transcript through a fresh tracker; returns the tracker (contrasts, masks)."""
+) -> Dict[str, Any]:
+    """Replays the exact SQL queries recorded in cached_record['transcript'] (or cached_record['contrasts'])
+
+    through a fresh UnredactedSQLSessionTracker against warehouse, re-evaluates reported_findings,
+    and runs replay_controllers_on_live_stream. Returns the updated session result dict.
+    """
+    rescored = copy.deepcopy(cached_record)
+    arm = rescored.get("arm", "unassisted_analyst")
+
     tracker = UnredactedSQLSessionTracker(warehouse=warehouse, arm=arm, alpha=alpha)
+
+    transcript = rescored.get("transcript", [])
     turn = 0
     for idx_msg, m in enumerate(transcript):
         if m.get("role") == "assistant":
@@ -3616,23 +3428,6 @@ def replay_transcript_sql(
                 tracker.execute_query(sql_to_run, turn=turn)
 
     tracker.finalize_ranks()
-    return tracker
-
-
-def rescore_cached_session_sql_stream(
-    warehouse: DeepExplorationWarehouse,
-    cached_record: Dict[str, Any],
-    alpha: float = 0.05,
-) -> Dict[str, Any]:
-    """Replays the exact SQL queries recorded in cached_record['transcript'] (or cached_record['contrasts'])
-
-    through a fresh UnredactedSQLSessionTracker against warehouse, re-evaluates reported_findings,
-    and runs replay_controllers_on_live_stream. Returns the updated session result dict.
-    """
-    rescored = copy.deepcopy(cached_record)
-    arm = rescored.get("arm", "unassisted_analyst")
-
-    tracker = replay_transcript_sql(warehouse, rescored.get("transcript", []), arm=arm, alpha=alpha)
 
     # If queries were executed, update multiplicity and contrasts
     if tracker.m_queries > 0:

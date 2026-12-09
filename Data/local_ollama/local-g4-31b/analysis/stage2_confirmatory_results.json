@@ -1,0 +1,231 @@
+{
+  "protocol": "paper/stage2_preregistration.md v1.2.0",
+  "code_git_shas": [
+    "1b3cd9669a4f415d8db160f0b195971158af2d19"
+  ],
+  "n_null_sessions_analysed": 84,
+  "n_signal_sessions_analysed": 36,
+  "exclusions": [],
+  "H1": {
+    "tests": {
+      "H1a": {
+        "governed_arm": "signalguard_live",
+        "unassisted_k_n": [
+          28,
+          28
+        ],
+        "governed_k_n": [
+          4,
+          28
+        ],
+        "rate_difference": 0.8571428571428572,
+        "fisher_p_one_sided": 4.701458311887374e-12,
+        "holm_adjusted_p": 9.402916623774747e-12,
+        "reject_at_family_alpha": true,
+        "S1_stratified_exact_p": 4.701458311887373e-12,
+        "S1_stratified_holm_p": 9.402916623774746e-12
+      },
+      "H1b": {
+        "governed_arm": "prompt_statistician",
+        "unassisted_k_n": [
+          28,
+          28
+        ],
+        "governed_k_n": [
+          4,
+          28
+        ],
+        "rate_difference": 0.8571428571428572,
+        "fisher_p_one_sided": 4.701458311887374e-12,
+        "holm_adjusted_p": 9.402916623774747e-12,
+        "reject_at_family_alpha": true,
+        "S1_stratified_exact_p": 4.701458311887373e-12,
+        "S1_stratified_holm_p": 9.402916623774746e-12
+      }
+    },
+    "S2_per_model": [
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "prompt_statistician",
+        "failures": 4,
+        "sessions": 28
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "signalguard_live",
+        "failures": 4,
+        "sessions": 28
+      },
+      {
+        "model_requested": "local-g4-31b",
+        "arm": "unassisted_analyst",
+        "failures": 28,
+        "sessions": 28
+      }
+    ]
+  },
+  "H2": {
+    "n_pairs": 12,
+    "mean_difference": -0.1111111111111111,
+    "margin": -0.1,
+    "sign_flip_exact_p": 0.65185546875,
+    "bootstrap_90ci": [
+      -0.1527777777777778,
+      -0.05555555555555555
+    ],
+    "verdict": "inconclusive",
+    "pairs": [
+      {
+        "model": "local-g4-31b",
+        "seed": 130,
+        "recall_signalguard": 0.16666666666666666,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 131,
+        "recall_signalguard": 0.16666666666666666,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 132,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 133,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 134,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.0
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 135,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 136,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 137,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 138,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 139,
+        "recall_signalguard": 0.16666666666666666,
+        "recall_statistician": 0.3333333333333333
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 140,
+        "recall_signalguard": 0.0,
+        "recall_statistician": 0.16666666666666666
+      },
+      {
+        "model": "local-g4-31b",
+        "seed": 141,
+        "recall_signalguard": 0.16666666666666666,
+        "recall_statistician": 0.3333333333333333
+      }
+    ],
+    "descriptive_recall_by_arm": {
+      "prompt_statistician": 0.16666666666666666,
+      "signalguard_live": 0.05555555555555555,
+      "unassisted_analyst": 0.05555555555555555
+    }
+  },
+  "cost_guard_by_arm": [
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "unassisted_analyst",
+      "guard_triggered": 0,
+      "sessions": 28
+    },
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "prompt_statistician",
+      "guard_triggered": 0,
+      "sessions": 28
+    },
+    {
+      "task": "deep_confounded_null_mart",
+      "arm": "signalguard_live",
+      "guard_triggered": 0,
+      "sessions": 28
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "unassisted_analyst",
+      "guard_triggered": 0,
+      "sessions": 12
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "prompt_statistician",
+      "guard_triggered": 0,
+      "sessions": 12
+    },
+    {
+      "task": "deep_seeded_multisignal_mart",
+      "arm": "signalguard_live",
+      "guard_triggered": 0,
+      "sessions": 12
+    }
+  ],
+  "S3_core_models_only": {
+    "H1a": {
+      "governed_arm": "signalguard_live",
+      "unassisted_k_n": [
+        28,
+        28
+      ],
+      "governed_k_n": [
+        4,
+        28
+      ],
+      "rate_difference": 0.8571428571428572,
+      "fisher_p_one_sided": 4.701458311887374e-12,
+      "holm_adjusted_p": 9.402916623774747e-12,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 4.701458311887373e-12,
+      "S1_stratified_holm_p": 9.402916623774746e-12
+    },
+    "H1b": {
+      "governed_arm": "prompt_statistician",
+      "unassisted_k_n": [
+        28,
+        28
+      ],
+      "governed_k_n": [
+        4,
+        28
+      ],
+      "rate_difference": 0.8571428571428572,
+      "fisher_p_one_sided": 4.701458311887374e-12,
+      "holm_adjusted_p": 9.402916623774747e-12,
+      "reject_at_family_alpha": true,
+      "S1_stratified_exact_p": 4.701458311887373e-12,
+      "S1_stratified_holm_p": 9.402916623774746e-12
+    }
+  }
+}

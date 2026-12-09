@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Guard against leaking private history to the public repository, and against
+# pushing the public snapshot to the private one.
+#
+# Install (once per clone):   cp scripts/hooks/pre-push .git/hooks/pre-push
+#
+# Rules:
+#   - To the private origin: never push public-* branches or public/* tags.
+#   - To any other remote: push only public-* branches and public/* tags, and
+#     only commits that share no history with the private main branch.
+# Git passes the remote name and URL as arguments, and one line per ref on stdin:
+#   <local ref> <local sha> <remote ref> <remote sha>
+
+remote_name="$1"
+remote_url="$2"
+origin_url="$(git remote get-url origin 2>/dev/null)"
+zero="0000000000000000000000000000000000000000"
+status=0
+
+private_main=""
+for ref in refs/heads/main refs/remotes/origin/main; do
+    if git rev-parse --verify --quiet "$ref" >/dev/null; then
+        private_main="$private_main $ref"
+    fi
+done
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue  # deleting a remote ref
+    case "$local_ref" in
+        refs/heads/public-*|refs/tags/public/*) is_public=1 ;;
+        *) is_public=0 ;;
+    esac
+
+    if [ "$remote_url" = "$origin_url" ]; then
+        if [ "$is_public" = 1 ]; then
+            echo "pre-push: refusing to push public snapshot ref $local_ref to the private origin." >&2
+            status=1
+        fi
+        continue
+    fi
+
+    if [ "$is_public" = 0 ]; then
+        echo "pre-push: refusing to push $local_ref to non-origin remote '$remote_name'." >&2
+        echo "          Only public-* branches and public/* tags may go to the public repository." >&2
+        status=1
+        continue
+    fi
+
+    commit="$(git rev-parse --verify --quiet "$local_sha^{commit}")"
+    for ref in $private_main; do
+        if [ -n "$(git merge-base "$commit" "$ref" 2>/dev/null)" ]; then
+            echo "pre-push: refusing to push $local_ref: it shares history with private $ref." >&2
+            status=1
+        fi
+    done
+done
+
+exit $status

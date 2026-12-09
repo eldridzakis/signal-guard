@@ -1,0 +1,14 @@
+{
+  "config_sha256": "1fbe68f3adec0a4a9a70c0161dcd3191dbe04b48f0cb93f4a16a47a67b25cda6",
+  "git_head": "8cc0d49a58d7791c34bc35a77584b3fe2f95918e",
+  "local_stage2_jsonl_sha256": "e703903674c7ca7ce73e019391bb350a18be274844771432914b68550648135d",
+  "local_stage3_jsonl_sha256": "8273be670e243486dac1ab64652c406704a67a04c28e0e76ca2ddb3a9dcae82c",
+  "n_streams": 328,
+  "protocol_sha256": "00fde7784726b0002f78624b4340bbba32e45f6e1a597538d9db90286395125a",
+  "seed_range": [
+    5000,
+    6999
+  ],
+  "started_utc": "2026-11-15T10:32:18+00:00",
+  "test_passes": 2
+}
