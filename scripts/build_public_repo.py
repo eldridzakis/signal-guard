@@ -44,6 +44,12 @@ SNAPSHOTS = [
     ("fc69a69", None, "Study 3 data lock (Deviation 1); recorded in the Study 3 provenance files"),
 ]
 
+# Earlier release snapshots (tag names), oldest first. Each is rebuilt exactly as it was published, with
+# its own PROVENANCE.md, so a new release extends the public history instead of replacing it and can be
+# pushed as a fast-forward. Rebuilding is byte-identical only while SNAPSHOTS, EXCLUDE_REASONS and the
+# provenance text are unchanged; check that the rebuilt commit equals the published one before pushing.
+EARLIER_RELEASES = ["paper1-v2"]
+
 # path -> reason, as shown in PROVENANCE.md
 EXCLUDE_REASONS = {
     "archive": "notebooks from the author's earlier work that contain third-party material",
@@ -53,7 +59,14 @@ EXCLUDE_REASONS = {
         "planning document for unpublished follow-on work; its exploratory results are in "
         "`paper/estimator_replay_results.md` in the release snapshot"
     ),
+    "paper/stage4_preregistration_draft.md": "unfrozen draft plan for unpublished follow-on work",
+    "paper/revision": (
+        "working notes from the co-authors' review of the manuscript; the revised text is in "
+        "`paper/main.tex`"
+    ),
+    "PATH2_PROJECT_BRIEF.md": "internal collaborator brief written before the paper, which supersedes it",
 }
+EXCLUDE_DIRS = {"archive", "paper/revision"}
 EXCLUDE = list(EXCLUDE_REASONS)
 
 # Author and committer addresses in the public history: GitHub no-reply addresses, keyed by author name.
@@ -178,7 +191,7 @@ def provenance(rows: list[tuple[str, str, str | None, str]]) -> str:
         "GPU identifiers and local server ports removed (as in the Zenodo archive of the Study 3",
         "data), and for these omissions:",
         "",
-        *[f"- `{path}{'/' if path == 'archive' else ''}`: {why}{'.' if i == len(EXCLUDE_REASONS) - 1 else ';'}"
+        *[f"- `{path}{'/' if path in EXCLUDE_DIRS else ''}`: {why}{'.' if i == len(EXCLUDE_REASONS) - 1 else ';'}"
           for i, (path, why) in enumerate(EXCLUDE_REASONS.items())],
         "",
         "The snapshots were built with `scripts/build_public_repo.py`. The private repository",
@@ -222,7 +235,19 @@ def main() -> int:
             git("update-ref", f"refs/tags/public/{tag}", parent)
 
     final_why = "release snapshot (adds PROVENANCE.md)"
-    final_short = git("rev-parse", "--short=7", a.final)
+    final_sha = git("rev-parse", f"{a.final}^{{commit}}")
+    for tag in EARLIER_RELEASES:
+        rev = git("rev-parse", f"refs/tags/{tag}^{{commit}}")
+        if rev == final_sha:
+            break  # rebuilding that release itself: it is the final snapshot below
+        short = git("rev-parse", "--short=7", rev)
+        tree = filtered_tree(rev, {"PROVENANCE.md": provenance(rows + [(short, "this commit", None, final_why)])})
+        parent = commit(tree, parent, rev, message(rev, final_why))
+        rows.append((short, parent[:7], tag, f"earlier {final_why}"))
+        if not a.allow_untagged:
+            git("update-ref", f"refs/tags/public/{tag}", parent)
+
+    final_short = git("rev-parse", "--short=7", final_sha)  # the commit, also when the tag is annotated
     rows_with_final = rows + [(final_short, "this commit", None, final_why)]
     tree = filtered_tree(a.final, {"PROVENANCE.md": provenance(rows_with_final)})
     head = commit(tree, parent, a.final, message(a.final, final_why))

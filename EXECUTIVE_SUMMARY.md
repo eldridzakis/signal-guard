@@ -4,7 +4,9 @@
 
 *A 3-minute guide for Engineering Directors, VPs of Operations, and Finance Leaders.*
 
-> 🎨 **Interactive Visual Dashboard:** An interactive visual explainer version of this brief featuring live multi-testing simulations, visual side-by-side diagrams, and 1-click PDF export is available live at **[eldridzakis.github.io/signal-guard](https://eldridzakis.github.io/signal-guard/)** (or via [docs/index.html](docs/index.html)).
+> 🎨 **Interactive Visual Dashboard:** an interactive version of this brief, covering all three studies, is at **[eldridzakis.github.io/signal-guard](https://eldridzakis.github.io/signal-guard/)** (or via [docs/index.html](docs/index.html)).
+>
+> **Update (December 2026).** This brief describes the first two pre-registered tests. The paper ([`paper/main.tex`](paper/main.tex), submitted to arXiv) adds a third that repeated both with two open-weight models run on local hardware: unassisted agents reported fake findings in 111 of 112 runs on data with nothing real, and for the main local model SignalGuard was safer than the same statistics without it.
 
 ---
 
@@ -141,11 +143,11 @@ If your team is deploying LLMs, semantic layers, or automated analytics against 
 4. **"How do we check whether AI-recommended insights hold up on data the agent didn't see?"**
    *(Treat findings as leads until they replicate.)*
 5. **"Which model sits behind the agent?"**
-   *(Unassisted fake-finding rates ranged from 2 in 7 runs to 7 in 7 depending on the model.)*
+   *(Unassisted fake-finding rates ranged from 1 or 2 in 7 runs (Claude Opus) to 7 in 7 (Gemini Flash-Lite), depending on the model.)*
 
 ---
 
 ## Next Steps
 
-* **For the full results, methods and limitations:** read [`REPORT.md`](REPORT.md) and the paper ([`paper/paper.md`](paper/paper.md)).
+* **For the full results, methods and limitations:** read the paper ([`paper/main.tex`](paper/main.tex), submitted to arXiv) and [`REPORT.md`](REPORT.md).
 * **To install and run the MCP server:** read [`README.md`](README.md).

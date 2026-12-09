@@ -32,4 +32,5 @@ is available to reviewers on request.
 | `89c4c04` | `ea86296` | `paper1-v1` | 2026-11-11 | Paper 1 code before PR #3 |
 | `1b3cd96` | `fe85054` | `local-ollama-frozen` | 2026-11-14 | Study 3 frozen code (local open-weight models); recorded by all Study 3 sessions |
 | `fc69a69` | `913511a` |  | 2026-11-15 | Study 3 data lock (Deviation 1); recorded in the Study 3 provenance files |
-| `a77f0fd` | `this commit` |  | 2026-12-09 | release snapshot (adds PROVENANCE.md) |
+| `a77f0fd` | `8e72436` | `paper1-v2` | 2026-12-09 | earlier release snapshot (adds PROVENANCE.md) |
+| `aa14262` | `this commit` |  | 2026-12-09 | release snapshot (adds PROVENANCE.md) |

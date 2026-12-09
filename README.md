@@ -2,14 +2,16 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://img.shields.io/badge/tests-288%20passing-brightgreen.svg)]()
+[![CI](https://github.com/eldridzakis/signal-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/eldridzakis/signal-guard/actions/workflows/ci.yml)
 [![MCP Server](https://img.shields.io/badge/MCP-Protocol%20Ready-purple.svg)](https://modelcontextprotocol.io)
 
-> **Measuring and reducing false discoveries by autonomous LLM data agents. Two pre-registered studies of agents exploring SQL warehouses (multiplicity amnesia and paralysis), a stateful ledger that computes stratified statistics for every subgroup an agent evaluates, and an MCP server and toolkit for agent workflows.**
+> **Measuring and reducing false discoveries by autonomous LLM data agents. Three pre-registered studies of agents exploring SQL warehouses (multiplicity amnesia and paralysis), a stateful ledger that computes stratified statistics for every subgroup an agent evaluates, and an experimental MCP server and toolkit for agent workflows.**
 >
-> 📄 **[Read the Full Standalone Technical & Empirical Report (`REPORT.md`)](REPORT.md)**: *The evidence is two pre-registered confirmatory studies (328 live sessions, four frontier models, synthetic warehouses with known ground truth) plus exploratory real-data benchmarks on Lending Club, King County housing and UCI Bank Marketing.*
+> 📄 **[Read the paper (LaTeX source; submitted to arXiv, link to follow)](paper/main.tex)**: *three pre-registered studies, 984 live sessions with four frontier models (Studies 1 and 2) and two open-weight models run locally (Study 3), on synthetic warehouses with known ground truth.*
 >
-> 🎨 **[Open the Interactive Visual Executive Dashboard](https://eldridzakis.github.io/signal-guard/)** ([source](docs/index.html)) — *A visual explainer for leadership with interactive multi-testing simulations, role-based cost cards, and 1-click PDF export.*
+> 📘 **[Technical report (`REPORT.md`)](REPORT.md)**: *Studies 1 and 2 in more detail, plus the exploratory real-data benchmarks on Lending Club, King County housing and UCI Bank Marketing. Where it differs from the paper, the paper is authoritative.*
+>
+> 🎨 **[Open the Interactive Visual Executive Dashboard](https://eldridzakis.github.io/signal-guard/)** ([source](docs/index.html)) — *A plain-language guide to the three studies, with an interactive multiple-testing simulator.*
 >
 > 👔 **[Read the Executive Brief for Non-Data Scientists (`EXECUTIVE_SUMMARY.md`)](EXECUTIVE_SUMMARY.md)** — *A 3-minute guide for Engineering Directors, VPs of Operations, and Finance Leaders on why AI-generated data insights need statistical guardrails.*
 
@@ -17,9 +19,9 @@
 
 ## 📄 Paper and Reproduction
 
-This repository accompanies the paper **Multiplicity Amnesia and Paralysis in LLM Data Agents: Two Pre-Registered Studies of Statistical Guardrails** (Peter S. Eldridge, 2026; arXiv link to be added on announcement). Sources: [`paper/main.tex`](paper/main.tex) (LaTeX) and [`paper/paper.md`](paper/paper.md) (Markdown). Pre-registrations: [`paper/stage2_preregistration.md`](paper/stage2_preregistration.md) and [`paper/stage3_preregistration.md`](paper/stage3_preregistration.md).
+This repository accompanies the paper **Multiplicity Amnesia and Paralysis in LLM Data Agents** (Peter S. Eldridge, Mateusz Faltyn and Minh Nguyen, 2026; submitted to arXiv, link to follow). LaTeX source: [`paper/main.tex`](paper/main.tex). Pre-registrations: [`paper/stage2_preregistration.md`](paper/stage2_preregistration.md) (Study 1), [`paper/stage3_preregistration.md`](paper/stage3_preregistration.md) (Study 2) and [`paper/local_ollama_preregistration.md`](paper/local_ollama_preregistration.md) (Study 3).
 
-**What this repository is.** A research release: the harness used in the paper (hypothesis tracker, stratified confirmatory gate, agent prompts, analysis code) and the per-session data from all 328 live sessions. It is a cleaned snapshot of the author's development repository; [`PROVENANCE.md`](PROVENANCE.md) maps the commit hashes cited in the paper and in `Data/` to the snapshots here, and lists the files omitted. Tags `stage2-frozen`, `stage3-moduleA-frozen` and `stage3-moduleA-registered` mark the exact code each study ran.
+**What this repository is.** A research release: the harness used in the paper (hypothesis tracker, stratified confirmatory gate, agent prompts, analysis code) and the per-session data from all three studies. The full Study 1 and 2 session transcripts are in `Data/`; the Study 3 transcripts are archived on Zenodo ([10.5281/zenodo.24978728](https://doi.org/10.5281/zenodo.24978728)). It is a cleaned snapshot of the authors' development repository; [`PROVENANCE.md`](PROVENANCE.md) maps the commit hashes cited in the paper and in `Data/` to the snapshots here, and lists the files omitted. Tags `stage2-frozen` (Study 1), `stage3-moduleA-frozen` and `stage3-moduleA-registered` (Study 2) and `local-ollama-frozen` (Study 3) mark the exact code each study ran.
 
 **Install and test** (Python 3.10–3.13; no API keys needed):
 
@@ -38,7 +40,7 @@ pytest tests/
 | Study 1 figure | `python scripts/generate_stage2_confirmatory_figure.py` | `paper/figures/fig11_stage2_confirmatory.png` |
 | Study 2 (Stage 3) pre-registered tests, outcome table and figure | `python scripts/analyze_stage3_confirmatory.py` | `Data/stage3_confirmatory_results.{md,json}`, `Data/stage3_table_s3_1.*`, `Data/fig_s3_1_stage3_module_a.png` (the paper's `fig12_stage3_module_a.png`) |
 | Study 3 (local open-weight models) tests, comparison with the frontier models and guardrail replay | Check out tag `local-ollama-frozen` (the frozen Study 3 code) and see `scripts/local_ollama_analysis.py --help`; the protocol is in `paper/local_ollama_preregistration.md` | `Data/local_ollama/<model>/{analysis,compare,replay}/` |
-| Exploratory gate replay over all 328 streams | `python scripts/replay_estimator_gates.py` (about 2 hours; `--limit 5` for a smoke test) | `Data/estimator_replay_*` |
+| Exploratory gate replay over the 328 Study 1 and 2 streams | `python scripts/replay_estimator_gates.py` (about 2 hours; `--limit 5` for a smoke test) | `Data/estimator_replay_*` |
 | Exploratory equal-safety comparison | `python scripts/replay_equal_safety.py` (`--rebuild` re-scores the candidates) | `Data/estimator_equal_safety_*` |
 
 The per-session CSVs and controller-replay tables (`Data/stage{2,3}_per_session.csv`, `Data/stage{2,3}_controller_replay.csv`) were compiled from the full session traces in `Data/stage{2,3}_live_cache.jsonl` by `scripts/run_deep_exploration_benchmark.py`. The Study 3 session traces (about 140 MB) are archived separately, with SHA-256 hashes that match `Data/local_ollama/<model>/provenance.json`: [10.5281/zenodo.24978728](https://doi.org/10.5281/zenodo.24978728). Running new live sessions needs provider API keys and costs about $0.20 per session; see the pre-registrations for the protocol. The exploratory replay is described in [`paper/estimator_replay_results.md`](paper/estimator_replay_results.md).
@@ -64,18 +66,19 @@ If your organization connects autonomous LLM agents (Claude Code, Cursor, LangCh
 ```
 
 1. **The Silent Multi-Testing Problem:** An LLM agent rarely executes a single query. To answer a high-level question, it slices, filters, and cross-tabulates data across dozens of tool calls, then reports only the most striking results.
-2. **Many Comparisons Produce Convincing Noise:** Test enough segments and some will look significant at $p < 0.05$ purely by chance, or only because of their mix of a known driver such as time period. In two pre-registered studies, where agents wrote their own SQL against a synthetic warehouse containing no real effects, **unassisted agents reported spurious subgroups in 18 of 28 and then 21 of 28 sessions**. Telling the agent to act as a statistician helped, but unevenly: one prompt made it report almost nothing (13.9% of planted signals found), while a clearer, step-by-step prompt worked for strong models but not the smallest. The largest gain came from giving the agent correctly stratified statistics for every segment it examined. See the [confirmatory studies](REPORT.md#2-headline-results-two-pre-registered-confirmatory-studies-328-live-sessions) in the report. (An earlier, scripted benchmark on real data showed the same failure mode but is exploratory; see the [Phase 1 archive](REPORT.md#8-supplementary-materials--phase-1-foundation-archive).)
+2. **Many Comparisons Produce Convincing Noise:** Test enough segments and some will look significant at $p < 0.05$ purely by chance, or only because of their mix of a known driver such as time period. In three pre-registered studies, where agents wrote their own SQL against a synthetic warehouse containing no real effects, **unassisted frontier agents reported spurious subgroups in 18 of 28 and then 21 of 28 sessions, and open-weight agents run locally in 111 of 112**. Telling the agent to act as a statistician helped, but unevenly: one prompt made it report almost nothing (13.9% of planted signals found), while a clearer, step-by-step prompt worked for strong models but not the smallest. For the frontier models, most of the protection came from a step-by-step prompt together with correctly stratified statistics for every segment the agent examined. See the [confirmatory studies](REPORT.md#2-headline-results-two-pre-registered-confirmatory-studies-328-live-sessions) in the report. (An earlier, scripted benchmark on real data showed the same failure mode but is exploratory; see the [Phase 1 archive](REPORT.md#8-supplementary-materials--phase-1-foundation-archive).)
 3. **The Business Fallout:**
    * 💰 **Finance & FP&A:** Budget and pricing decisions anchored on segment effects that do not hold up out-of-sample.
    * ⚙️ **Operations:** Workflows restructured around "bottlenecks" observed in a few dozen records.
    * 🛠️ **Engineering:** Pipelines and features built around signals that provide no real lift.
 
 **What SignalGuard Does:**  
-SignalGuard sits between an agent and the warehouse. For every subgroup a query evaluates, including ones hidden from the agent by `LIMIT` or `HAVING`, it computes a comparison stratified by the declared driver, keeps a running count of hypotheses tested, and certifies findings against that search. In the pre-registered studies the computed statistics provided most of the protection. The MCP server and tool schemas currently ship an earlier, unstratified library gate; see the caution in the [Overview](#-overview).
+SignalGuard sits between an agent and the warehouse. For every subgroup a query evaluates, including ones hidden from the agent by `LIMIT` or `HAVING`, it computes a comparison stratified by the declared driver, keeps a running count of hypotheses tested, and certifies findings against that search. For the frontier models, a step-by-step prompt with the computed statistics provided most of the protection; for the primary open-weight model, SignalGuard was safer than the same statistics without it. The MCP server and tool schemas currently ship an earlier, unstratified library gate; see the caution in the [Overview](#-overview).
 
 > **Evidence at a Glance:**
-> * **Pre-registered Stage 2 (Phase 3, 120 live sessions).** Four frontier models explored synthetic credit warehouses with an exactly known data-generating process through unredacted SQL, under a pre-registration frozen before data collection. On a pure-noise warehouse, unassisted agents reported spurious subgroups in **18 of 28 sessions vs. 0 of 28 under SignalGuard** (Holm *p* = 1.2 × 10⁻⁷). A prompted statistician also reached 0 of 28, but recovered only **13.9%** of planted signals; SignalGuard recovered **55.6%** (non-inferiority confirmed, exact *p* = 2.4 × 10⁻⁴; superiority was not pre-registered). Stage 3 later showed this recall gap was largely specific to Stage 2's statistician prompt. See [the confirmatory study](REPORT.md#2-headline-results-two-pre-registered-confirmatory-studies-328-live-sessions).
-> * **Replication and mechanism test: pre-registered Stage 3 (208 live sessions, new seeds).** Amnesia replicated: **21 of 28** unassisted null sessions reported noise vs. **4 of 28** under SignalGuard (*p* = 4.6 × 10⁻⁶). But a statistician given the same per-subgroup stratified statistics, with no ledger, was about as safe (6 of 28) and recovered **more** planted signals (69.4% vs. 57.2%), and none of the three mechanism and robustness tests rejected. Most of the protection comes from giving agents correctly stratified statistics; the ledger's added value is not demonstrated. With a procedural prompt, the statistician's paralysis disappeared for two of three models. See [paper Section 3.6](paper/paper.md#36-stage-3-replication-and-mechanism) and [`Data/stage3_confirmatory_results.md`](Data/stage3_confirmatory_results.md).
+> * **Study 1: pre-registered Stage 2 (120 live sessions).** Four frontier models explored synthetic credit warehouses with an exactly known data-generating process through unredacted SQL, under a pre-registration frozen before data collection. On a pure-noise warehouse, unassisted agents reported spurious subgroups in **18 of 28 sessions vs. 0 of 28 under SignalGuard** (Holm *p* = 1.2 × 10⁻⁷). A prompted statistician also reached 0 of 28, but recovered only **13.9%** of planted signals; SignalGuard recovered **55.6%** (non-inferiority confirmed, exact *p* = 2.4 × 10⁻⁴; superiority was not pre-registered). Stage 3 later showed this recall gap was largely specific to Stage 2's statistician prompt. See [the confirmatory study](REPORT.md#2-headline-results-two-pre-registered-confirmatory-studies-328-live-sessions).
+> * **Study 2: replication and mechanism test, pre-registered Stage 3 (208 live sessions, new seeds).** Amnesia replicated: **21 of 28** unassisted null sessions reported noise vs. **4 of 28** under SignalGuard (*p* = 4.6 × 10⁻⁶). But a statistician given a procedural prompt and the same per-subgroup stratified statistics, with no ledger, was about as safe (6 of 28) and recovered **more** planted signals (69.4% vs. 57.2%), and none of the three mechanism and robustness tests rejected. For these models, most of the protection came from the procedural prompt with correctly stratified statistics; the ledger's added value was not demonstrated. With a procedural prompt, the statistician's paralysis disappeared for two of three models. See [the paper](paper/main.tex) and [`Data/stage3_confirmatory_results.md`](Data/stage3_confirmatory_results.md).
+> * **Study 3: open-weight models run locally, pre-registered (656 sessions).** Both protocols were repeated with Gemma 4 31B (primary) and Qwen 3.5 9B (descriptive), served by Ollama, on new seeds. Unassisted agents reported noise in **111 of 112** null sessions; with SignalGuard, Gemma failed **4 and 5 of 28**. Given the procedural prompt and the same statistics without the ledger, Gemma failed 15 of 28 against 5 of 28 with SignalGuard (Holm *p* = 0.017; the two arms also differ in prompt). Under the Study 1 protocol, SignalGuard was no safer than the prompted statistician (4 vs. 4 of 28), and the local models found few planted signals in any arm (Gemma 6–19%). See [the paper](paper/main.tex) and [`Data/local_ollama/`](Data/local_ollama/).
 > * **Exploratory: free exploration on real data (Phase 2, 240 live runs).** Five models wrote their own SQL for up to 8 turns on Lending Club, King County and Bank Marketing. Phase 2 **did not separate the arms**: mean FDR was 14.1% unassisted, 14.9% Bonferroni, 11.9% prefix-BH and 10.4% SignalGuard, but the bootstrap intervals overlap, and unassisted agents had a higher Discovery F1 than SignalGuard for 4 of 5 models. Unassisted Phase 2 sessions examined a median of 26 groups, against a median of 154 hypotheses in the confirmatory study (2,211 after a post-hoc audit of the hypothesis counter; see `Data/tracker_audit_summary.md`), which suggests (but does not show) that the risk grows with search breadth. See [Exploratory Evidence](REPORT.md#4-exploratory-evidence-on-real-world-data-phase-2-240-live-runs).
 > * **Exploratory: scripted exploration (Phase 1, 216 runs).** Models read a fixed transcript with planted small-cell traps and chose what to report. Because the holdout audit shares a small-cell rule with the gate, its 0% FDR is partly by construction; it demonstrates the mechanism, not production error rates. See the [Phase 1 archive](REPORT.md#8-supplementary-materials--phase-1-foundation-archive).
 > * **Harness lesson (Phase 2B, 24 live runs).** Supplying an isolated two-group contrast template (`CASE WHEN ... THEN 'target' ELSE 'rest' END`) reduced Sonnet's paralysis on Lending Club and Luna's Cartesian truncation. Unassisted Sonnet improved under the same template, so the change is attributable to the harness rather than to the governance arm. See the [ablation](REPORT.md#53-ablation-study-contrast-aware-query-formulation-24-live-runs).
@@ -92,17 +95,17 @@ LLM data agents (Claude Code, Cursor, LangGraph pipelines, Text-to-SQL assistant
 2. **Multiplicity paralysis.** Told to be rigorous without the tools to do it, some agents over-correct and report almost nothing.
 
 **What this repository contains:**
-* **Pre-registered evidence** (`paper/`, `Data/stage2_*`, `Data/stage3_*`). Two studies, 328 live sessions, four frontier models, synthetic warehouses with known ground truth. Amnesia is robust; most of the protection comes from giving agents correctly stratified statistics; the added value of session-level multiplicity accounting is not demonstrated. See [Key Results](#-key-results) and the [paper](paper/paper.md).
+* **Pre-registered evidence** (`paper/`, `Data/stage2_*`, `Data/stage3_*`, `Data/local_ollama/`). Three studies, 984 live sessions, four frontier models and two open-weight models run locally, synthetic warehouses with known ground truth. Amnesia is robust across models and studies. For the frontier models, most of the protection came from a procedural prompt with correctly stratified statistics, and the pre-registered tests did not show added value from session-level accounting; for the primary open-weight model, SignalGuard was safer than the same statistics without it. See [Key Results](#-key-results) and the [paper](paper/main.tex).
 * **The confirmatory gate** (`signalguard/deep_exploration_benchmark.py`). For every subgroup the database evaluates, including cells hidden by `LIMIT`/`HAVING`, it computes a test stratified by the declared driver, tracks the effective number of tests, and certifies with Benjamini–Hochberg. Binary outcomes and one declared driver only.
 * **The SignalGuard library, MCP server and governed SQL driver** (`signalguard/mcp_server.py`, `signalguard/governed_driver.py`). A general toolkit based on relative information gain: closed-form noise ceilings for discrete and continuous outcomes, vectorized permutation tests, and feature de-biasing (sections below).
 
-> ⚠️ **The MCP server and driver currently ship the library gate, not the confirmatory gate.** The library gate does not stratify. In an exploratory replay of the 328 recorded agent sessions it certified noise in 74% of streams on a warehouse whose only structure was a time-period effect, against 10% for the stratified confirmatory gate ([`paper/estimator_replay_results.md`](paper/estimator_replay_results.md), Section 4). Use it where confounding by a known driver is not a concern, or as an exploratory screen, until the two are unified.
+> ⚠️ **The MCP server and driver currently ship the library gate, not the confirmatory gate.** The library gate does not stratify. In an exploratory replay of the 328 recorded frontier-model sessions (Studies 1 and 2) it certified noise in 74% of streams on a warehouse whose only structure was a time-period effect, against 10% for the stratified confirmatory gate ([`paper/estimator_replay_results.md`](paper/estimator_replay_results.md), Section 4). Use it where confounding by a known driver is not a concern, or as an exploratory screen, until the two are unified.
 
 ## Which gate to use
 
 | Use | Gate | Status |
 | :--- | :--- | :--- |
-| Binary outcome with a known driver to adjust for (time period, channel mix, …) | Stratified confirmatory gate (`signalguard/deep_exploration_benchmark.py`) | **Supported.** Evaluated in both pre-registered studies. |
+| Binary outcome with a known driver to adjust for (time period, channel mix, …) | Stratified confirmatory gate (`signalguard/deep_exploration_benchmark.py`) | **Supported.** Evaluated in all three pre-registered studies. |
 | Multi-class outcome, or analyses where the driver structure is unclear | Conditional mutual information (gate G4 in the [exploratory replay](paper/estimator_replay_results.md)) | **Experimental.** Replay only; not evaluated live. |
 | Quick screening where confounding by a known driver is not a concern | Library gate (relative information gain), used by the MCP server and the governed SQL driver | **Experimental.** Does not stratify. Not recommended for confounded data (74% null-stream failures in the replay). |
 
@@ -115,9 +118,9 @@ Three points from the evidence so far:
 
 ## 🏆 Key Results
 
-See **[`REPORT.md`](REPORT.md)** for the complete technical report, mathematical derivations, the pre-registered confirmatory study and full tables. The confirmatory study used **Anthropic Claude Opus 5.5** (`claude-opus-5-5`), **Claude Sonnet 5.5** (`claude-sonnet-5-5`), **OpenAI GPT-6.1 Sol** (`gpt-6.1-sol`) and **Google Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`) on synthetic credit warehouses; the exploratory benchmarks used **Lending Club ($N=54.6\text{k}$)**, **King County Housing ($N=21.6\text{k}$)** and **UCI Bank Marketing ($N=41.2\text{k}$)**.
+The [paper](paper/main.tex) reports all three studies; **[`REPORT.md`](REPORT.md)** gives Studies 1 and 2 and the exploratory benchmarks in more detail, with derivations and full tables. Studies 1 and 2 used **Anthropic Claude Opus 5.5** (`claude-opus-5-5`), **Claude Sonnet 5.5** (`claude-sonnet-5-5`), **OpenAI GPT-6.1 Sol** (`gpt-6.1-sol`) and **Google Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`) on synthetic credit warehouses; Study 3 used **Gemma 4 31B** (`gemma4:31b-it-q8_0`) and **Qwen 3.5 9B** (`qwen3.5:9b-q8_0`) run locally through Ollama; the exploratory benchmarks used **Lending Club ($N=54.6\text{k}$)**, **King County Housing ($N=21.6\text{k}$)** and **UCI Bank Marketing ($N=41.2\text{k}$)**.
 
-### Pre-Registered Confirmatory Study, Stage 2 (primary evidence)
+### Study 1: Pre-Registered Confirmatory Study (Stage 2, 120 live sessions)
 
 ![Pre-Registered Confirmatory Study](paper/figures/fig11_stage2_confirmatory.png)
 *Figure: Pre-registered confirmatory study (120 live sessions, 4 models, known-DGP warehouses). (Left) Self-reported vs. actually evaluated hypothesis counts: unassisted agents undercount or overcount depending on the model, while SignalGuard reads the exact count from its ledger. (Right) Null-mart failure rate and pooled holdout FDR by arm: unassisted 18/28 failures (52.4% FDR) vs. 0/28 for both governed arms; inset: SignalGuard recovers 55.6% of planted signals vs. 13.9% for the prompted statistician.*
@@ -130,7 +133,7 @@ See **[`REPORT.md`](REPORT.md)** for the complete technical report, mathematical
 
 In Stage 2 the SignalGuard arm received computed $p$-values that the statistician did not (a tool confound). Stage 3 tested that confound directly (below).
 
-### Stage 3: Replication and Mechanism (pre-registered, 208 live sessions)
+### Study 2: Replication and Mechanism (pre-registered Stage 3, 208 live sessions)
 
 ![Stage 3 pre-registered figure](paper/figures/fig12_stage3_module_a.png)
 
@@ -143,7 +146,23 @@ In Stage 2 the SignalGuard arm received computed $p$-values that the statisticia
 
 Pre-registered tests: R1 (A1 > A4 null failures) rejected, *p* = 4.6 × 10⁻⁶. M1 (A3 > A4 failures), M2 (A4 > A3 recall) and M3 (A4 > A2 recall) were not rejected after Holm adjustment. All four SignalGuard null failures were gate certifications, three of them the same noise cell certified early in a session. Pre-registration: [`paper/stage3_preregistration.md`](paper/stage3_preregistration.md); exploratory follow-on replay: [`paper/estimator_replay_results.md`](paper/estimator_replay_results.md).
 
-Caveats: the studies cover one synthetic schema with a binary outcome, a stratifier known in advance, and four models; the A3–A4 contrast changes the prompt as well as the ledger; and the gate's error control is heuristic, with no formal FDR/FWER guarantee. See the [paper's limitations](paper/paper.md#7-limitations).
+### Study 3: Open-Weight Models Run Locally (pre-registered, 656 sessions)
+
+Both protocols were repeated on new seeds with two open-weight models served by Ollama at temperature 0 with thinking disabled: Gemma 4 31B (primary, carries the confirmatory tests) and Qwen 3.5 9B (descriptive). Null failures and unique-signal recall by arm:
+
+| Protocol and arm | Gemma 4 31B: null failures | Gemma: recall | Qwen 3.5 9B: null failures | Qwen: recall |
+| :--- | :---: | :---: | :---: | :---: |
+| Study 1 · unassisted analyst | 28/28 | 5.6% | 28/28 | 19.4% |
+| Study 1 · prompted statistician | 4/28 | 16.7% | 5/28 | 4.2% |
+| Study 1 · **SignalGuard** | **4/28** | 5.6% | 5/27 | 5.6% |
+| Study 2 · A1 unassisted analyst | 28/28 | 6.2% | 27/28 | 20.8% |
+| Study 2 · A2 statistician, procedural prompt | 15/28 | 18.8% | 12/28 | 20.1% |
+| Study 2 · A3 statistician + stratified statistics | 15/28 | 8.3% | 9/27 | 27.8% |
+| Study 2 · **A4 SignalGuard** | **5/28** | 6.2% | 8/27 | 4.3% |
+
+Unassisted agents reported noise in 111 of 112 null sessions, and the pre-registered safety tests against them were rejected for Gemma. M1 (A3 > A4 null failures) was also rejected for Gemma (15 vs. 5 of 28, Holm *p* = 0.017), but A3 and A4 differ in prompt as well as in the ledger. Under the Study 1 protocol SignalGuard was no safer than the prompted statistician (4 vs. 4 of 28), and both local models recovered few planted signals in any arm. Qwen counts exclude three SignalGuard sessions lost to context overflow and one truncated A3 answer. Pre-registration: [`paper/local_ollama_preregistration.md`](paper/local_ollama_preregistration.md); results: [`Data/local_ollama/`](Data/local_ollama/); transcripts: [Zenodo](https://doi.org/10.5281/zenodo.24978728).
+
+Caveats: the studies cover one synthetic schema with a binary outcome, a stratifier known in advance, and six models; the A3–A4 contrast changes the prompt as well as the ledger; and the gate's error control is heuristic, with no formal FDR/FWER guarantee. See the [paper](paper/main.tex) for its limitations.
 
 > **Which gate each component uses.** The confirmatory studies use the stratified gate in the benchmark tracker (`signalguard/deep_exploration_benchmark.py`). The MCP server (`signalguard/mcp_server.py`) and the governed SQL driver (`signalguard/governed_driver.py`) currently ship the earlier library gate (relative information gain with an effective-number-of-tests ceiling), which was used in the exploratory real-data studies. See [Which gate to use](#which-gate-to-use).
 
@@ -442,10 +461,11 @@ signal-guard/
 ├── paper/                        # Academic paper, LaTeX manuscript, & figures
 │   ├── main.tex
 │   ├── references.bib
-│   ├── paper.md
-│   ├── stage2_preregistration.md # Stage 2 pre-registration (v1.2.0)
-│   ├── stage3_preregistration.md # Stage 3 Module A pre-registration (v1.0.0)
-│   ├── estimator_replay_results.md # Exploratory replay of the 328 streams through alternative gates
+│   ├── paper.md                  # Pointer to the paper (main.tex is the source)
+│   ├── stage2_preregistration.md # Study 1 (Stage 2) pre-registration (v1.2.0)
+│   ├── stage3_preregistration.md # Study 2 (Stage 3 Module A) pre-registration (v1.0.0)
+│   ├── local_ollama_preregistration.md # Study 3 (local open-weight models) pre-registration (v1.0.0)
+│   ├── estimator_replay_results.md # Exploratory replay of the 328 Study 1 and 2 streams through alternative gates
 │   └── figures/
 ├── signalguard/                   # Core library
 │   ├── __init__.py               # Public API exports
@@ -501,6 +521,17 @@ All 288 tests pass in about 3 minutes.
 
 ## 📜 Citation & License
 
-If you use this code or data, please cite the paper; [`CITATION.cff`](CITATION.cff) has the details, and GitHub's "Cite this repository" button formats them. To cite a specific release of the code, use that release's DOI on Zenodo.
+If you use this code or data, please cite the paper; [`CITATION.cff`](CITATION.cff) has the details, and GitHub's "Cite this repository" button formats them:
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+```bibtex
+@misc{eldridge2026amnesia,
+  title   = {Multiplicity Amnesia and Paralysis in LLM Data Agents},
+  author  = {Eldridge, Peter S. and Faltyn, Mateusz and Nguyen, Minh},
+  note    = {Preprint submitted to arXiv},
+  year    = {2026}
+}
+```
+
+The Study 3 session transcripts have their own DOI: [10.5281/zenodo.24978728](https://doi.org/10.5281/zenodo.24978728).
+
+The code is licensed under the MIT License (see [LICENSE](LICENSE)); the paper is licensed under CC BY 4.0.

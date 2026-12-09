@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: >-
-  If you use this software or data, please cite the paper below. To cite a specific
-  release of the code, use the DOI of that release on Zenodo.
+  If you use this software or data, please cite the paper below. The Study 3 session
+  transcripts are archived separately with their own DOI (listed under identifiers).
 title: "SignalGuard: research harness for 'Multiplicity Amnesia and Paralysis in LLM Data Agents'"
 type: software
 authors:
@@ -9,8 +9,17 @@ authors:
     given-names: Peter S.
     orcid: "https://orcid.org/0000-0002-1358-7897"
     affiliation: Independent Researcher
+  - family-names: Faltyn
+    given-names: Mateusz
+    affiliation: Trilemma Foundation
+version: paper1-v2.1
+date-released: 2026-12-09
 license: MIT
 repository-code: "https://github.com/eldridzakis/signal-guard"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24978728"
+    description: "Study 3 session transcripts and results (local open-weight models)"
 keywords:
   - LLM agents
   - multiple testing
@@ -18,14 +27,21 @@ keywords:
   - data agents
   - text-to-SQL
   - pre-registration
-# TODO at release: add version (the release tag), date-released, and after the arXiv
-# announcement add the arXiv identifier and DOI to preferred-citation.
 preferred-citation:
   type: article
-  title: "Multiplicity Amnesia and Paralysis in LLM Data Agents: Two Pre-Registered Studies of Statistical Guardrails"
+  title: "Multiplicity Amnesia and Paralysis in LLM Data Agents"
   authors:
     - family-names: Eldridge
       given-names: Peter S.
       orcid: "https://orcid.org/0000-0002-1358-7897"
       affiliation: Independent Researcher
+    - family-names: Faltyn
+      given-names: Mateusz
+      affiliation: Trilemma Foundation
+    - family-names: Nguyen
+      given-names: Minh
+      orcid: "https://orcid.org/0000-0001-5940-8877"
+      affiliation: Florida Atlantic University
+  journal: "Preprint submitted to arXiv"
   year: 2026
+  month: 12
