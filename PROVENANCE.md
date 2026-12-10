@@ -34,4 +34,5 @@ is available to reviewers on request.
 | `fc69a69` | `913511a` |  | 2026-11-15 | Study 3 data lock (Deviation 1); recorded in the Study 3 provenance files |
 | `a77f0fd` | `8e72436` | `paper1-v2` | 2026-12-09 | earlier release snapshot (adds PROVENANCE.md) |
 | `aa14262` | `21897d0` | `paper1-v2.1` | 2026-12-09 | earlier release snapshot (adds PROVENANCE.md) |
-| `21393d1` | `this commit` |  | 2026-12-10 | release snapshot (adds PROVENANCE.md) |
+| `21393d1` | `5230080` | `paper1-arxiv-v1` | 2026-12-10 | earlier release snapshot (adds PROVENANCE.md) |
+| `6e14b8a` | `this commit` |  | 2026-12-10 | release snapshot (adds PROVENANCE.md) |
