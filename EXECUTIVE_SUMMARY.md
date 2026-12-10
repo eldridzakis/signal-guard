@@ -6,7 +6,7 @@
 
 > 🎨 **Interactive Visual Dashboard:** an interactive version of this brief, covering all three studies, is at **[eldridzakis.github.io/signal-guard](https://eldridzakis.github.io/signal-guard/)** (or via [docs/index.html](docs/index.html)).
 >
-> **Update (December 2026).** This brief describes the first two pre-registered tests. The paper ([`paper/main.tex`](paper/main.tex), submitted to arXiv) adds a third that repeated both with two open-weight models run on local hardware: unassisted agents reported fake findings in 111 of 112 runs on data with nothing real, and for the main local model SignalGuard was safer than the same statistics without it.
+> **Update (December 2026).** This brief describes the first two pre-registered tests. The paper ([arXiv:2612.15333](https://arxiv.org/abs/2612.15333)) adds a third that repeated both with two open-weight models run on local hardware: unassisted agents reported fake findings in 111 of 112 runs on data with nothing real, and for the main local model SignalGuard was safer than the same statistics without it.
 
 ---
 
@@ -149,5 +149,5 @@ If your team is deploying LLMs, semantic layers, or automated analytics against 
 
 ## Next Steps
 
-* **For the full results, methods and limitations:** read the paper ([`paper/main.tex`](paper/main.tex), submitted to arXiv) and [`REPORT.md`](REPORT.md).
+* **For the full results, methods and limitations:** read the paper ([arXiv:2612.15333](https://arxiv.org/abs/2612.15333)) and [`REPORT.md`](REPORT.md).
 * **To install and run the MCP server:** read [`README.md`](README.md).

@@ -3,7 +3,7 @@
 **Technical Report**
 *Primary evidence: two pre-registered confirmatory studies of 328 live agent sessions on synthetic warehouses with a known data-generating process (Phase 3, Stages 2 and 3). Supporting evidence: exploratory benchmarks on three real-world datasets (Phases 1 and 2), a contrast-aware ablation, and controlled simulations. A separate AutoML feature-discovery benchmark, not part of the paper, is reported in Section 7.*
 
-This report follows the framing of the accompanying paper ([`paper/main.tex`](paper/main.tex); submitted to arXiv). Where the two differ, the paper is authoritative.
+This report follows the framing of the accompanying paper ([arXiv:2612.15333](https://arxiv.org/abs/2612.15333); source [`paper/main.tex`](paper/main.tex)). Where the two differ, the paper is authoritative.
 
 > **Scope (December 2026).** This report covers Studies 1 and 2 (Stages 2 and 3) and the exploratory work. The paper adds a third pre-registered study that repeated both protocols with two open-weight models run locally (656 sessions): unassisted agents reported noise in 111 of 112 null sessions, and for the primary model, Gemma 4 31B, SignalGuard was safer than a statistician given the same statistics (5 vs. 15 of 28; the arms also differ in prompt). The paper's overall conclusion is that, for the frontier models, most of the protection came from a procedural prompt with correctly stratified statistics. Results for Study 3 are in [`Data/local_ollama/`](Data/local_ollama/) and the [README](README.md#study-3-open-weight-models-run-locally-pre-registered-656-sessions).
 

@@ -12,8 +12,8 @@ authors:
   - family-names: Faltyn
     given-names: Mateusz
     affiliation: Trilemma Foundation
-version: paper1-v2.1
-date-released: 2026-12-09
+version: paper1-arxiv-v1
+date-released: 2026-12-10
 license: MIT
 repository-code: "https://github.com/eldridzakis/signal-guard"
 identifiers:
@@ -42,6 +42,8 @@ preferred-citation:
       given-names: Minh
       orcid: "https://orcid.org/0000-0001-5940-8877"
       affiliation: Florida Atlantic University
-  journal: "Preprint submitted to arXiv"
+  journal: "arXiv preprint arXiv:2612.15333"
+  doi: "10.48550/arXiv.2612.15333"
+  url: "https://arxiv.org/abs/2612.15333"
   year: 2026
   month: 12

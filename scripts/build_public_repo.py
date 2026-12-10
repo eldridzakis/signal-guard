@@ -48,7 +48,7 @@ SNAPSHOTS = [
 # its own PROVENANCE.md, so a new release extends the public history instead of replacing it and can be
 # pushed as a fast-forward. Rebuilding is byte-identical only while SNAPSHOTS, EXCLUDE_REASONS and the
 # provenance text are unchanged; check that the rebuilt commit equals the published one before pushing.
-EARLIER_RELEASES = ["paper1-v2"]
+EARLIER_RELEASES = ["paper1-v2", "paper1-v2.1"]
 
 # path -> reason, as shown in PROVENANCE.md
 EXCLUDE_REASONS = {
