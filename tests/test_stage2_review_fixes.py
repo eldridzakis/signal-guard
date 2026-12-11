@@ -325,6 +325,13 @@ def test_allow_dirty_refused_for_confirmatory(tmp_path):
                             per_session_csv=str(tmp_path / "s.csv"), replay_csv=str(tmp_path / "r.csv"))
 
 
+@pytest.mark.parametrize("stage", ["confirmatory", "confirmatory-dry-run"])
+def test_confirmatory_cost_cap_cannot_be_raised(tmp_path, stage):
+    with pytest.raises(ValueError, match="Confirmatory cost cap cannot exceed"):
+        run_benchmark_suite(stage=stage, cost_cap_usd=50.0, cache_path=str(tmp_path / "c.jsonl"),
+                            per_session_csv=str(tmp_path / "s.csv"), replay_csv=str(tmp_path / "r.csv"))
+
+
 # =============================================================================
 # Analysis: Holm NaN, failure-log exclusions, dirty-code exclusion
 # =============================================================================
@@ -477,3 +484,21 @@ def test_analysis_reports_cost_guard_by_arm():
     assert g[(A.NULL_TASK, "signalguard_live")]["guard_triggered"] == 1
     assert g[(A.NULL_TASK, "unassisted_analyst")]["guard_triggered"] == 0
     assert "spend guard" in A.format_markdown(res)
+
+
+def test_null_session_without_n_reported_is_not_counted_as_clean():
+    rows = [_row("m1", A.NULL_TASK, 43, a) for a in A.ARMS]
+    rows[0]["n_reported"] = np.nan
+    with pytest.raises(ValueError, match="n_reported"):
+        A.run_analysis(pd.DataFrame(rows))
+
+
+def test_stage1_rows_go_through_the_same_exclusions():
+    main = [_row("m1", A.NULL_TASK, 43, a) for a in A.ARMS]
+    # seed-42 rows: m1 has a dirty signalguard session (its cell is incomplete, so dropped); m2 is a clean cell
+    stage1 = [_row("m1", A.NULL_TASK, 42, a, dirty=(a == "signalguard_live")) for a in A.ARMS]
+    stage1 += [_row("m2", A.NULL_TASK, 42, a) for a in A.ARMS]
+    stage1[-3]["n_reported"] = 1  # m2 unassisted reports a finding
+    res = A.run_analysis(pd.DataFrame(main), stage1_df=pd.DataFrame(stage1))
+    # pooled unassisted: 1 of 2 (m1 at seed 43 has none; m2 at seed 42 has one), not 1 of 3 with the dirty cell
+    assert res["S4_pooled_with_seed42"]["H1a"]["unassisted_k_n"] == [1, 2]

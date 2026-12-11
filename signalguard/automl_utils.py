@@ -36,8 +36,10 @@ def get_regression_bins(df: pd.DataFrame) -> List[int]:
         if re.search(pattern=r"\d+", string=column)
     ]
 
-    if len(columns) > 0 and re.search(string=columns[-1], pattern=r"\d+$"):
-        bins.append(int(re.search(string=columns[-1], pattern=r"\d+$").group()))
+    # The loop already took the last column's first number; add its trailing number only if that is a different edge.
+    tail = re.search(string=columns[-1], pattern=r"\d+$") if len(columns) > 0 else None
+    if tail and int(tail.group()) != bins[-1]:
+        bins.append(int(tail.group()))
 
     return bins
 

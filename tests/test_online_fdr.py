@@ -4,7 +4,7 @@ Tests:
   - default_gamma_schedule mathematical properties (monotonic decay, normalization, positivity).
   - LORDPlusPlusController invariants, wealth decay on null, discovery wealth boost, and dynamic extension.
   - SAFFRONController candidate-aware alpha-wealth preservation and discovery wealth boosts.
-  - Monte Carlo empirical FDR control (FDR <= 0.05 across 300 null streams).
+  - Monte Carlo FDR control under the global null: P(any rejection in a stream) <= 0.05 across 1000 null streams.
   - Paired cluster bootstrap engine (CIs ordering, pairing consistency, zero-delta on self).
   - StatisticalArmAuditor integration with lord_pp, saffron, and the k_groups < 2 edge case.
 """
@@ -139,13 +139,15 @@ class TestOnlineFDRControllers(unittest.TestCase):
         self.assertEqual(len(saff.candidate_history), 0)
 
     def test_monte_carlo_null_stream_fdr_control(self):
-        """Verifies that empirical FDR <= alpha = 0.05 across 300 Monte Carlo pure null streams."""
-        n_trials = 300
+        """Under the global null, FDR = P(any rejection), so P(any rejection in a stream) must stay <= alpha.
+
+        Counting discoveries per test does not measure this. A naive per-test rule (reject if p <= alpha) fails it.
+        """
+        n_trials = 1000
         stream_len = 40
         rng = np.random.default_rng(42)
 
-        lord_discoveries = 0
-        saff_discoveries = 0
+        lord_any = saff_any = naive_any = 0
 
         for _ in range(n_trials):
             null_p_vals = rng.uniform(0.0, 1.0, size=stream_len)
@@ -153,22 +155,24 @@ class TestOnlineFDRControllers(unittest.TestCase):
             lord = LORDPlusPlusController(alpha=0.05)
             saff = SAFFRONController(alpha=0.05, lambda_cand=0.5)
 
+            lord_rejected = saff_rejected = False
             for p in null_p_vals:
-                r_l = lord.test_p_value(p)
-                if r_l["rejected"]:
-                    lord_discoveries += 1
+                lord_rejected |= bool(lord.test_p_value(p)["rejected"])
+                saff_rejected |= bool(saff.test_p_value(p)["rejected"])
 
-                r_s = saff.test_p_value(p)
-                if r_s["rejected"]:
-                    saff_discoveries += 1
+            lord_any += lord_rejected
+            saff_any += saff_rejected
+            naive_any += bool(np.any(null_p_vals <= 0.05))
 
-        # Total hypotheses = n_trials * stream_len = 12,000
-        # Under pure null, empirical FDR = (false discoveries) / (total tests) or per-trial FDR
-        lord_null_rate = lord_discoveries / float(n_trials * stream_len)
-        saff_null_rate = saff_discoveries / float(n_trials * stream_len)
+        se = np.sqrt(0.05 * 0.95 / n_trials)
+        lord_fwer = lord_any / float(n_trials)
+        saff_fwer = saff_any / float(n_trials)
+        naive_fwer = naive_any / float(n_trials)
 
-        self.assertLess(lord_null_rate, 0.05, f"LORD++ null false alarm rate {lord_null_rate} exceeded 0.05")
-        self.assertLess(saff_null_rate, 0.05, f"SAFFRON null false alarm rate {saff_null_rate} exceeded 0.05")
+        self.assertLessEqual(lord_fwer, 0.05 + 3 * se, f"LORD++ P(any null rejection) {lord_fwer} exceeded 0.05")
+        self.assertLessEqual(saff_fwer, 0.05 + 3 * se, f"SAFFRON P(any null rejection) {saff_fwer} exceeded 0.05")
+        # The naive rule fails the check (about 1 - 0.95**40), so the check has power.
+        self.assertGreater(naive_fwer, 0.5)
 
 
 class TestPairedClusterBootstrap(unittest.TestCase):
@@ -231,6 +235,21 @@ class TestPairedClusterBootstrap(unittest.TestCase):
         self.assertEqual(sg_row["delta_fdr_ci_low"], 0.0)
         self.assertEqual(sg_row["delta_fdr_ci_high"], 0.0)
         self.assertEqual(sg_row["delta_fdr_p_value"], 1.0)
+
+    def test_paired_cluster_bootstrap_rejects_missing_and_duplicate_cells(self):
+        def make_records():
+            return [
+                {"model": m, "arm": a, "task": t, "seed": s, "empirical_fdr": 10.0, "precision": 90.0,
+                 "signal_recall": 40.0, "discovery_f1": 0.5, "n_reported": 3, "n_replicated": 2}
+                for m in ("model_a", "model_b") for t in ("task_1", "task_2") for s in (42, 59)
+                for a in ("unassisted", "bonferroni", "benjamini_hochberg", "signalguard")
+            ]
+
+        paired_cluster_bootstrap_phase2(make_records(), n_boot=20, seed=1)  # complete grid is accepted
+        with self.assertRaises(ValueError):
+            paired_cluster_bootstrap_phase2(make_records()[:-1], n_boot=20, seed=1)
+        with self.assertRaises(ValueError):
+            paired_cluster_bootstrap_phase2(make_records() + [make_records()[0]], n_boot=20, seed=1)
 
 
 class TestStatisticalArmAuditorOnlineFDR(unittest.TestCase):

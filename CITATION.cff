@@ -12,8 +12,8 @@ authors:
   - family-names: Faltyn
     given-names: Mateusz
     affiliation: Trilemma Foundation
-version: paper1-arxiv-v1.1
-date-released: 2026-12-10
+version: paper1-arxiv-v1.2
+date-released: 2026-12-11
 license: MIT
 repository-code: "https://github.com/eldridzakis/signal-guard"
 identifiers:

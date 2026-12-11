@@ -488,7 +488,10 @@ Equip OpenAI or Anthropic tool-calling agents with live guardrails using `create
 # CELL 13: SECTION 5 CODE
 # ==========================================
 add_code(r"""# Live Agent Tool Definition & Inspection
-tools_wrapper = create_agent_tools()
+from signalguard.mcp_server import GuardedSessionLedger
+
+# The operator binds the agent to one session; calls naming any other session are refused
+tools_wrapper = create_agent_tools(guard=GuardedSessionLedger(session_id="claude_agent_session_1"))
 
 # 1. Inspect OpenAI-compatible tool schemas
 openai_schemas = get_openai_tools()

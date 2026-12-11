@@ -288,6 +288,18 @@ def paired_cluster_bootstrap_phase2(
     arms = ["unassisted", "bonferroni", "benjamini_hochberg", "signalguard"]
     sg_idx = arms.index("signalguard")
 
+    # Every (model, arm, cluster) cell must hold exactly one record: missing cells would be zero-filled and
+    # duplicates silently collapsed, both biasing the bootstrap.
+    cell_counts = df[df["arm"].isin(arms)].groupby(["model", "arm", "cluster_id"]).size()
+    full_index = pd.MultiIndex.from_product([models, arms, range(n_clusters)], names=["model", "arm", "cluster_id"])
+    cell_counts = cell_counts.reindex(full_index, fill_value=0)
+    bad = cell_counts[cell_counts != 1]
+    if len(bad):
+        raise ValueError(
+            f"paired_cluster_bootstrap_phase2 needs exactly one record per (model, arm, cluster): "
+            f"{int((bad == 0).sum())} missing, {int((bad > 1).sum())} duplicated; first: {bad.index[0]}"
+        )
+
     rng = np.random.default_rng(seed)
     # Common cluster bootstrap draws: shape (n_boot, n_clusters)
     boot_clusters = rng.choice(n_clusters, size=(n_boot, n_clusters), replace=True)

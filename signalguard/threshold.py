@@ -97,10 +97,9 @@ class FeatureNoiseThreshold:
                 raise ValueError("Either target_distribution or minority_frac must be provided.")
 
         self.nrows = nrows
-        if isinstance(target_distribution, (int, float)):
-            self.class_weights = [float(target_distribution)]
-        else:
-            self.class_weights = list(np.asarray(target_distribution, dtype=float))
+        # Any 0-d value (Python or numpy scalar, e.g. np.float32) is a minority fraction, not a distribution
+        weights = np.asarray(target_distribution, dtype=float)
+        self.class_weights = [float(weights)] if weights.ndim == 0 else list(weights)
 
         # Determine R and C
         r = cardinality_x if cardinality_x is not None else n_feature_categories
@@ -174,6 +173,9 @@ class FeatureNoiseThreshold:
         candidate_df: Optional[Union[pd.DataFrame, np.ndarray]] = None,
     ) -> float:
         """Calculates the feature significance threshold controlling Family-Wise Error Rate (FWER).
+
+        Caveat: when M_eff (effective_features_evaluated or candidate_df) is used in place of M_raw, the Bonferroni
+        threshold is a heuristic. Li-Ji / Cheverud-Nyholt M_eff is not proven to give FWER control at alpha.
 
         Parameters
         ----------
@@ -297,6 +299,9 @@ def estimate_effective_tests(
 ) -> Dict[str, Any]:
     """Estimates the effective number of independent hypothesis tests (M_eff <= M_raw).
 
+    Caveat: NaN values are replaced by 0 before standardising, so a missing value counts as an observation of 0
+    rather than being dropped. This is a convention, not a tested choice.
+
     Uses the linear algebra Frobenius-norm trace identity:
         sum_{i=1}^M lambda_i^2 = Tr(R^2) = ||R||_F^2
     avoiding costly O(M^3) eigendecompositions. If M > N, applies the dual Gram
@@ -405,6 +410,9 @@ def estimate_effective_tests_from_correlation(
     corr_matrix: Union[pd.DataFrame, np.ndarray, Sequence[Sequence[float]]]
 ) -> Dict[str, Any]:
     """Estimates M_eff directly from an M x M pairwise correlation or association matrix R.
+
+    Caveat: NaN entries of R are replaced by 0 (no correlation) and the result is clipped to [-1, 1].
+    This is a convention, not a tested choice.
 
     Uses the Frobenius-norm trace identity Tr(R^2) = ||R||_F^2 in O(M^2) operations
     with zero row-level data scans, applying the Cheverud-Nyholt eigenvalue variance

@@ -62,3 +62,12 @@ desktop.ini
 *.zip
 *.tar.gz
 
+
+# Local Ollama runtime state: locks, run logs and per-slot working directories.
+# Ignore rules do not untrack files; the tracked pilot and determinism outputs stay tracked.
+Data/local_ollama/locks/
+Data/local_ollama/*.log
+Data/local_ollama/**/slot[0-9]*/
+
+# Shakedown run archives (local only)
+Data/shakedown_archive_*/

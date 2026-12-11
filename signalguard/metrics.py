@@ -207,7 +207,8 @@ def anova_rig_from_group_stats(
     -------
     dict
         Dictionary containing:
-          - 'observed_rig': float in [0, 1]
+          - 'observed_rig': float in [0, 1]. This is the Gaussian mutual information I(X; Y) in bits, clipped to
+            [0, 1]. It is NOT divided by the target entropy, so it is not a normalised RIG as the name suggests.
           - 'eta_squared': float in [0, 1]
           - 'f_statistic': float (one-way ANOVA F)
           - 'p_value': float (exact F-distribution p-value)

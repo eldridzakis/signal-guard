@@ -161,12 +161,22 @@ class PermutationObject:
         feature_cols: Optional[Sequence[str]] = None,
         gain_threshold: float = 0.0005
     ) -> "PermutationObject":
-        """Alternative constructor initializing from an existing DataFrame."""
+        """Alternative constructor initializing from an existing DataFrame.
+
+        The target column is stored as 'target', which the null-distribution methods expect. Missing values
+        in the target or the features raise ValueError, since the factorisation cannot place them.
+        """
         obj = cls()
-        obj.nrows = len(df)
         if feature_cols is None:
             feature_cols = [c for c in df.columns if c != target]
-        obj.data = df[[target] + list(feature_cols)].copy()
+        feature_cols = list(feature_cols)
+        if target != "target" and "target" in feature_cols:
+            raise ValueError("a feature column named 'target' clashes with the renamed target column")
+        cols = [target] + feature_cols
+        if df[cols].isna().to_numpy().any():
+            raise ValueError("target and feature columns must not contain missing values")
+        obj.nrows = len(df)
+        obj.data = df[cols].rename(columns={target: "target"})
         obj.gain_threshold = gain_threshold
         return obj
 

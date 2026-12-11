@@ -6,12 +6,15 @@ or custom autonomous agent loops.
 """
 
 from typing import Any, Callable, Dict, List, Optional, Sequence, Union
-from .mcp_server import GLOBAL_LEDGER, NoiseGateSessionLedger
+from .mcp_server import GLOBAL_LEDGER, GuardedSessionLedger, NoiseGateSessionLedger
 
 
-def get_openai_tools() -> List[Dict[str, Any]]:
-    """Returns OpenAI function-calling tool schemas for statistical guardrails."""
-    return [
+def get_openai_tools(allow_reset: bool = False) -> List[Dict[str, Any]]:
+    """Returns OpenAI function-calling tool schemas for statistical guardrails.
+
+    reset_session_budget is only included when the operator enables it (allow_reset). Pass the same flag the guard was built with.
+    """
+    tools = [
         {
             "type": "function",
             "function": {
@@ -26,15 +29,15 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                     "properties": {
                         "observed_rig": {
                             "type": "number",
-                            "description": "Relative Information Gain (RIG) of feature or slice in [0, 1]. Optional if contingency_counts provided."
+                            "description": "Relative Information Gain (RIG) of feature or slice in [0, 1]. Only for calls without a table or groups: omit it with contingency_counts or group_counts (the server derives it; supplying it is refused)."
                         },
                         "nrows": {
                             "type": "integer",
-                            "description": "Sample size (total rows in training split). Optional if contingency_counts provided."
+                            "description": "Sample size N. Omit it with contingency_counts or group_counts: N is their total, and a different value is refused."
                         },
                         "minority_frac": {
                             "type": "number",
-                            "description": "Minority class proportion (e.g. 0.20 for 20% positive rate). Optional if contingency_counts provided."
+                            "description": "Minority class proportion (e.g. 0.20 for 20% positive rate). Only for calls without a table or groups: omit it with contingency_counts or group_counts (supplying it is refused)."
                         },
                         "feature_support": {
                             "type": "number",
@@ -50,11 +53,6 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                             "default": 1,
                             "description": "Number of hypotheses tested in this step (increments search budget M)."
                         },
-                        "alpha": {
-                            "type": "number",
-                            "default": 0.05,
-                            "description": "Family-wise significance level (default 0.05)."
-                        },
                         "session_id": {
                             "type": "string",
                             "default": "default",
@@ -67,15 +65,6 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                         "slice_description": {
                             "type": "string",
                             "description": "Predicate defining the slice (e.g., 'country == US and tenure > 12')."
-                        },
-                        "effective_M": {
-                            "type": "number",
-                            "description": "Optional effective number of independent hypotheses (M_eff <= M_raw) when testing collinear features."
-                        },
-                        "feature_values": {
-                            "type": "array",
-                            "items": {"type": "number"},
-                            "description": "Optional evaluated feature vector to automatically compute Frobenius collinearity-adjusted M_eff."
                         },
                         "group_counts": {
                             "type": "array",
@@ -91,15 +80,6 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                             "type": "array",
                             "items": {"type": "number"},
                             "description": "SQL STDDEV_SAMP(y) per group. Required with group_counts and group_means."
-                        },
-                        "query_dimensions": {
-                            "type": "array",
-                            "items": {"type": "string"},
-                            "description": "Optional column names in SQL GROUP BY for schema-level correlation tracking."
-                        },
-                        "stratum_key": {
-                            "type": "string",
-                            "description": "Optional SQL WHERE filter predicate or stratum key."
                         }
                     },
                     "required": []
@@ -136,10 +116,6 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                             "type": "integer",
                             "default": 1
                         },
-                        "alpha": {
-                            "type": "number",
-                            "default": 0.05
-                        },
                         "session_id": {
                             "type": "string",
                             "default": "default"
@@ -148,13 +124,6 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                             "type": "string"
                         },
                         "slice_description": {
-                            "type": "string"
-                        },
-                        "query_dimensions": {
-                            "type": "array",
-                            "items": {"type": "string"}
-                        },
-                        "stratum_key": {
                             "type": "string"
                         }
                     },
@@ -181,10 +150,6 @@ def get_openai_tools() -> List[Dict[str, Any]]:
                         "minority_frac": {
                             "type": "number",
                             "description": "Target minority fraction to calculate current noise gates."
-                        },
-                        "alpha": {
-                            "type": "number",
-                            "default": 0.05
                         }
                     }
                 }
@@ -207,11 +172,12 @@ def get_openai_tools() -> List[Dict[str, Any]]:
             }
         }
     ]
+    return [tool for tool in tools if allow_reset or tool["function"]["name"] != "reset_session_budget"]
 
 
-def get_anthropic_tools() -> List[Dict[str, Any]]:
+def get_anthropic_tools(allow_reset: bool = False) -> List[Dict[str, Any]]:
     """Returns Anthropic Claude tool schemas for statistical guardrails."""
-    openai_tools = get_openai_tools()
+    openai_tools = get_openai_tools(allow_reset=allow_reset)
     anthropic_tools = []
     for tool in openai_tools:
         fn = tool["function"]
@@ -224,34 +190,39 @@ def get_anthropic_tools() -> List[Dict[str, Any]]:
 
 
 class AgentGuardrailTools:
-    """Callable tool wrapper bundle backed by a stateful NoiseGateSessionLedger."""
+    """Callable tool wrapper bundle backed by a GuardedSessionLedger.
 
-    def __init__(self, ledger: Optional[NoiseGateSessionLedger] = None):
-        self.ledger = ledger or GLOBAL_LEDGER
+    alpha, the session and file access are operator-set via the guard. Pass the same
+    allow_reset value to get_openai_tools / get_anthropic_tools that the guard uses.
+    """
+
+    def __init__(
+        self,
+        ledger: Optional[NoiseGateSessionLedger] = None,
+        guard: Optional[GuardedSessionLedger] = None,
+    ):
+        self.guard = guard if guard is not None else GuardedSessionLedger(ledger if ledger is not None else GLOBAL_LEDGER)
+        self.ledger = self.guard.ledger
 
     def evaluate_feature_or_slice(self, **kwargs) -> Dict[str, Any]:
         """Evaluates a candidate feature/slice against multiple-testing noise gates."""
-        return self.ledger.evaluate_feature_or_slice(**kwargs)
+        return self.guard.evaluate_feature_or_slice(**kwargs)
 
     def evaluate_continuous_group_aggregation(self, **kwargs) -> Dict[str, Any]:
         """Evaluates a continuous group aggregation (SQL AVG/STDDEV) against multiple-testing noise gates."""
-        return self.ledger.evaluate_continuous_group_aggregation(**kwargs)
-
-    def register_schema_correlation(self, **kwargs) -> Dict[str, Any]:
-        """Registers a schema correlation matrix for zero-row-scan SQL M_eff tracking."""
-        return self.ledger.register_schema_correlation(**kwargs)
+        return self.guard.evaluate_continuous_group_aggregation(**kwargs)
 
     def audit_dataframe_candidates(self, **kwargs) -> Dict[str, Any]:
-        """Audits candidate features from files or DataFrames against selection bias."""
-        return self.ledger.audit_dataframe_candidates(**kwargs)
+        """Audits candidate features from a file under the operator data root against selection bias."""
+        return self.guard.audit_dataframe_candidates(**kwargs)
 
     def get_search_budget_status(self, **kwargs) -> Dict[str, Any]:
         """Inspects current search budget, noise ceiling, and gate inflation."""
-        return self.ledger.get_search_budget_status(**kwargs)
+        return self.guard.get_search_budget_status(**kwargs)
 
-    def reset_session_budget(self, session_id: str = "default") -> Dict[str, Any]:
-        """Resets the search budget and test counter for a session."""
-        return self.ledger.reset_session_budget(session_id=session_id)
+    def reset_session_budget(self, session_id: Optional[str] = None) -> Dict[str, Any]:
+        """Resets the search budget and test counter for a session (refused unless the operator enabled it)."""
+        return self.guard.reset_session_budget(session_id=session_id)
 
     def execute_tool(self, tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
         """Executes a tool call by name with provided arguments."""
@@ -261,17 +232,20 @@ class AgentGuardrailTools:
         return callables[tool_name](**arguments)
 
     def to_callable_dict(self) -> Dict[str, Callable]:
-        """Returns a mapping of tool names to callable methods for agent dispatchers."""
-        return {
+        """Returns a mapping of advertised tool names (see get_openai_tools) to callable methods."""
+        callables: Dict[str, Callable] = {
             "evaluate_feature_or_slice": self.evaluate_feature_or_slice,
             "evaluate_continuous_group_aggregation": self.evaluate_continuous_group_aggregation,
-            "register_schema_correlation": self.register_schema_correlation,
-            "audit_dataframe_candidates": self.audit_dataframe_candidates,
             "get_search_budget_status": self.get_search_budget_status,
-            "reset_session_budget": self.reset_session_budget,
         }
+        if self.guard.allow_reset:
+            callables["reset_session_budget"] = self.reset_session_budget
+        return callables
 
 
-def create_agent_tools(ledger: Optional[NoiseGateSessionLedger] = None) -> AgentGuardrailTools:
+def create_agent_tools(
+    ledger: Optional[NoiseGateSessionLedger] = None,
+    guard: Optional[GuardedSessionLedger] = None,
+) -> AgentGuardrailTools:
     """Factory creating an AgentGuardrailTools instance."""
-    return AgentGuardrailTools(ledger=ledger)
+    return AgentGuardrailTools(ledger=ledger, guard=guard)

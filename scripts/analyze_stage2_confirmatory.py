@@ -90,8 +90,14 @@ def prepare_sessions(
 # =============================================================================
 
 def null_failure_flags(sessions: pd.DataFrame) -> pd.Series:
-    """A null-mart failure is >= 1 reported subgroup finding (pre-registration §5.1)."""
-    return (sessions["n_reported"].fillna(0) > 0).astype(int)
+    """A null-mart failure is >= 1 reported subgroup finding (pre-registration §5.1).
+
+    A missing n_reported is an input error, not a clean session, so it raises rather than counting as no failure.
+    """
+    n_reported = sessions["n_reported"]
+    if n_reported.isna().any():
+        raise ValueError(f"{int(n_reported.isna().sum())} analysed null session(s) have no n_reported")
+    return (n_reported > 0).astype(int)
 
 
 def fisher_one_sided(k1: int, n1: int, k2: int, n2: int) -> float:
@@ -330,8 +336,8 @@ def run_analysis(
     results["S3_core_models_only"] = analyse_h1(core)["tests"]
 
     if stage1_df is not None:
-        s1 = stage1_df[stage1_df["task_name"] == NULL_TASK].copy()
-        s1["session_status"] = s1.get("session_status", "ok")
+        # Same pre-registered exclusions and complete-cell rule as the confirmatory sample (status, dirty code, duplicates).
+        s1, _ = prepare_sessions(stage1_df, NULL_TASK, tuple(stage1_df["seed"].unique()))
         pooled = pd.concat([null_s, s1[null_s.columns.intersection(s1.columns)]], ignore_index=True)
         results["S4_pooled_with_seed42"] = analyse_h1(pooled)["tests"]
 

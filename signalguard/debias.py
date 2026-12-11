@@ -92,7 +92,7 @@ class FeatureDebiaser:
         metric_name: str = "rig",
         seed: Optional[int] = 42
     ) -> pd.DataFrame:
-        """Computes Out-of-Fold (OOF) cross-validated metric to eliminate selection leakage.
+        """Computes the out-of-fold (OOF) metric per fold, and its difference from size-matched in-sample subsets.
 
         Parameters
         ----------
@@ -114,7 +114,16 @@ class FeatureDebiaser:
         Returns
         -------
         pd.DataFrame
-            DataFrame with train_metric, mean_oof_metric, and oof_bias.
+            DataFrame with feature, train_{metric_name} (full sample), oof_{metric_name} (mean out-of-fold), oof_bias and
+            overfitting_ratio_oof.
+
+        Notes
+        -----
+        oof_bias is the mean metric on random in-sample subsets, each matched in size to one fold, minus the mean
+        out-of-fold metric. The default metric (rig) is model-free, as is any metric_fn that fits nothing: nothing is fitted on the training folds, so there is no
+        fitting step that could create optimism. Both terms are the same plug-in metric on random subsets of equal
+        size, so oof_bias has expectation zero for genuine and noise features alike. It measures only subsampling
+        noise. It is not an optimism or selection-bias estimate, and the audit does not use it as one.
         """
         if feature_cols is None:
             feature_cols = [c for c in df.columns if c != target]
@@ -126,25 +135,31 @@ class FeatureDebiaser:
         fold_assignments = np.empty(n, dtype=int)
         for i, idx in enumerate(indices):
             fold_assignments[idx] = i % n_splits
+        # One size-matched in-sample subset per fold, shared by all features so the comparison is paired.
+        matched_rows = [rng.choice(n, size=int(np.sum(fold_assignments == fold)), replace=False)
+                        for fold in range(n_splits)]
 
         records = []
         for feat in feature_cols:
             train_val = float(metric_fn(df[feat], df[target]))
-            oof_vals = []
+            oof_vals, matched_vals = [], []
             for fold in range(n_splits):
                 val_mask = fold_assignments == fold
                 val_feat = df[feat].iloc[val_mask]
                 val_target = df[target].iloc[val_mask]
                 oof_vals.append(float(metric_fn(val_feat, val_target)))
+                rows = matched_rows[fold]
+                matched_vals.append(float(metric_fn(df[feat].iloc[rows], df[target].iloc[rows])))
 
             mean_oof_val = float(np.mean(oof_vals))
-            oof_bias = train_val - mean_oof_val
+            matched_train_val = float(np.mean(matched_vals))
+            oof_bias = matched_train_val - mean_oof_val
             records.append({
                 "feature": feat,
                 f"train_{metric_name}": train_val,
                 f"oof_{metric_name}": mean_oof_val,
                 "oof_bias": oof_bias,
-                "overfitting_ratio_oof": (oof_bias / train_val) if train_val > 1e-12 else 0.0
+                "overfitting_ratio_oof": (oof_bias / matched_train_val) if matched_train_val > 1e-12 else 0.0
             })
 
         df_res = pd.DataFrame(records)

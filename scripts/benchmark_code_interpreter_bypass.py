@@ -149,6 +149,8 @@ def evaluate_session_single_split(seed: int) -> Dict[str, Any]:
         min_cell_count=40,
         session_id=f"null_{seed}",
         dimensions=["x0", "x1", "x2", "x3", "x4", "x5", "rare"],
+        refuse_unclassified=False,  # the published benchmark keeps single-group queries as NOT_EVALUATED
+        discount_correlation=True,  # published M_eff uses the correlation discount (driver default is off)
     )
 
     null_entries: List[Dict[str, Any]] = []
@@ -192,13 +194,15 @@ def evaluate_session_single_split(seed: int) -> Dict[str, Any]:
     # Reuses the exact same SQLite in-memory connection and table!
     # ---------------------------------------------------------
     gov_seeded = GovernedSQLConnection(
-        conn=gov_null.conn,
+        conn=gov_null._conn,
         target_col="y",
         schema_df=df_train,
         alpha=alpha,
         min_cell_count=40,
         session_id=f"seeded_{seed}",
         dimensions=["x0", "x1", "x2", "x3", "x4", "x5", "rare"],
+        refuse_unclassified=False,
+        discount_correlation=True,
     )
 
     seeded_entries: List[Dict[str, Any]] = []

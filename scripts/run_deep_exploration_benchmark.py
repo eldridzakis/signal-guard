@@ -952,6 +952,8 @@ def run_benchmark_suite(
     if args.stage == "stage3-pilot" and getattr(args, "cost_cap_usd", None) is None:
         args.cost_cap_usd = STAGE3_PILOT_COST_CAP_USD
     # The registered caps may be lowered but never raised (§5, §10).
+    if is_confirmatory and args.cost_cap_usd > CONFIRMATORY_COST_CAP_USD:
+        raise ValueError(f"Confirmatory cost cap cannot exceed the registered ${CONFIRMATORY_COST_CAP_USD:.2f}.")
     if args.stage in ("stage3", "stage3-dry-run") and args.cost_cap_usd > STAGE3_COST_CAP_USD:
         raise ValueError(f"Stage 3 cost cap cannot exceed the registered ${STAGE3_COST_CAP_USD:.2f}.")
     if args.stage == "stage3-pilot" and args.cost_cap_usd > STAGE3_PILOT_COST_CAP_USD:

@@ -7,9 +7,12 @@ and Text-to-SQL / EDA agents.
 
 import argparse
 from dataclasses import dataclass, field
+import functools
 import json
+import os
 import re
 import sys
+import threading
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 import numpy as np
 import pandas as pd
@@ -22,7 +25,6 @@ from .metrics import (
 )
 from .threshold import (
     FeatureNoiseThreshold,
-    compute_schema_correlation_matrix,
     estimate_effective_tests,
     estimate_effective_tests_from_correlation,
 )
@@ -44,6 +46,26 @@ class SessionState:
     history: List[Dict[str, Any]] = field(default_factory=list)
     initial_tau_sig: Optional[float] = None
     initial_tau_evt: Optional[float] = None
+    lifetime_tests: int = 0  # every test ever charged to this session; reset_session_budget does not clear it
+
+
+ALPHA_MAX = 0.05
+
+
+def _lifetime_budget(session: "SessionState", m_eff: float) -> Tuple[int, float]:
+    """Agent-boundary budget: every test ever charged to the session. Tests before a reset count as independent."""
+    lifetime = int(session.lifetime_tests)
+    pre_reset = max(0, lifetime - session.cumulative_hypotheses_M)
+    return lifetime, float(min(lifetime, m_eff + pre_reset))
+
+
+def _locked(method):
+    """Runs a ledger method under the ledger's re-entrant lock so concurrent callers cannot lose M increments."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
 
 
 class NoiseGateSessionLedger:
@@ -57,7 +79,9 @@ class NoiseGateSessionLedger:
 
     def __init__(self):
         self._sessions: Dict[str, SessionState] = {}
+        self._lock = threading.RLock()
 
+    @_locked
     def get_or_create_session(
         self,
         session_id: str = "default",
@@ -125,6 +149,7 @@ class NoiseGateSessionLedger:
                 for idx in range(mat.shape[1]):
                     _store_vec(f"cand_{idx}", mat[:, idx])
 
+    @_locked
     def register_schema_correlation(
         self,
         schema_corr: Union[pd.DataFrame, Dict[str, Dict[str, float]]],
@@ -202,13 +227,26 @@ class NoiseGateSessionLedger:
         np.fill_diagonal(sim, 1.0)
         return sim
 
+    @_locked
     def _update_session_effective_m(
         self,
         session: SessionState,
-        explicit_effective_m: Optional[float] = None
+        explicit_effective_m: Optional[float] = None,
+        count_unlogged_as_independent: bool = False,
+        discount_correlation: bool = True,
     ) -> Tuple[float, float, float]:
-        """Computes or updates session M_eff, redundancy_ratio, and mean_abs_correlation."""
+        """Computes or updates session M_eff, redundancy_ratio, and mean_abs_correlation.
+
+        count_unlogged_as_independent (agent boundary): tests with no logged vector or query signature
+        count as independent, so M_eff = min(M_raw, logged M_eff + unlogged tests).
+        """
         m_raw = max(1, session.cumulative_hypotheses_M)
+        if not discount_correlation:
+            # Agent boundary default: no correlation discount, M_eff = M_raw
+            session.cumulative_effective_M = float(m_raw)
+            session.redundancy_ratio = 1.0
+            session.mean_abs_correlation = 0.0
+            return float(m_raw), 1.0, 0.0
         if explicit_effective_m is not None:
             m_eff = float(np.clip(explicit_effective_m, 1.0, float(m_raw)))
             red_ratio = float(m_eff / m_raw)
@@ -231,7 +269,9 @@ class NoiseGateSessionLedger:
                 logged_m_eff = red_ratio * n_logged
                 mean_corr = session.mean_abs_correlation
 
-            if n_logged == m_raw and should_recompute:
+            if count_unlogged_as_independent:
+                m_eff = float(min(m_raw, max(1.0, logged_m_eff) + max(0, m_raw - n_logged)))
+            elif n_logged == m_raw and should_recompute:
                 m_eff = logged_m_eff
             else:
                 m_eff = float(np.clip(red_ratio * m_raw, 1.0, float(m_raw)))
@@ -247,7 +287,9 @@ class NoiseGateSessionLedger:
             red_ratio = float(eff_stats["redundancy_ratio"])
             mean_corr = float(eff_stats["mean_abs_correlation"])
             n_q = len(session.evaluated_sql_queries)
-            if n_q == m_raw:
+            if count_unlogged_as_independent:
+                m_eff = float(min(m_raw, max(1.0, logged_m_eff) + max(0, m_raw - n_q)))
+            elif n_q == m_raw:
                 m_eff = logged_m_eff
             else:
                 m_eff = float(np.clip(red_ratio * m_raw, 1.0, float(m_raw)))
@@ -262,6 +304,16 @@ class NoiseGateSessionLedger:
         session.mean_abs_correlation = 0.0
         return m_eff, 1.0, 0.0
 
+    @_locked
+    def charge_unevaluated_tests(self, session_id: str = "default", n: int = 1) -> None:
+        """Charges tests whose result is withheld, so a refusal after execution costs one test like any other query."""
+        session = self.get_or_create_session(session_id=session_id)
+        session.cumulative_hypotheses_M += n
+        session.lifetime_tests += n
+        session.cumulative_effective_M = float(session.cumulative_hypotheses_M)
+        session.redundancy_ratio = 1.0
+
+    @_locked
     def reset_session_budget(self, session_id: str = "default", clear_schema: bool = False) -> Dict[str, Any]:
         """Resets the search budget and test counter for a session."""
         if session_id in self._sessions:
@@ -285,12 +337,14 @@ class NoiseGateSessionLedger:
             "message": f"Search budget and test counter reset for session '{session_id}'."
         }
 
+    @_locked
     def get_search_budget_status(
         self,
         session_id: str = "default",
         nrows: Optional[int] = None,
         minority_frac: Optional[float] = None,
-        alpha: float = 0.05
+        alpha: float = 0.05,
+        budget_from_lifetime: bool = False,
     ) -> Dict[str, Any]:
         """Inspects current hypothesis budget, noise ceiling, and gate inflation."""
         session = self.get_or_create_session(session_id=session_id)
@@ -305,6 +359,11 @@ class NoiseGateSessionLedger:
             "redundancy_ratio": float(session.redundancy_ratio),
             "mean_abs_correlation": float(session.mean_abs_correlation),
         }
+        if budget_from_lifetime:
+            lifetime, lifetime_eff = _lifetime_budget(session, m_eff)
+            m, m_eff = max(1, lifetime), max(1.0, lifetime_eff)
+            res["cumulative_hypotheses_M"] = lifetime
+            res["cumulative_effective_M"] = lifetime_eff
 
         if nrows is not None and minority_frac is not None:
             p = float(minority_frac)
@@ -337,6 +396,7 @@ class NoiseGateSessionLedger:
 
         return res
 
+    @_locked
     def evaluate_feature_or_slice(
         self,
         observed_rig: Optional[float] = None,
@@ -361,6 +421,9 @@ class NoiseGateSessionLedger:
         group_stds: Optional[Sequence[float]] = None,
         query_dimensions: Optional[Sequence[str]] = None,
         stratum_key: Optional[str] = None,
+        count_unlogged_as_independent: bool = False,
+        discount_correlation: bool = True,
+        budget_from_lifetime: bool = False,
     ) -> Dict[str, Any]:
         """Evaluates whether an observed RIG, R x C slice, or continuous SQL group aggregation clears statistical noise gates.
 
@@ -369,7 +432,8 @@ class NoiseGateSessionLedger:
         observed_rig : float, optional
             Observed Relative Information Gain on training split.
         nrows : int, optional
-            Total sample size (N).
+            Total sample size (N). Defaults to the contingency_counts or group_counts total. Library callers may pass a
+            different N (e.g. rows before missing values were dropped); the agent layer (GuardedSessionLedger) refuses one.
         minority_frac : float or sequence, optional
             Minority class proportion (p) or class distribution (backward compatible).
         target_distribution : float or sequence, optional
@@ -503,6 +567,7 @@ class NoiseGateSessionLedger:
         # 2. Update session hypothesis budget and Frobenius M_eff
         batch_size = max(1, int(hypotheses_in_batch))
         session.cumulative_hypotheses_M += batch_size
+        session.lifetime_tests += batch_size
         m = session.cumulative_hypotheses_M
 
         if feature_values is not None or candidate_df is not None:
@@ -521,7 +586,11 @@ class NoiseGateSessionLedger:
         m_eff, red_ratio, mean_corr = self._update_session_effective_m(
             session=session,
             explicit_effective_m=effective_M,
+            count_unlogged_as_independent=count_unlogged_as_independent,
+            discount_correlation=discount_correlation,
         )
+        if budget_from_lifetime:
+            m, m_eff = _lifetime_budget(session, m_eff)
 
         # 3. Calculate analytical noise gates (both raw M and collinearity-adjusted M_eff)
         estimator = FeatureNoiseThreshold(
@@ -548,12 +617,12 @@ class NoiseGateSessionLedger:
             else:
                 s_arr = np.asarray(feature_support, dtype=float)
                 if s_arr.size == 1:
-                    s_arr = np.array([1.0 - float(s_arr), float(s_arr)])
+                    s_arr = np.array([1.0 - float(s_arr.ravel()[0]), float(s_arr.ravel()[0])])
                 else:
                     s_arr = s_arr / s_arr.sum()
                 d_arr = np.asarray(dist, dtype=float)
                 if d_arr.size == 1:
-                    d_arr = np.array([1.0 - float(d_arr), float(d_arr)])
+                    d_arr = np.array([1.0 - float(d_arr.ravel()[0]), float(d_arr.ravel()[0])])
                 else:
                     d_arr = d_arr / d_arr.sum()
                 E = n * (s_arr[:, None] @ d_arr[None, :])
@@ -636,6 +705,9 @@ class NoiseGateSessionLedger:
         effective_M: Optional[float] = None,
         query_dimensions: Optional[Sequence[str]] = None,
         stratum_key: Optional[str] = None,
+        count_unlogged_as_independent: bool = False,
+        discount_correlation: bool = True,
+        budget_from_lifetime: bool = False,
     ) -> Dict[str, Any]:
         """Evaluates whether an observed continuous group aggregation (e.g., from SQL GROUP BY)
         statistically clears dynamic multi-testing noise gates.
@@ -684,8 +756,12 @@ class NoiseGateSessionLedger:
             effective_M=effective_M,
             query_dimensions=query_dimensions,
             stratum_key=stratum_key,
+            count_unlogged_as_independent=count_unlogged_as_independent,
+            discount_correlation=discount_correlation,
+            budget_from_lifetime=budget_from_lifetime,
         )
 
+    @_locked
     def audit_dataframe(
         self,
         df_train: pd.DataFrame,
@@ -695,20 +771,39 @@ class NoiseGateSessionLedger:
         n_bootstraps: int = 100,
         alpha: float = 0.05,
         session_id: str = "default",
-        seed: Optional[int] = 42
+        seed: Optional[int] = 42,
+        discount_correlation: bool = True,
+        budget_from_lifetime: bool = False,
     ) -> Dict[str, Any]:
-        """Audits a candidate feature pool against selection bias and stability tiers."""
-        session = self.get_or_create_session(session_id=session_id, target_name=target_col)
+        """Audits a candidate feature pool against selection bias and stability tiers.
 
+        budget_from_lifetime (agent boundary): gate on every test charged to the session, including tests before a reset.
+        """
+        # Validate before any state change: a failure after the M increment would charge tests for nothing
+        if target_col not in df_train.columns:
+            raise ValueError(f"target_col {target_col!r} not found in df_train.")
         candidate_cols = [c for c in candidate_cols if c in df_train.columns and c != target_col]
         if not candidate_cols:
             raise ValueError("No valid candidate feature columns found in df_train.")
+        if df_val is not None:
+            if target_col not in df_val.columns:
+                raise ValueError(f"target_col {target_col!r} not found in df_val.")
+            missing = [c for c in candidate_cols if c not in df_val.columns]
+            if missing:
+                raise ValueError(f"candidate columns missing from df_val: {missing}")
+
+        session = self.get_or_create_session(session_id=session_id, target_name=target_col)
 
         # 1. Update hypothesis count and compute Frobenius M_eff across logged candidate features
         session.cumulative_hypotheses_M += len(candidate_cols)
+        session.lifetime_tests += len(candidate_cols)
         m = session.cumulative_hypotheses_M
         self._log_session_vectors(session=session, candidate_df=df_train[candidate_cols])
-        m_eff, red_ratio, mean_corr = self._update_session_effective_m(session=session)
+        m_eff, red_ratio, mean_corr = self._update_session_effective_m(
+            session=session, discount_correlation=discount_correlation
+        )
+        if budget_from_lifetime:
+            m, m_eff = _lifetime_budget(session, m_eff)
 
         n = len(df_train)
         target_series = df_train[target_col]
@@ -752,7 +847,8 @@ class NoiseGateSessionLedger:
             feature_bonferroni[feat] = float(f_est.analytical_threshold(effective_features_evaluated=m_eff, alpha=alpha))
             feature_evt[feat] = float(f_est.evt_expected_max(effective_features_evaluated=m_eff))
 
-        # 2. Bias estimation bounded by feature-specific EVT noise ceiling
+        # 2. Bias estimation bounded by feature-specific EVT noise ceiling. Without a holdout the EVT ceiling is the
+        # only estimate: an out-of-fold difference for a model-free metric has expectation zero (see FeatureDebiaser.compute_oof_metric).
         feature_biases = {}
         if df_val is not None:
             df_bias = FeatureDebiaser.compute_holdout_bias(
@@ -765,20 +861,8 @@ class NoiseGateSessionLedger:
             for _, row in df_bias.iterrows():
                 f = row["feature"]
                 feature_biases[f] = float(max(row["val_bias"], feature_evt.get(f, current_tau_evt)))
-            raw_bias = float(df_bias["val_bias"].median())
         else:
-            # Estimate bias via Out-of-Fold cross-validation bounded by EVT noise ceiling
-            df_oof = FeatureDebiaser.compute_oof_metric(
-                df=df_train,
-                target=target_col,
-                feature_cols=candidate_cols,
-                n_splits=5,
-                seed=seed
-            )
-            for _, row in df_oof.iterrows():
-                f = row["feature"]
-                feature_biases[f] = float(max(row["oof_bias"], feature_evt.get(f, current_tau_evt)))
-            raw_bias = float(df_oof["oof_bias"].median())
+            feature_biases = dict(feature_evt)
 
         estimated_optimism_bias = float(np.median(list(feature_biases.values())))
 
@@ -840,7 +924,8 @@ class NoiseGateSessionLedger:
         val_csv_or_parquet_path: Optional[str] = None,
         n_bootstraps: int = 100,
         alpha: float = 0.05,
-        session_id: str = "default"
+        session_id: str = "default",
+        discount_correlation: bool = True,
     ) -> Dict[str, Any]:
         """Audits candidate features from CSV or Parquet files."""
         # Load train
@@ -864,8 +949,290 @@ class NoiseGateSessionLedger:
             df_val=df_val,
             n_bootstraps=n_bootstraps,
             alpha=alpha,
-            session_id=session_id
+            session_id=session_id,
+            discount_correlation=discount_correlation,
         )
+
+
+# Numeric agent inputs that must be finite before any ledger state changes.
+_FINITE_INPUTS = (
+    "observed_rig", "minority_frac", "feature_support", "group_counts", "group_means", "group_stds",
+)
+# Caps on agent numbers, checked before the charge. MAX_GROUP_VALUE is only a sanity bound: overflow of the
+# ANOVA sums is checked separately by _check_group_sums
+MAX_HYPOTHESES_PER_CALL = 10 ** 6
+MAX_COUNT = 10 ** 15
+MAX_BOOTSTRAPS = 10 ** 4
+MAX_GROUP_VALUE = 1e150
+
+
+def _check_alpha(alpha: float) -> float:
+    """Operator-set family-wise alpha must satisfy 0 < alpha <= ALPHA_MAX."""
+    value = float(alpha)
+    if not 0.0 < value <= ALPHA_MAX:
+        raise ValueError(f"alpha must satisfy 0 < alpha <= {ALPHA_MAX}, got {alpha}.")
+    return value
+
+
+# Parameters each agent-facing operation accepts; anything else is refused before the ledger changes state.
+AGENT_PARAMS: Dict[str, frozenset] = {
+    "evaluate_feature_or_slice": frozenset({
+        "observed_rig", "nrows", "minority_frac", "feature_support", "contingency_counts",
+        "hypotheses_in_batch", "feature_name", "slice_description", "group_counts", "group_means", "group_stds",
+        "session_id",
+    }),
+    "evaluate_continuous_group_aggregation": frozenset({
+        "group_counts", "group_means", "group_stds", "hypotheses_in_batch",
+        "feature_name", "slice_description", "session_id",
+    }),
+    "get_search_budget_status": frozenset({"nrows", "minority_frac", "session_id"}),
+    "audit_dataframe_candidates": frozenset({
+        "train_csv_or_parquet_path", "target_col", "candidate_cols", "n_bootstraps", "session_id",
+    }),
+    "reset_session_budget": frozenset({"session_id"}),
+}
+
+
+def _whole(name: str, value: Any, low: int, high: int) -> None:
+    """Refuses anything but an integer in [low, high]: booleans, floats (even 50.0), and out-of-range values."""
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)) or not low <= value <= high:
+        raise ValueError(f"{name} must be a whole number from {low} to {high}.")
+
+
+def _contingency_table(contingency: Any) -> np.ndarray:
+    """The table the ledger would build from contingency_counts. Checked here so a bad table is refused before the charge."""
+    if isinstance(contingency, dict):
+        cells = [contingency.get(k, contingency.get(k[1:], 0)) for k in ("n00", "n01", "n10", "n11")]
+        table = np.asarray(cells, dtype=float).reshape(2, 2)
+    else:
+        table = np.asarray(contingency, dtype=float)
+        if table.ndim == 1 and table.size == 4:
+            table = table.reshape(2, 2)
+    if table.ndim != 2 or min(table.shape) < 2:
+        raise ValueError("contingency_counts must form a table with at least two rows and two columns.")
+    if not np.all(np.isfinite(table)) or np.any(table < 0) or np.any(table != np.floor(table)) or np.any(table > MAX_COUNT):
+        raise ValueError("contingency_counts must hold non-negative whole counts, at most 10**15 each.")
+    if np.any(table.sum(axis=1) == 0) or np.any(table.sum(axis=0) == 0):
+        raise ValueError("contingency_counts must have no empty row or column.")
+    return table
+
+
+def _check_group_sums(counts: Any, means: Any, stds: Any) -> None:
+    """The ANOVA sums must stay finite. An overflow makes eta^2 NaN, and a NaN observed_rig reads as a verdict
+    (VERIFIED_SIGNAL), so it is refused here, before the ledger charges the test."""
+    c = np.asarray(counts, dtype=float)
+    m = np.asarray(means, dtype=float)
+    s = np.asarray(stds, dtype=float)
+    with np.errstate(over="ignore", invalid="ignore"):
+        grand = np.sum(c * m) / np.sum(c)
+        between = np.sum(c * (m - grand) ** 2)
+        within = np.sum(np.maximum(c - 1.0, 0.0) * s ** 2)
+        sums = [np.sum(c * m), between, within, between + within]
+    # F can still overflow when the sums are finite: huge between-group spread over a tiny within-group one
+    if not np.all(np.isfinite(sums)) or not np.isfinite(anova_rig_from_group_stats(c, m, s)["f_statistic"]):
+        raise ValueError("group statistics are too large to evaluate: the ANOVA calculation overflows.")
+
+
+def _validate_agent_inputs(kwargs: Dict[str, Any]) -> None:
+    """Refuses bad agent inputs before any ledger state changes, so nothing can be charged and then fail."""
+    # JSON numbers only: a numeric string such as "0.2" passes float() here but fails in the ledger after the charge
+    for name in (*_FINITE_INPUTS, "contingency_counts"):
+        value = kwargs.get(name)
+        if value is None:
+            continue
+        cells = list(value.values()) if isinstance(value, dict) else value
+        if np.asarray(cells, dtype=object).size and any(
+            isinstance(v, (str, bytes, bool, np.bool_)) for v in np.asarray(cells, dtype=object).ravel()
+        ):
+            raise TypeError(f"{name} must contain numbers, not strings or booleans.")
+    if kwargs.get("group_counts") is not None:
+        # The group statistics fix the observed RIG; an agent may not supply one alongside them
+        for name in ("observed_rig", "minority_frac"):
+            if kwargs.get(name) is not None:
+                raise ValueError(f"{name} cannot be supplied with group_counts: the server derives it from the groups.")
+    for name in _FINITE_INPUTS:
+        if kwargs.get(name) is not None and not np.all(np.isfinite(np.asarray(kwargs[name], dtype=float))):
+            raise ValueError(f"{name} must contain only finite numbers.")
+    for name in ("observed_rig", "minority_frac", "nrows"):
+        if kwargs.get(name) is not None and np.ndim(kwargs[name]) != 0:
+            raise ValueError(f"{name} must be a single number.")
+    for name in ("feature_name", "slice_description"):
+        if kwargs.get(name) is not None and not isinstance(kwargs[name], str):
+            raise TypeError(f"{name} must be a string.")
+    if kwargs.get("hypotheses_in_batch") is not None:
+        _whole("hypotheses_in_batch", kwargs["hypotheses_in_batch"], 1, MAX_HYPOTHESES_PER_CALL)
+    if kwargs.get("nrows") is not None:
+        _whole("nrows", kwargs["nrows"], 1, MAX_COUNT)
+    # Tolerates float noise only: an out-of-range rig is refused, not clipped and charged
+    if kwargs.get("observed_rig") is not None and not -1e-9 <= float(kwargs["observed_rig"]) <= 1.0 + 1e-9:
+        raise ValueError("observed_rig must lie in [0, 1].")
+    if kwargs.get("minority_frac") is not None and not 0.0 < float(kwargs["minority_frac"]) < 1.0:
+        raise ValueError("minority_frac must lie strictly between 0 and 1.")
+    if kwargs.get("feature_support") is not None:
+        support = np.asarray(kwargs["feature_support"], dtype=float)
+        if support.ndim > 1:
+            raise ValueError("feature_support must be a number or a one-dimensional sequence.")
+        if np.any((support < 0.0) | (support > 1.0)):
+            raise ValueError("feature_support must lie in [0, 1].")
+        if support.ndim > 0 and (support.size == 0 or support.sum() <= 0):
+            raise ValueError("feature_support must hold a positive total.")
+    if kwargs.get("group_counts") is not None:
+        counts = np.asarray(kwargs["group_counts"], dtype=float)
+        if counts.size < 2 or np.any(counts < 1) or np.any(counts > MAX_COUNT) or np.any(counts != np.floor(counts)):
+            raise ValueError("group_counts must hold at least two whole counts, each from 1 to 10**15.")
+        for name in ("group_means", "group_stds"):
+            if kwargs.get(name) is not None and len(kwargs[name]) != counts.size:
+                raise ValueError(f"{name} must have one entry per group.")
+            if kwargs.get(name) is not None and np.any(np.abs(np.asarray(kwargs[name], dtype=float)) > MAX_GROUP_VALUE):
+                raise ValueError(f"{name} must lie within +/-1e150.")
+        if kwargs.get("group_stds") is not None and np.any(np.asarray(kwargs["group_stds"], dtype=float) < 0):
+            raise ValueError("group_stds must be non-negative.")
+        if kwargs.get("nrows") is not None and int(kwargs["nrows"]) != sum(int(c) for c in counts):
+            raise ValueError("nrows must equal sum(group_counts), or be omitted.")
+        if kwargs.get("group_means") is not None and kwargs.get("group_stds") is not None:
+            _check_group_sums(counts, kwargs["group_means"], kwargs["group_stds"])
+    if kwargs.get("contingency_counts") is not None:
+        table = _contingency_table(kwargs["contingency_counts"])
+        # The table fixes the observed RIG, N, and the marginals; an agent may not supply them alongside it
+        for name in ("observed_rig", "minority_frac", "target_distribution", "feature_support"):
+            if kwargs.get(name) is not None:
+                raise ValueError(f"{name} is derived from contingency_counts and cannot be supplied with it.")
+        if kwargs.get("group_counts") is not None:
+            raise ValueError("contingency_counts and group_counts cannot be supplied together.")
+        total = sum(int(c) for c in table.ravel())
+        if kwargs.get("nrows") is not None and int(kwargs["nrows"]) != total:
+            raise ValueError(f"nrows must equal the contingency_counts total ({total}), or be omitted.")
+
+
+class GuardedSessionLedger:
+    """Agent-facing policy layer over a NoiseGateSessionLedger.
+
+    Fixed by the operator at server start: alpha, the one session the agent is bound to, whether budget reset is
+    offered, and the data root for file audits. Agents cannot supply alpha or effective_M, switch sessions, pass
+    parameters outside AGENT_PARAMS, or read files outside the data root. Every test counts in full (M_eff = M_raw):
+    agents cannot turn a correlation discount on. The gate counts every test ever charged to the session, including
+    tests before a reset. A grouped query (GROUP BY over K groups) is charged as one omnibus test of the K-group table;
+    its verdict covers only that the groups differ, and a claim about one group is gated only if that group is tested on its own.
+
+    Scope: this is a tool boundary, not a process sandbox. Code in the same Python process can reach the ledger
+    directly (for example through `guard.ledger`). Budgets live in memory: a restart resets them.
+    """
+
+    def __init__(
+        self,
+        ledger: Optional[NoiseGateSessionLedger] = None,
+        alpha: float = ALPHA_MAX,
+        session_id: str = "default",
+        allow_reset: bool = False,
+        data_root: Optional[str] = None,
+    ):
+        self.ledger = ledger if ledger is not None else GLOBAL_LEDGER
+        self.alpha = _check_alpha(alpha)
+        self.session_id = str(session_id)
+        self.allow_reset = bool(allow_reset)
+        self.data_root = os.path.realpath(data_root) if data_root else None
+
+    def _check_session(self, session_id: Optional[str]) -> str:
+        if session_id not in (None, self.session_id):
+            raise PermissionError(
+                f"session_id {session_id!r} is not permitted; this server is bound to session {self.session_id!r}."
+            )
+        return self.session_id
+
+    def _agent_kwargs(self, operation: str, kwargs: Dict[str, Any]) -> Dict[str, Any]:
+        """Refuses agent-set alpha/effective_M and unexpected or invalid inputs before the ledger changes state."""
+        if kwargs.pop("alpha", None) not in (None, self.alpha):
+            raise PermissionError(f"alpha is fixed by the operator at {self.alpha}; agents cannot change it.")
+        if kwargs.pop("effective_M", None) is not None:
+            raise PermissionError("effective_M is computed by the server from logged tests; agents cannot supply it.")
+        unexpected = sorted(set(kwargs) - AGENT_PARAMS[operation])
+        if unexpected:
+            raise TypeError(f"{operation}() does not accept {unexpected}.")
+        _validate_agent_inputs(kwargs)
+        support = kwargs.get("feature_support")
+        if isinstance(support, (list, tuple, np.ndarray)) and len(support) == 1:
+            kwargs["feature_support"] = float(support[0])  # same meaning; the ledger rejects one-element arrays
+        return kwargs
+
+    def _resolve_data_path(self, path: str) -> str:
+        if self.data_root is None:
+            raise PermissionError("File audits are disabled; the operator must start the server with --data-root.")
+        text = str(path)
+        if re.match(r"^[A-Za-z][A-Za-z0-9+.\-]+:", text):  # URLs and schemes such as https:, s3:, file:
+            raise PermissionError(f"URLs and schemes are not permitted: {text!r}.")
+        resolved = os.path.realpath(os.path.join(self.data_root, text))
+        try:
+            inside = os.path.commonpath([resolved, self.data_root]) == self.data_root
+        except ValueError:  # different drive
+            inside = False
+        if not inside:
+            raise PermissionError(f"Path {text!r} is outside the operator data root.")
+        return resolved
+
+    def evaluate_feature_or_slice(self, session_id: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        kwargs = self._agent_kwargs("evaluate_feature_or_slice", kwargs)
+        sid = self._check_session(session_id)
+        return self.ledger.evaluate_feature_or_slice(
+            session_id=sid, alpha=self.alpha, discount_correlation=False, budget_from_lifetime=True, **kwargs
+        )
+
+    def evaluate_continuous_group_aggregation(self, session_id: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        kwargs = self._agent_kwargs("evaluate_continuous_group_aggregation", kwargs)
+        sid = self._check_session(session_id)
+        return self.ledger.evaluate_continuous_group_aggregation(
+            session_id=sid, alpha=self.alpha, discount_correlation=False, budget_from_lifetime=True, **kwargs
+        )
+
+    def audit_dataframe_candidates(
+        self,
+        train_csv_or_parquet_path: str,
+        target_col: str,
+        candidate_cols: Sequence[str],
+        n_bootstraps: int = 100,
+        session_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Audits candidates from a file under the data root; no validation/holdout path is accepted from agents.
+        The inputs are checked here, before the ledger charges the batch."""
+        sid = self._check_session(session_id)
+        _whole("n_bootstraps", n_bootstraps, 2, MAX_BOOTSTRAPS)
+        path = self._resolve_data_path(train_csv_or_parquet_path)
+        df = pd.read_parquet(path) if path.endswith(".parquet") else pd.read_csv(path)
+        if len(df) < 1:
+            raise ValueError("the file has no rows to audit.")
+        if not isinstance(target_col, str) or not isinstance(candidate_cols, (list, tuple)) or not all(
+            isinstance(c, str) for c in candidate_cols
+        ):
+            raise TypeError("target_col must be a string and candidate_cols a list of strings.")
+        if len(set(candidate_cols)) != len(candidate_cols):
+            raise ValueError("candidate_cols must not repeat a column.")
+        if target_col in df.columns and df[target_col].isna().any():
+            raise ValueError("target column must hold no missing values.")
+        if target_col in df.columns and df[target_col].nunique() < 2:
+            raise ValueError("target column must take at least two values.")
+        return self.ledger.audit_dataframe(
+            df_train=df, target_col=target_col, candidate_cols=list(candidate_cols), n_bootstraps=n_bootstraps,
+            alpha=self.alpha, session_id=sid, discount_correlation=False, budget_from_lifetime=True,
+        )
+
+    def get_search_budget_status(self, session_id: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        kwargs = self._agent_kwargs("get_search_budget_status", kwargs)
+        sid = self._check_session(session_id)
+        return self.ledger.get_search_budget_status(session_id=sid, alpha=self.alpha, budget_from_lifetime=True, **kwargs)
+
+    def reset_session_budget(self, session_id: Optional[str] = None) -> Dict[str, Any]:
+        if not self.allow_reset:
+            raise PermissionError("Budget reset is disabled for agents; the operator must start the server with --allow-reset.")
+        sid = self._check_session(session_id)
+        result = self.ledger.reset_session_budget(session_id=sid)
+        # The gate still counts every test charged to the session (see _lifetime_budget), so report that count
+        lifetime = self.ledger.get_or_create_session(session_id=sid).lifetime_tests
+        result.update(
+            cumulative_hypotheses_M=lifetime,
+            cumulative_effective_M=float(lifetime),
+            lifetime_tests=lifetime,
+            message=f"Counter reset for session '{sid}'. The lifetime count of {lifetime} tests still sets the gate.",
+        )
+        return result
 
 
 # Global singleton ledger instance
@@ -881,13 +1248,34 @@ except ImportError:
     HAS_MCP = False
 
 
-def create_mcp_server(ledger: Optional[NoiseGateSessionLedger] = None):
-    """Factory function creating an MCP FastMCP server instance if mcp is installed."""
+def create_mcp_server(
+    ledger: Optional[NoiseGateSessionLedger] = None,
+    guard: Optional[GuardedSessionLedger] = None,
+):
+    """Factory function creating an MCP FastMCP server instance if mcp is installed.
+
+    Agent-facing tools go through ``guard`` (default: GuardedSessionLedger over ``ledger``), so
+    alpha, the session and file access are operator-controlled. reset_session_budget and
+    audit_dataframe_candidates are only registered when the operator enables them.
+    """
     if not HAS_MCP:
         return None
 
-    active_ledger = ledger or GLOBAL_LEDGER
-    mcp_app = FastMCP(
+    active_guard = guard if guard is not None else GuardedSessionLedger(ledger)
+
+    class _AdvertisedArgsFastMCP(FastMCP):
+        """FastMCP silently drops arguments a tool does not advertise, so the call would run and be charged without them.
+        They are refused here instead, before the tool runs."""
+
+        async def call_tool(self, name: str, arguments: Dict[str, Any]):
+            for tool in await self.list_tools():
+                if tool.name == name:
+                    unexpected = sorted(set(arguments) - set(tool.inputSchema.get("properties", {})))
+                    if unexpected:
+                        raise TypeError(f"{name}() does not accept {unexpected}.")
+            return await super().call_tool(name, arguments)
+
+    mcp_app = _AdvertisedArgsFastMCP(
         "SignalGuard",
         instructions=(
             "Stateful statistical guardrail server preventing automated p-hacking, "
@@ -903,37 +1291,33 @@ def create_mcp_server(ledger: Optional[NoiseGateSessionLedger] = None):
         feature_support: Optional[float] = None,
         contingency_counts: Optional[List[int]] = None,
         hypotheses_in_batch: int = 1,
-        alpha: float = 0.05,
-        session_id: str = "default",
+        session_id: Optional[str] = None,
         feature_name: Optional[str] = None,
         slice_description: Optional[str] = None,
-        effective_M: Optional[float] = None,
-        feature_values: Optional[List[float]] = None,
         group_counts: Optional[List[float]] = None,
         group_means: Optional[List[float]] = None,
         group_stds: Optional[List[float]] = None,
-        query_dimensions: Optional[List[str]] = None,
-        stratum_key: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Evaluates whether an observed RIG, 2x2 slice, or continuous group aggregation clears statistical noise gates."""
-        return active_ledger.evaluate_feature_or_slice(
+        """Evaluates whether an observed RIG, 2x2 slice, or continuous group aggregation clears statistical noise gates.
+
+        Send one of: contingency_counts (flat [n00, n01, n10, n11]); group_counts with group_means and group_stds; or
+        observed_rig with nrows and minority_frac. With contingency_counts or group_counts the server derives the RIG,
+        N and class balance: omit observed_rig and minority_frac (they are refused), and omit nrows or send their total.
+        Send numbers as JSON numbers, not strings.
+        """
+        return active_guard.evaluate_feature_or_slice(
+            session_id=session_id,
             observed_rig=observed_rig,
             nrows=nrows,
             minority_frac=minority_frac,
             feature_support=feature_support,
             contingency_counts=contingency_counts,
             hypotheses_in_batch=hypotheses_in_batch,
-            alpha=alpha,
-            session_id=session_id,
             feature_name=feature_name,
             slice_description=slice_description,
-            effective_M=effective_M,
-            feature_values=feature_values,
             group_counts=group_counts,
             group_means=group_means,
             group_stds=group_stds,
-            query_dimensions=query_dimensions,
-            stratum_key=stratum_key,
         )
 
     @mcp_app.tool()
@@ -942,82 +1326,57 @@ def create_mcp_server(ledger: Optional[NoiseGateSessionLedger] = None):
         group_means: List[float],
         group_stds: List[float],
         hypotheses_in_batch: int = 1,
-        alpha: float = 0.05,
-        session_id: str = "default",
+        session_id: Optional[str] = None,
         feature_name: Optional[str] = None,
         slice_description: Optional[str] = None,
-        effective_M: Optional[float] = None,
-        query_dimensions: Optional[List[str]] = None,
-        stratum_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Evaluates whether an observed continuous group aggregation (e.g., from SQL GROUP BY) clears statistical noise gates."""
-        return active_ledger.evaluate_continuous_group_aggregation(
+        return active_guard.evaluate_continuous_group_aggregation(
             group_counts=group_counts,
             group_means=group_means,
             group_stds=group_stds,
             hypotheses_in_batch=hypotheses_in_batch,
-            alpha=alpha,
             session_id=session_id,
             feature_name=feature_name,
             slice_description=slice_description,
-            effective_M=effective_M,
-            query_dimensions=query_dimensions,
-            stratum_key=stratum_key,
-        )
-
-    @mcp_app.tool()
-    def register_schema_correlation(
-        schema_corr: Dict[str, Dict[str, float]],
-        session_id: str = "default",
-        target_name: Optional[str] = None,
-    ) -> Dict[str, Any]:
-        """Registers a precomputed schema association matrix (R_schema) for zero-row-scan SQL M_eff calculation."""
-        return active_ledger.register_schema_correlation(
-            schema_corr=schema_corr,
-            session_id=session_id,
-            target_name=target_name,
-        )
-
-    @mcp_app.tool()
-    def audit_dataframe_candidates(
-        train_csv_or_parquet_path: str,
-        target_col: str,
-        candidate_cols: List[str],
-        val_csv_or_parquet_path: Optional[str] = None,
-        n_bootstraps: int = 100,
-        alpha: float = 0.05,
-        session_id: str = "default"
-    ) -> Dict[str, Any]:
-        """Audits candidate features from CSV or Parquet files against selection bias."""
-        return active_ledger.audit_dataframe_candidates(
-            train_csv_or_parquet_path=train_csv_or_parquet_path,
-            target_col=target_col,
-            candidate_cols=candidate_cols,
-            val_csv_or_parquet_path=val_csv_or_parquet_path,
-            n_bootstraps=n_bootstraps,
-            alpha=alpha,
-            session_id=session_id
         )
 
     @mcp_app.tool()
     def get_search_budget_status(
-        session_id: str = "default",
+        session_id: Optional[str] = None,
         nrows: Optional[int] = None,
         minority_frac: Optional[float] = None,
-        alpha: float = 0.05
     ) -> Dict[str, Any]:
         """Returns current hypothesis testing volume, noise floors, and gate inflation."""
-        return active_ledger.get_search_budget_status(
+        return active_guard.get_search_budget_status(
             session_id=session_id,
             nrows=nrows,
             minority_frac=minority_frac,
-            alpha=alpha
         )
 
-    @mcp_app.tool()
-    def reset_session_budget(session_id: str = "default") -> Dict[str, Any]:
-        """Resets the search budget and test counter for a session."""
-        return active_ledger.reset_session_budget(session_id=session_id)
+    if active_guard.data_root is not None:
+        @mcp_app.tool()
+        def audit_dataframe_candidates(
+            train_csv_or_parquet_path: str,
+            target_col: str,
+            candidate_cols: List[str],
+            n_bootstraps: int = 100,
+            session_id: Optional[str] = None,
+        ) -> Dict[str, Any]:
+            """Audits candidate features from a CSV or Parquet file under the operator data root against selection bias."""
+            return active_guard.audit_dataframe_candidates(
+                train_csv_or_parquet_path=train_csv_or_parquet_path,
+                target_col=target_col,
+                candidate_cols=candidate_cols,
+                n_bootstraps=n_bootstraps,
+                session_id=session_id,
+            )
+
+    if active_guard.allow_reset:
+        @mcp_app.tool()
+        def reset_session_budget(session_id: Optional[str] = None) -> Dict[str, Any]:
+            """Resets the search budget and test counter for a session."""
+            return active_guard.reset_session_budget(session_id=session_id)
 
     return mcp_app
 
@@ -1033,76 +1392,51 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Print JSON status diagnostic and exit 0 without running the MCP stdio loop.",
     )
     parser.add_argument(
-        "--csv",
-        type=str,
-        default=None,
-        help="Optional CSV file path to preload schema correlation matrix (R_schema) on startup.",
-    )
-    parser.add_argument(
-        "--sqlite-db",
-        type=str,
-        default=None,
-        help="Optional SQLite database path to preload schema correlation matrix on startup.",
-    )
-    parser.add_argument(
-        "--table",
-        type=str,
-        default="train_mart",
-        help="Table name in SQLite database to preload schema correlations from (default: 'train_mart').",
-    )
-    parser.add_argument(
-        "--target-col",
-        type=str,
-        default=None,
-        help="Optional target column to exclude from candidate dimensions during preload.",
-    )
-    parser.add_argument(
         "--session-id",
         type=str,
         default="default",
-        help="Session ID under which to register preloaded schema correlations (default: 'default').",
+        help="Session the agent is bound to. Other IDs are refused.",
+    )
+    parser.add_argument(
+        "--alpha",
+        type=float,
+        default=ALPHA_MAX,
+        help="Family-wise alpha for this server, fixed for all agent calls (0 < alpha <= 0.05; default 0.05).",
+    )
+    parser.add_argument(
+        "--allow-reset",
+        action="store_true",
+        help="Expose reset_session_budget to agents. Off by default.",
+    )
+    parser.add_argument(
+        "--data-root",
+        type=str,
+        default=None,
+        help="Directory agents may audit files from. Without it audit_dataframe_candidates is not offered; URLs are refused.",
     )
 
     args = parser.parse_args(list(argv) if argv is not None else None)
+    try:
+        _check_alpha(args.alpha)
+    except ValueError as exc:
+        parser.error(str(exc))
 
-    # 1. Handle CSV preload
-    if args.csv:
-        df_csv = pd.read_csv(args.csv)
-        cols = [c for c in df_csv.columns if c != args.target_col] if args.target_col else list(df_csv.columns)
-        r_schema = compute_schema_correlation_matrix(df_csv, columns=cols)
-        GLOBAL_LEDGER.register_schema_correlation(
-            schema_corr=r_schema,
-            session_id=args.session_id,
-            target_name=args.target_col,
-        )
-
-    # 2. Handle SQLite DB preload
-    if args.sqlite_db:
-        import sqlite3
-        with sqlite3.connect(args.sqlite_db) as conn:
-            table_name = args.table or "train_mart"
-            df_sql = pd.read_sql_query(f"SELECT * FROM {table_name}", conn)
-        cols = [c for c in df_sql.columns if c != args.target_col] if args.target_col else list(df_sql.columns)
-        r_schema = compute_schema_correlation_matrix(df_sql, columns=cols)
-        GLOBAL_LEDGER.register_schema_correlation(
-            schema_corr=r_schema,
-            session_id=args.session_id,
-            target_name=args.target_col,
-        )
-
-    # 3. Handle --check diagnostic
+    # 1. Handle --check diagnostic
     if args.check:
         payload = {
             "status": "ok",
             "package": "signalguard",
-            "version": "1.2.0",
+            "version": "2.0.0",
             "has_mcp_sdk": bool(HAS_MCP),
-            "preloaded_sessions": list(GLOBAL_LEDGER._sessions.keys()),
+            "alpha": float(args.alpha),
+            "session_id": args.session_id,
+            "allow_reset": bool(args.allow_reset),
+            "data_root": os.path.realpath(args.data_root) if args.data_root else None,
         }
         print(json.dumps(payload, indent=2))
         return 0
 
-    # 4. Run stdio FastMCP server
+    # 2. Run stdio FastMCP server
     if not HAS_MCP:
         sys.stderr.write(
             "Error: The 'mcp' package is required to run the MCP server.\n"
@@ -1110,7 +1444,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 1
 
-    server = create_mcp_server(ledger=GLOBAL_LEDGER)
+    guard = GuardedSessionLedger(
+        GLOBAL_LEDGER,
+        alpha=args.alpha,
+        session_id=args.session_id,
+        allow_reset=args.allow_reset,
+        data_root=args.data_root,
+    )
+    server = create_mcp_server(ledger=GLOBAL_LEDGER, guard=guard)
     server.run()
     return 0
 
@@ -1121,4 +1462,3 @@ if __name__ == "__main__":
 # Aliases for brand consistency
 SignalGuardSessionLedger = NoiseGateSessionLedger
 SignalGateSessionLedger = NoiseGateSessionLedger
-

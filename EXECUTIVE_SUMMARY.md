@@ -77,22 +77,24 @@ We **published the hypotheses and analysis plan before collecting any data**, so
 
 **What this means:**
 * **The problem is real and repeatable.** Unassisted AI analysts reported fake insights in most runs where there was nothing to find, in both tests.
-* **Most of the fix is giving the agent the right numbers.** An agent handed correctly calculated, mix-adjusted statistics for every segment it looked at was about as safe as SignalGuard and found more real effects. SignalGuard's extra machinery (the running count and verdicts) did not show a clear added benefit, though its individual findings were the most reliable.
+* **Much of the benefit appears to come from giving the agent the right numbers.** An agent handed correctly calculated, mix-adjusted statistics for every segment it looked at was about as safe as SignalGuard and found more real effects. SignalGuard's extra machinery (the running count and verdicts) did not show a clear added benefit, though its individual findings were the most reliable.
 * **Better instructions help, but not on every model.** Step-by-step statistical instructions made strong models careful without making them silent, but the smallest model reported nothing at all.
 * **No setup was perfect.** Every guarded setup still reported something in pure noise in some runs, SignalGuard included.
 
 The results apply to the four models and the simulated warehouse tested.
 
+**Counting correction (dated, 2026-11-30).** After both tests, an audit found defects in how the tracker counted the comparisons each agent made. Correcting them leaves every pre-registered result unchanged. It does raise the counts for the unassisted analysts (median 154 to 2,211 comparisons in Test 1). It also lowers the share of their findings that survive a standard correction at their own count, from 26% to 23.5% in Test 1 and from 43% to 36% in Test 2. See [REPORT §2.1](REPORT.md#21-stage-2-key-findings-120-live-sessions).
+
 ### Earlier, Exploratory Tests on Real Data
 
-Before the main tests, we ran two less controlled studies on public datasets (Lending Club loans, King County housing, UCI Bank Marketing). In a scripted test (216 runs), many unassisted findings failed to replicate, but the design does not estimate production error rates. In a free-exploration test (240 runs), agents searched far fewer combinations and the setups **did not show a clear difference**, which suggests the risk grows with how broadly the agent searches.
+Before the main tests, we ran two less controlled studies on public datasets (Lending Club loans, King County housing, UCI Bank Marketing). In a test on scripted transcripts (216 live model runs), many unassisted findings failed to replicate, but the design does not estimate production error rates. In a free-exploration test (240 runs), agents searched far fewer combinations and the setups **did not show a clear difference**. That is consistent with, but does not show, a link between how broadly the agent searches and how often it reports noise. These comparisons use three seeds per cell and are uncontrolled.
 
 > [!IMPORTANT]
 > **Limitations.** One simulated warehouse with a yes/no outcome, four AI models, and agents that could run SQL but not Python. Which factor to adjust for (here, the loan's quarter) was known in advance. See [Limitations](REPORT.md#6-limitations).
 
 **Takeaways:**
 * **Two ways AI analysts go wrong:** left alone, they lose track of how much they tested and report noise; told to be careful without the right tools, some over-correct and report nothing.
-* **Give agents correct, adjusted statistics:** the single most effective step tested was returning properly calculated segment comparisons instead of raw averages.
+* **Give agents correct, adjusted statistics:** the step that helped most in these tests was returning properly calculated segment comparisons instead of raw averages.
 * **Instructions are not a guarantee:** even well-instructed agents reported noise in 1 in 10 to 1 in 5 runs.
 * **Check before acting:** treat agent findings as leads until they hold up on data the agent didn't see.
 
@@ -108,7 +110,7 @@ Imagine a roulette table:
 An AI agent querying your database is often making many bets. When it reports back, it can look like the one lucky bettor.
 
 **SignalGuard sits between the agent and the database:**
-1. **Correct comparisons:** for every segment a query touches, it calculates how that segment differs from the rest, after adjusting for known drivers such as the loan's quarter. Our tests suggest this is where most of the benefit comes from.
+1. **Correct comparisons:** for each segment a query touches that it recognises, it calculates how that segment differs from the rest, after adjusting for known drivers such as the loan's quarter. Our tests suggest this is where much of the benefit comes from.
 2. **Session ledger:** every comparison the agent makes is recorded, including ones it never saw on screen, which gives an audit trail of how much was searched.
 3. **Rising bar and verdicts:** the more comparisons made, the stronger the evidence required before something is called a finding.
 
@@ -126,7 +128,7 @@ An AI agent querying your database is often making many bets. When it reports ba
 ```
 
 1. **Low latency:** the check adds well under a second per query (a median of about 0.09 s for the version tested in the pre-registered studies; about 0.3 ms for the simpler library version), which is small next to the seconds an AI model spends on each step (see [REPORT §5.1](REPORT.md#51-overhead)).
-2. **Fits agent toolchains:** ships as a **Model Context Protocol (MCP)** server (Claude Desktop, Cursor, Claude Code) and as OpenAI/Anthropic tool schemas for custom Python agents. Note: the MCP server currently ships the earlier library version of the check, not the version tested in the pre-registered studies; unifying them is planned.
+2. **Fits agent toolchains:** ships as a **Model Context Protocol (MCP)** server (Claude Desktop, Cursor, Claude Code) and as OpenAI/Anthropic tool schemas for custom Python agents. Note: the MCP server currently ships the earlier library version of the check, not the version tested in the pre-registered studies; unifying them is planned. Its verdicts rely on the statistics the agent supplies, so they are only as reliable as those inputs.
 
 ---
 

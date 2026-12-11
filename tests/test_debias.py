@@ -51,6 +51,34 @@ class TestDebias(unittest.TestCase):
         self.assertIn('oof_rig', df_oof.columns)
         self.assertIn('oof_bias', df_oof.columns)
 
+    def test_oof_bias_has_no_sample_size_artifact_on_null_feature(self):
+        # Nothing is fitted here, so a pure-noise feature has zero true optimism. Comparing full-sample RIG with
+        # fold RIG used to give a negative bias of about -0.025 at n=300 from the small-n plug-in bias alone.
+        rng = np.random.default_rng(11)
+        biases = []
+        for rep in range(40):
+            df = pd.DataFrame({'noise': rng.integers(0, 4, size=300), 'target': rng.integers(0, 2, size=300)})
+            df_oof = FeatureDebiaser.compute_oof_rig(df, target='target', seed=rep)
+            biases.append(float(df_oof.loc[df_oof['feature'] == 'noise', 'oof_bias'].iloc[0]))
+        self.assertLess(abs(np.mean(biases)), 0.01)
+
+    def test_oof_bias_is_zero_in_expectation_for_genuine_and_noise_features(self):
+        # The metric is model-free, so oof_bias is a difference of two plug-in RIGs on equal-size random subsets.
+        # Its mean is zero for a genuine feature too: it measures subsampling noise, not optimism.
+        rng = np.random.default_rng(5)
+        genuine_biases, noise_biases = [], []
+        for rep in range(200):
+            y = rng.integers(0, 2, size=300)
+            x_genuine = y.copy()
+            flip = rng.random(300) < 0.2
+            x_genuine[flip] = 1 - x_genuine[flip]
+            df = pd.DataFrame({'genuine': x_genuine, 'noise': rng.integers(0, 4, size=300), 'target': y})
+            df_oof = FeatureDebiaser.compute_oof_rig(df, target='target', seed=rep).set_index('feature')
+            genuine_biases.append(float(df_oof.loc['genuine', 'oof_bias']))
+            noise_biases.append(float(df_oof.loc['noise', 'oof_bias']))
+        self.assertLess(abs(np.mean(genuine_biases)), 0.01)
+        self.assertLess(abs(np.mean(noise_biases)), 0.01)
+
     def test_bootstrap_stability(self):
         df_stab = FeatureDebiaser.bootstrap_stability_analysis(
             self.df_train, target='target', estimated_bias=0.005, n_bootstraps=50, seed=42

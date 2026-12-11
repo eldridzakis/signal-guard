@@ -26,9 +26,9 @@ from .threshold import (
     compute_schema_correlation_matrix,
 )
 
-# Regex detecting mutating DDL / DML keywords to enforce read-only execution
+# Keywords refused on every block_writes path, checked on SQL with comments and literals removed
 MUTATING_SQL_PATTERN = re.compile(
-    r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|CREATE|ATTACH|DETACH|PRAGMA|TRUNCATE|REPLACE)\b",
+    r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|CREATE|ATTACH|DETACH|PRAGMA|TRUNCATE|VACUUM|COPY|EXPORT|IMPORT|CHECKPOINT)\b",
     re.IGNORECASE,
 )
 WHERE_PATTERN = re.compile(
@@ -36,6 +36,374 @@ WHERE_PATTERN = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 GROUP_BY_PATTERN = re.compile(r"GROUP\s+BY\s+([^\s,;]+)", re.IGNORECASE)
+# Single-quoted literals, comments and double-quoted identifiers, matched left to right
+_SQL_SEGMENT = re.compile(r"('(?:[^']|'')*')|(--[^\n]*|/\*.*?\*/)|(\"(?:[^\"]|\"\")*\")", re.DOTALL)
+_READ_STATEMENT = re.compile(r"\(*\s*(SELECT|WITH)\b", re.IGNORECASE)
+# SQLite authorizer actions a read-only query may use (READ, SELECT, FUNCTION, RECURSIVE)
+_SQLITE_READ_ACTIONS = frozenset({
+    sqlite3.SQLITE_READ, sqlite3.SQLITE_SELECT, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE,
+})
+_SQLITE_DENIED_FUNCTIONS = frozenset({"load_extension"})
+
+# Strict grammar: identifiers and the summary names the grammar accepts. On the strict path _audit_query_df reads the
+# names the grammar matched, so a GROUP BY key may reuse another summary's name. The priority tuples serve replay only
+_IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
+_COUNT_ALIASES = ("n_k", "n", "count", "cnt", "group_count", "sample_size")
+_SUM_ALIASES = ("sum_y", "positives", "target_sum", "successes")
+_AVG_ALIASES = ("mean_y", "mean", "avg", "target_mean", "avg_y")
+_MEAN_SQUARE_ALIASES = ("mean_y2", "avg_y2")
+_STD_ALIASES = ("std_y", "std", "stddev", "stdev")
+# Characters a strict query may contain at all: no quotes except ', no $, #, :, ?, [ ], { }, |, \ ...
+_SQL_ALLOWED_CHARS = re.compile(r"[A-Za-z0-9_ \t\r\n,()*=<>!.+\-/%']*")
+_SQL_FORBIDDEN_WORDS = re.compile(
+    r"\b(HAVING|LIMIT|OFFSET|UNION|INTERSECT|EXCEPT|JOIN|WITH|DISTINCT|OVER|QUALIFY|WINDOW|INTO|CASE|WHEN|THEN|ELSE|END|"
+    r"ON|USING|EXISTS|ANY|ALL|SOME|VALUES|FETCH|SAMPLE|PIVOT|UNPIVOT|LATERAL|TABLE|TABLESAMPLE|FILTER|ROLLUP|CUBE|GROUPING)\b",
+    re.IGNORECASE,
+)
+
+
+def _sql_code(sql: str, keep_literals: bool = True) -> str:
+    """Returns SQL with comments removed; string literal contents are blanked unless keep_literals."""
+    def _repl(m: "re.Match[str]") -> str:
+        if m.group(2) is not None:
+            return " "
+        if m.group(1) is not None:
+            return m.group(1) if keep_literals else "''"
+        return m.group(3)
+    return _SQL_SEGMENT.sub(_repl, sql)
+
+
+def _sql_skeleton(sql: str) -> str:
+    """SQL with comments removed and the contents of literals and quoted identifiers blanked (keyword checks)."""
+    def _repl(m: "re.Match[str]") -> str:
+        if m.group(2) is not None:
+            return " "
+        return "''" if m.group(1) is not None else '""'
+    return _SQL_SEGMENT.sub(_repl, sql)
+
+
+def _is_single_read_statement(sql: str) -> bool:
+    """True only for one statement that starts with SELECT or WITH (no statement separator)."""
+    skeleton = _sql_skeleton(sql).strip()
+    if skeleton.endswith(";"):
+        skeleton = skeleton[:-1].rstrip()
+    return bool(_READ_STATEMENT.match(skeleton)) and ";" not in skeleton
+
+
+def _sqlite_read_only(action: int, arg1, arg2, db_name, source) -> int:
+    """sqlite3 authorizer: permits only read actions, so writes, ATTACH, VACUUM INTO and PRAGMA are denied."""
+    if action == sqlite3.SQLITE_FUNCTION and str(arg2).lower() in _SQLITE_DENIED_FUNCTIONS:
+        return sqlite3.SQLITE_DENY
+    return sqlite3.SQLITE_OK if action in _SQLITE_READ_ACTIONS else sqlite3.SQLITE_DENY
+
+
+def _single_statement_refusal(sql: str, conn: Any) -> Optional[str]:
+    """Single-statement protection applied on every block_writes path. Returns the reason, or None."""
+    text = sql.strip()
+    if text.endswith(";"):
+        text = text[:-1].rstrip()
+    if ";" in text:
+        return "only one statement is permitted"
+    if "$" in text:
+        return "dollar-quoted text is not permitted"
+    if "duckdb" in type(conn).__module__:
+        import duckdb
+        try:
+            statements = duckdb.extract_statements(sql)
+        except Exception:
+            return "the DuckDB parser rejects the statement"
+        if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
+            return "the DuckDB parser does not see exactly one SELECT"
+    return None
+
+
+_WHERE_TOKEN = re.compile(
+    r"(?:(?P<num>-?[0-9]+(?:\.[0-9]+)?)|(?P<str>'[A-Za-z0-9_ .\-]*')|(?P<op><>|!=|<=|>=|=|<|>)"
+    r"|(?P<punct>[(),])|(?P<word>[A-Za-z_][A-Za-z0-9_]*))"
+)
+_WHERE_RESERVED = frozenset({"AND", "OR", "NOT", "IN", "IS", "NULL", "BETWEEN"})
+_WHERE_GRAMMAR_REASON = "WHERE accepts only comparisons, IN lists, BETWEEN and IS NULL on governed columns"
+# Returned for every result withheld after execution: the same class and text whatever the rows contain
+_RELEASE_REFUSAL_MESSAGE = (
+    "Query did not produce releasable group summaries: no rows are returned and one test was charged."
+)
+
+
+class _WhereRefused(Exception):
+    pass
+
+
+class _WhereParser:
+    """Recursive-descent parser for the WHERE allowlist over a token list."""
+
+    def __init__(self, tokens: List[Tuple[str, str]], columns: frozenset):
+        self.tokens = tokens
+        self.columns = columns
+        self.i = 0
+
+    def _peek(self) -> Tuple[Optional[str], Optional[str]]:
+        return self.tokens[self.i] if self.i < len(self.tokens) else (None, None)
+
+    def _take(self, kind: str, value: Optional[str] = None) -> bool:
+        k, v = self._peek()
+        if k == kind and (value is None or v == value):
+            self.i += 1
+            return True
+        return False
+
+    def _take_word(self, word: str) -> bool:
+        k, v = self._peek()
+        if k == "word" and v.upper() == word:
+            self.i += 1
+            return True
+        return False
+
+    def _fail(self):
+        raise _WhereRefused()
+
+    def parse(self) -> None:
+        self._expr()
+        if self.i != len(self.tokens):
+            self._fail()
+
+    def _expr(self) -> None:
+        self._and()
+        while self._take_word("OR"):
+            self._and()
+
+    def _and(self) -> None:
+        self._not()
+        while self._take_word("AND"):
+            self._not()
+
+    def _not(self) -> None:
+        if self._take_word("NOT"):
+            self._not()
+            return
+        if self._take("punct", "("):
+            self._expr()
+            if not self._take("punct", ")"):
+                self._fail()
+            return
+        self._predicate()
+
+    def _column(self) -> None:
+        k, v = self._peek()
+        if k != "word" or v.upper() in _WHERE_RESERVED or v.lower() not in self.columns:
+            self._fail()
+        self.i += 1
+
+    def _literal(self) -> None:
+        if self._peek()[0] not in ("num", "str"):
+            self._fail()
+        self.i += 1
+
+    def _predicate(self) -> None:
+        self._column()
+        if self._take("op"):
+            self._literal()
+            return
+        if self._take_word("IS"):
+            self._take_word("NOT")
+            if not self._take_word("NULL"):
+                self._fail()
+            return
+        self._take_word("NOT")  # NOT IN / NOT BETWEEN
+        if self._take_word("IN"):
+            if not self._take("punct", "("):
+                self._fail()
+            self._literal()
+            while self._take("punct", ","):
+                self._literal()
+            if not self._take("punct", ")"):
+                self._fail()
+            return
+        if self._take_word("BETWEEN"):
+            self._literal()
+            if not self._take_word("AND"):
+                self._fail()
+            self._literal()
+            return
+        self._fail()
+
+
+def _where_refusal(text: str, columns: frozenset) -> Optional[str]:
+    """Allowlist for WHERE: column op literal, column [NOT] IN (literals), column BETWEEN literal AND literal,
+    column IS [NOT] NULL, combined with AND / OR / NOT and parentheses. No functions, subqueries, table
+    references or column-to-column comparisons. Returns the refusal reason, or None."""
+    tokens: List[Tuple[str, str]] = []
+    pos, n = 0, len(text)
+    while True:
+        while pos < n and text[pos] == " ":
+            pos += 1
+        if pos >= n:
+            break
+        match = _WHERE_TOKEN.match(text, pos)
+        if match is None:
+            return _WHERE_GRAMMAR_REASON
+        tokens.append((match.lastgroup, match.group(match.lastgroup)))
+        pos = match.end()
+    if not tokens:
+        return "WHERE is empty"
+    try:
+        _WhereParser(tokens, columns).parse()
+    except _WhereRefused:
+        return _WHERE_GRAMMAR_REASON
+    return None
+
+
+def _strict_query_refusal(
+    sql: str, target_col: str, target_type: str, governed: Dict[str, frozenset], summary_names: Optional[Dict[str, str]] = None
+) -> Optional[str]:
+    """Allowlist gate for refuse_unclassified=True. Returns the refusal reason, or None if the query is accepted.
+
+    Accepted form only:  SELECT <items> FROM <table> [WHERE <condition>] GROUP BY <keys> [ORDER BY <name> [ASC|DESC]]
+    where every item is a bare GROUP BY key (optionally AS an alias), COUNT(*) AS <count alias>, or
+    SUM / AVG (and STDDEV_SAMP for continuous targets) of the target column AS a recognised alias.
+    Comments, $, quoted identifiers, subqueries, HAVING, LIMIT, joins, CASE and every other expression are refused.
+    Over-strict by design: anything not understood is refused.
+    """
+    if not sql.isascii():
+        return "non-ASCII characters are not permitted"
+    text = sql.strip()
+    if text.endswith(";"):
+        text = text[:-1].rstrip()
+    if "--" in text or "/*" in text or "*/" in text or "#" in text:
+        return "comments are not permitted"
+    if ";" in text or "$" in text:
+        return "only one statement, without dollar quoting, is permitted"
+    if _SQL_ALLOWED_CHARS.fullmatch(text) is None:
+        return "a character outside the grouped-summary grammar is used"
+    if _SQL_FORBIDDEN_WORDS.search(text):
+        return "a keyword outside the grouped-summary grammar is used"
+
+    hits = {
+        name: list(re.finditer(pattern, text, re.IGNORECASE))
+        for name, pattern in (
+            ("select", r"\bSELECT\b"), ("from", r"\bFROM\b"), ("where", r"\bWHERE\b"),
+            ("group", r"\bGROUP\s+BY\b"), ("order", r"\bORDER\s+BY\b"),
+        )
+    }
+    if len(hits["select"]) != 1 or len(hits["from"]) != 1 or len(hits["group"]) != 1:
+        return "expected exactly one SELECT, FROM and GROUP BY"
+    if len(hits["where"]) > 1 or len(hits["order"]) > 1:
+        return "expected at most one WHERE and one ORDER BY"
+    select, frm, group = hits["select"][0], hits["from"][0], hits["group"][0]
+    where = hits["where"][0] if hits["where"] else None
+    order = hits["order"][0] if hits["order"] else None
+    if text[:select.start()].strip() or not (select.end() <= frm.start() < group.start()):
+        return "clauses are out of order"
+    if where is not None and not (frm.end() <= where.start() < where.end() <= group.start()):
+        return "clauses are out of order"
+    if order is not None and order.start() < group.end():
+        return "clauses are out of order"
+
+    items_text = text[select.end():frm.start()]
+    table_text = text[frm.end():(where or group).start()].strip()
+    keys_text = text[group.end():(order.start() if order is not None else len(text))]
+    order_text = text[order.end():].strip() if order is not None else None
+    if not re.fullmatch(_IDENT, table_text) or table_text.lower() not in governed:
+        return "FROM must name a governed table"
+    columns = governed[table_text.lower()]
+    if target_col.lower() not in columns:
+        return "the target is not a governed column"
+    if where is not None:
+        # The target is not a column WHERE may name: a predicate on it can make the groups look perfectly associated
+        where_reason = _where_refusal(text[where.end():group.start()], columns - {target_col.lower()})
+        if where_reason is not None:
+            return where_reason
+    key_names = []
+    for key in keys_text.split(","):
+        key = key.strip()
+        if not re.fullmatch(_IDENT, key) or key.lower() not in columns:
+            return "GROUP BY accepts governed column names only"
+        if key.lower() == target_col.lower():
+            return "the target cannot be a GROUP BY key"
+        key_names.append(key.lower())
+
+    tgt = re.escape(target_col)
+    summary_forms = [
+        ("count", rf"COUNT\s*\(\s*\*\s*\)\s+AS\s+({_IDENT})", _COUNT_ALIASES),
+        ("sum", rf"SUM\s*\(\s*{tgt}\s*\)\s+AS\s+({_IDENT})", _SUM_ALIASES),
+        ("avg", rf"AVG\s*\(\s*{tgt}\s*\)\s+AS\s+({_IDENT})", _AVG_ALIASES),
+    ]
+    if target_type == "continuous":
+        summary_forms.append(("std", rf"STDDEV(?:_SAMP)?\s*\(\s*{tgt}\s*\)\s+AS\s+({_IDENT})", _STD_ALIASES))
+    key_form = re.compile(rf"({_IDENT})(?:\s+AS\s+({_IDENT}))?", re.IGNORECASE)
+
+    output_names: set = set()
+    kinds: Dict[str, int] = {}
+    for item in (part.strip() for part in items_text.split(",")):
+        if not item:
+            return "empty select item"
+        kind = name = None
+        for form_kind, pattern, aliases in summary_forms:
+            match = re.fullmatch(pattern, item, re.IGNORECASE)
+            if match:
+                kind, name = form_kind, match.group(1)
+                if name.lower() not in aliases:
+                    return f"alias {name!r} is not a recognised {form_kind} column name"
+                break
+        if kind is None:
+            match = key_form.fullmatch(item)
+            if match is None or match.group(1).lower() not in key_names:
+                return f"select item {item!r} is neither a GROUP BY key nor a permitted summary"
+            kind, name = "key", (match.group(2) or match.group(1))
+            if name.lower() in _MEAN_SQUARE_ALIASES:
+                return f"key output name {name!r} is reserved for mean-square columns"
+            if name.lower() in columns and name.lower() != match.group(1).lower():
+                return f"key output name {name!r} is another governed column"  # a route to the target, e.g. SUM(y) on DuckDB
+        if name.lower() in output_names:
+            return f"duplicate output name {name!r}"
+        output_names.add(name.lower())
+        kinds[kind] = kinds.get(kind, 0) + 1
+        if kind != "key" and kinds[kind] > 1:
+            return f"each {kind} summary may appear once"
+        if kind != "key" and summary_names is not None:
+            summary_names[kind] = name  # the audit reads exactly these columns
+    if kinds.get("count", 0) != 1:
+        return "exactly one COUNT(*) AS <alias> is required"
+    # A result without the target's sums (binary) or mean and STDDEV (continuous) can never release a verdict
+    if target_type == "binary" and not (kinds.get("sum") or kinds.get("avg")):
+        return "a binary result needs SUM or AVG of the target"
+    if target_type == "continuous" and not (kinds.get("avg") and kinds.get("std")):
+        return "a continuous result needs AVG and STDDEV of the target"
+
+    if order_text is not None:
+        match = re.fullmatch(rf"({_IDENT})(?:\s+(?:ASC|DESC))?", order_text, re.IGNORECASE)
+        if match is None or match.group(1).lower() not in (output_names | set(key_names)):
+            return "ORDER BY accepts one selected name"
+    return None
+
+
+def _refusal_message(reason: str) -> str:
+    return f"Query refused, rows not returned: {reason}. Only group summaries with at least two groups are evaluated."
+
+
+def _final_budget(ledger: NoiseGateSessionLedger, session_id: str, discount_correlation: bool) -> Tuple[int, float]:
+    """Final (M, M_eff) for retrospective verification.
+
+    The lifetime count lives on the ledger session and reset_session_budget cannot clear it, so a reset
+    cannot lower the M used here. After a reset, Bonferroni on the lifetime count is used for both values.
+    """
+    session = ledger.get_or_create_session(session_id=session_id)
+    lifetime = session.lifetime_tests
+    if session.cumulative_hypotheses_M < lifetime:
+        return lifetime, float(lifetime)
+    if not discount_correlation:
+        m_final = max(1, session.cumulative_hypotheses_M)
+        return m_final, float(m_final)
+    ledger._update_session_effective_m(session)
+    m_final = max(1, session.cumulative_hypotheses_M)
+    m_eff_final = session.cumulative_effective_M if session.cumulative_effective_M >= 1.0 else float(m_final)
+    return m_final, m_eff_final
+
+
+def _register_schema_once(ledger: NoiseGateSessionLedger, session_id: str, r_schema: pd.DataFrame, target_col: str) -> None:
+    """Registers a driver-computed R_schema; refuses to replace one already registered for the session."""
+    if ledger.get_or_create_session(session_id=session_id).schema_corr_matrix is not None:
+        raise ValueError(f"R_schema is already registered for session {session_id!r}; the driver will not replace it.")
+    ledger.register_schema_correlation(r_schema, session_id=session_id, target_name=target_col)
 
 
 class GovernedSQLConnection:
@@ -60,6 +428,9 @@ class GovernedSQLConnection:
         dimensions: Optional[List[str]] = None,
         block_writes: bool = True,
         tables: Optional[Dict[str, pd.DataFrame]] = None,
+        refuse_unclassified: bool = True,
+        discount_correlation: bool = False,
+        governed_tables: Optional[Dict[str, Sequence[str]]] = None,
     ):
         self.target_col = target_col
         self.target_type = target_type.lower()
@@ -70,6 +441,8 @@ class GovernedSQLConnection:
         self.min_cell_count = int(min_cell_count)
         self.session_id = session_id
         self.block_writes = bool(block_writes)
+        self.refuse_unclassified = bool(refuse_unclassified)
+        self.discount_correlation = bool(discount_correlation)
         self.dimensions = list(dimensions) if dimensions is not None else None
         self.lock = threading.RLock()
         self.audit_log: List[Dict[str, Any]] = []
@@ -81,9 +454,9 @@ class GovernedSQLConnection:
 
         if tables is not None:
             # Build thread-safe in-memory SQLite connection from table dict
-            self.conn = sqlite3.connect(":memory:", check_same_thread=False)
+            self._conn = sqlite3.connect(":memory:", check_same_thread=False)
             for tbl_name, tbl_df in tables.items():
-                tbl_df.to_sql(tbl_name, self.conn, index=False, if_exists="replace")
+                tbl_df.to_sql(tbl_name, self._conn, index=False, if_exists="replace")
             if schema_df is None:
                 # Prefer table containing target_col, or first table
                 schema_df = next(
@@ -91,9 +464,17 @@ class GovernedSQLConnection:
                     next(iter(tables.values())),
                 )
         elif conn is not None:
-            self.conn = conn
+            self._conn = conn
         else:
             raise ValueError("Either a database connection or a dictionary of tables must be provided.")
+        if self.block_writes:
+            self._enforce_read_only_engine()
+        # Governed tables: the operator's tables only (never every table on the connection)
+        governed: Dict[str, Sequence[str]] = dict(governed_tables or {})
+        if tables is not None:
+            governed.update({name: list(tbl.columns) for name, tbl in tables.items()})
+        self._governed = {name.lower(): frozenset(c.lower() for c in cols) for name, cols in governed.items()}
+        self._check_governed_targets(governed)
 
         self.ledger = ledger if ledger is not None else NoiseGateSessionLedger()
 
@@ -119,49 +500,156 @@ class GovernedSQLConnection:
 
             if cols_to_use:
                 r_schema = compute_schema_correlation_matrix(schema_df, columns=cols_to_use)
-                self.ledger.register_schema_correlation(
-                    r_schema, session_id=self.session_id, target_name=self.target_col
-                )
+                _register_schema_once(self.ledger, self.session_id, r_schema, self.target_col)
                 if self.dimensions is None:
                     self.dimensions = cols_to_use
 
+    def _enforce_read_only_engine(self) -> None:
+        """Installs engine-level read-only guards that also apply to raw access to the connection."""
+        if isinstance(self._conn, sqlite3.Connection):
+            self._conn.set_authorizer(_sqlite_read_only)
+        elif "duckdb" in type(self._conn).__module__:  # real module is "_duckdb" in duckdb 1.x
+            if str(self._conn.execute("SELECT current_setting('lock_configuration')").fetchone()[0]).lower() != "true":
+                self._conn.execute("SET enable_external_access = false")
+                self._conn.execute("SET lock_configuration = true")
+
+    def _check_governed_targets(self, governed: Dict[str, Sequence[str]]) -> None:
+        """Refuses a governed table whose target holds NULLs or, for a binary target, a value other than 0 or 1.
+
+        The gate takes group counts as given: a NULL would count as a 'no', and a value such as 2 would make the
+        contingency total differ from the row count. Checked here, before any query, on the operator's own tables.
+        """
+        target = '"' + self.target_col.replace('"', '""') + '"'
+        for name, cols in governed.items():
+            if self.target_col.lower() not in {c.lower() for c in cols}:
+                continue
+            if self.target_type == "binary":
+                bad = f"SUM(CASE WHEN {target} IN (0, 1) THEN 0 ELSE 1 END)"  # a NULL target is counted here too
+            else:
+                bad = f"COUNT(*) - COUNT({target})"
+                if "duckdb" in type(self._conn).__module__:  # a DuckDB NaN is a value, not a NULL (sqlite stores it as NULL)
+                    bad += f" + COUNT(*) FILTER (WHERE isnan(CAST({target} AS DOUBLE)))"
+            table = '"' + name.replace('"', '""') + '"'
+            try:
+                n_bad = self._execute_raw_sql(f"SELECT {bad} AS n_bad FROM {table}").iloc[0, 0]
+                readable = True
+            except Exception:
+                readable = False  # raised below, outside this block, so no engine message is chained on
+            if not readable:
+                raise ValueError(f"governed table {name!r} cannot be read on this connection; create it before building the driver.")
+            if not pd.isna(n_bad) and int(n_bad) > 0:
+                rule = "0 or 1 with no NULLs" if self.target_type == "binary" else "no NULLs"
+                raise ValueError(f"target {self.target_col!r} in governed table {name!r} must hold {rule}.")
+
     def _execute_raw_sql(self, sql: str) -> pd.DataFrame:
-        """Executes SQL against duckdb or sqlite3 connection, returning pd.DataFrame."""
+        """Executes SQL once against the sqlite3 or DuckDB connection, returning pd.DataFrame."""
         # SQLite connection fast-path
-        if isinstance(self.conn, sqlite3.Connection):
+        if isinstance(self._conn, sqlite3.Connection):
             if not hasattr(self, "_cursor") or self._cursor is None:
-                self._cursor = self.conn.cursor()
+                self._cursor = self._conn.cursor()
             cursor = self._cursor
             cursor.execute(sql)
             if cursor.description is None:
                 return pd.DataFrame()
             cols = [d[0] for d in cursor.description]
             return pd.DataFrame(cursor.fetchall(), columns=cols)
-        # DuckDB connection duck-typing
-        if hasattr(self.conn, "execute"):
-            try:
-                res = self.conn.execute(sql)
-                if hasattr(res, "df"):
-                    return res.df()
-                if hasattr(res, "fetchdf"):
-                    return res.fetchdf()
-            except Exception:
-                # Fall back to pd.read_sql_query
-                pass
-        return pd.read_sql_query(sql, self.conn)
+        # DuckDB connection duck-typing; the statement is never re-run on failure
+        if hasattr(self._conn, "execute"):
+            res = self._conn.execute(sql)
+            if hasattr(res, "df"):
+                return res.df()
+            if res.description is None:
+                return pd.DataFrame()
+            return pd.DataFrame(res.fetchall(), columns=[d[0] for d in res.description])
+        return pd.read_sql_query(sql, self._conn)
 
     def query_df(self, sql: str) -> pd.DataFrame:
-        """Executes SQL query, intercepts group contrast statistics, and evaluates noise gates."""
-        if self.block_writes and MUTATING_SQL_PATTERN.search(sql):
-            raise PermissionError(
-                f"Mutating SQL statement blocked by GovernedSQLConnection: {sql.strip()}"
-            )
+        """Executes SQL query, intercepts group contrast statistics, and evaluates noise gates.
+
+        Strict mode (default) accepts only the grouped-summary grammar in _strict_query_refusal; anything else
+        raises PermissionError before execution. Every block_writes path accepts one statement only.
+        refuse_unclassified=False is the replay setting: it skips the grammar and the output checks.
+        """
+        if self.block_writes:
+            if not _is_single_read_statement(sql) or MUTATING_SQL_PATTERN.search(_sql_skeleton(sql)):
+                raise PermissionError(
+                    f"Statement blocked by GovernedSQLConnection (one read-only SELECT or WITH is permitted): {sql.strip()}"
+                )
+            reason = _single_statement_refusal(sql, self._conn)
+            if reason is not None:
+                raise PermissionError(f"Statement blocked by GovernedSQLConnection: {reason}: {sql.strip()}")
 
         with self.lock:
-            df = self._execute_raw_sql(sql)
-            audit_entry = self._audit_query_df(sql, df)
+            summary_names: Dict[str, str] = {}
+            if self.refuse_unclassified:
+                # Decided from the statement text alone, before execution: refusals here are free
+                reason = _strict_query_refusal(sql, self.target_col, self.target_type, self._governed, summary_names)
+                if reason is not None:
+                    self.audit_log.append({
+                        "turn": len(self.audit_log) + 1,
+                        "query": sql,
+                        "n_groups": 0,
+                        "sample_size": 0,
+                        "verdict": "NOT_EVALUATED",
+                        "reason": reason,
+                        "online_verdict": "NOT_EVALUATED",
+                        "session_final_verdict": "NOT_EVALUATED",
+                        "observed_rig": 0.0,
+                        "degrees_of_freedom": 0,
+                        "df": 0,
+                    })
+                    raise PermissionError(_refusal_message(reason))
+            try:
+                df = self._execute_raw_sql(sql)
+            except Exception:
+                if not self.refuse_unclassified:
+                    raise
+                df = None  # refused below, outside this block, so the engine exception is not chained onto the refusal
+            if df is None:
+                # Engine messages can echo row values, so they are withheld; the failed test is charged
+                raise self._refuse_after_execution(sql, None)
+            if self.refuse_unclassified:
+                audit_entry, charged = self._audit_withheld(sql, df, summary_names)
+                if audit_entry is None or audit_entry["verdict"] == "NOT_EVALUATED":
+                    raise self._refuse_after_execution(sql, audit_entry, charged=charged)
+            else:
+                audit_entry = self._audit_query_df(sql, df)
             df.attrs["signalguard_audit"] = audit_entry
             return df
+
+    def _audit_withheld(self, sql: str, df: pd.DataFrame, summary_names: Dict[str, str]) -> Tuple[Optional[Dict[str, Any]], bool]:
+        """Strict-path audit that never raises. Returns (entry, charged): entry is None if the audit raised, and charged
+        says whether the ledger already charged this query, so the refusal does not charge it twice. The ledger lock is
+        held so another thread sharing the ledger cannot change the count between the two reads."""
+        with self.ledger._lock:
+            session = self.ledger.get_or_create_session(session_id=self.session_id)
+            before = session.lifetime_tests
+            try:
+                entry = self._audit_query_df(sql, df, summary_names)
+            except Exception:
+                entry = None
+            return entry, session.lifetime_tests != before
+
+    def _refuse_after_execution(self, sql: str, entry: Optional[Dict[str, Any]], charged: bool = False) -> PermissionError:
+        """Charges one test for a result withheld after execution (unless already charged) and records no sizes."""
+        if not charged:
+            self.ledger.charge_unevaluated_tests(session_id=self.session_id)
+        record = {
+            "turn": entry["turn"] if entry is not None else len(self.audit_log) + 1,
+            "query": sql,
+            "verdict": "NOT_EVALUATED",
+            "reason": _RELEASE_REFUSAL_MESSAGE,
+            "online_verdict": "NOT_EVALUATED",
+            "session_final_verdict": "NOT_EVALUATED",
+            "observed_rig": 0.0,
+            "degrees_of_freedom": 0,
+            "df": 0,
+        }
+        if entry is not None and self.audit_log and self.audit_log[-1] is entry:
+            self.audit_log[-1] = record
+        else:
+            self.audit_log.append(record)
+        return PermissionError(_RELEASE_REFUSAL_MESSAGE)
 
     def execute_df(self, sql: str) -> pd.DataFrame:
         """Alias for query_df."""
@@ -186,7 +674,7 @@ class GovernedSQLConnection:
         with self.lock:
             return self.audit_log[-1] if self.audit_log else None
 
-    def _audit_query_df(self, sql: str, df: pd.DataFrame) -> Dict[str, Any]:
+    def _audit_query_df(self, sql: str, df: pd.DataFrame, summary_names: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         """Evaluates DataFrame against session ledger if group statistics are present."""
         m_step = len(self.audit_log) + 1
 
@@ -210,11 +698,17 @@ class GovernedSQLConnection:
 
         # Identify group summary columns
         col_map = {c.lower(): c for c in df.columns}
-        nk_col = next((col_map[k] for k in ("n_k", "n", "count", "cnt", "group_count", "sample_size") if k in col_map), None)
-        sumy_col = next((col_map[k] for k in ("sum_y", "positives", "target_sum", "successes") if k in col_map), None)
-        meany_col = next((col_map[k] for k in ("mean_y", "mean", "avg", "target_mean", "avg_y") if k in col_map), None)
-        meany2_col = next((col_map[k] for k in ("mean_y2", "avg_y2") if k in col_map), None)
-        stdy_col = next((col_map[k] for k in ("std_y", "std", "stddev", "stdev") if k in col_map), None)
+        if summary_names is None:  # replay: the first recognised name in priority order
+            nk_col = next((col_map[k] for k in _COUNT_ALIASES if k in col_map), None)
+            sumy_col = next((col_map[k] for k in _SUM_ALIASES if k in col_map), None)
+            meany_col = next((col_map[k] for k in _AVG_ALIASES if k in col_map), None)
+            meany2_col = next((col_map[k] for k in _MEAN_SQUARE_ALIASES if k in col_map), None)
+            stdy_col = next((col_map[k] for k in _STD_ALIASES if k in col_map), None)
+        else:  # strict: exactly the columns the grammar matched, so a key that reuses a summary name is never read as one
+            def matched(kind: str) -> Optional[str]:
+                return col_map.get(summary_names.get(kind, "").lower())
+            nk_col, sumy_col, meany_col, stdy_col = matched("count"), matched("sum"), matched("avg"), matched("std")
+            meany2_col = None
 
         missing_summary = None
         if nk_col is None or (sumy_col is None and meany_col is None):
@@ -245,9 +739,42 @@ class GovernedSQLConnection:
         min_nk = float(np.min(n_k)) if len(n_k) > 0 else 0.0
         small_cell = bool((min_nk < self.min_cell_count) or (n_total < self.min_cell_count))
 
-        # Parse WHERE stratum and query dimensions
-        where_match = WHERE_PATTERN.search(sql)
+        # Refuse before any ledger change: column names alone never qualify a result
+        if self.refuse_unclassified:
+            reason = None
+            summaries = [c for c in (nk_col, sumy_col, meany_col, meany2_col, stdy_col) if c is not None]
+            if small_cell:
+                reason = f"smallest group has {int(min_nk)} rows, below min_cell_count={self.min_cell_count}"
+            elif not np.isfinite(df[summaries].to_numpy(dtype=float)).all():
+                reason = "non-finite group summary (an all-NULL group)"
+            if reason is None and self.target_type == "binary":
+                positives = float(df[sumy_col].sum()) if sumy_col is not None else float(np.sum(n_k * df[meany_col].values.astype(float)))
+                if positives <= 0 or positives >= n_total:
+                    reason = "single-class summary (no positives or no negatives in the groups)"
+            if reason is not None:
+                entry = {
+                    "turn": m_step,
+                    "query": sql,
+                    "n_groups": len(df),
+                    "sample_size": n_total,
+                    "nrows": n_total,
+                    "min_cell_count": min_nk,
+                    "small_cell": small_cell,
+                    "verdict": "NOT_EVALUATED",
+                    "reason": reason,
+                    "online_verdict": "NOT_EVALUATED",
+                    "session_final_verdict": "NOT_EVALUATED",
+                    "observed_rig": 0.0,
+                    "degrees_of_freedom": 0,
+                    "df": 0,
+                }
+                self.audit_log.append(entry)
+                return entry
+
+        # Parse WHERE stratum and query dimensions; comments and string literal contents are ignored
+        where_match = WHERE_PATTERN.search(_sql_code(sql))
         where_stratum = where_match.group(1).strip() if where_match else "ALL"
+        code = _sql_code(sql, keep_literals=False)
 
         query_dims: List[str] = []
         session = self.ledger.get_or_create_session(session_id=self.session_id)
@@ -255,10 +782,10 @@ class GovernedSQLConnection:
         if avail_dims is None and session.schema_corr_matrix is not None:
             avail_dims = list(session.schema_corr_matrix.columns)
         if avail_dims:
-            query_dims = [d for d in avail_dims if d in sql]
+            query_dims = [d for d in avail_dims if re.search(rf"(?<!\w){re.escape(d)}(?!\w)", code, re.IGNORECASE)]
 
         if not query_dims:
-            grp_match = GROUP_BY_PATTERN.search(sql)
+            grp_match = GROUP_BY_PATTERN.search(code)
             grp_col = grp_match.group(1).strip("`\"'") if grp_match else None
             if grp_col and grp_col.lower() not in ("contrast_group", "grp", "target_slice", "slice", "1"):
                 query_dims = [grp_col]
@@ -288,6 +815,8 @@ class GovernedSQLConnection:
                 query_dimensions=query_dims if query_dims else None,
                 stratum_key=where_stratum,
                 effective_M=eff_m_param,
+                discount_correlation=self.discount_correlation,
+                budget_from_lifetime=True,
             )
         elif sumy_col is not None:
             sum_y = df[sumy_col].values.astype(float)
@@ -301,6 +830,8 @@ class GovernedSQLConnection:
                 query_dimensions=query_dims if query_dims else None,
                 stratum_key=where_stratum,
                 effective_M=eff_m_param,
+                discount_correlation=self.discount_correlation,
+                budget_from_lifetime=True,
             )
         else:
             # Binary target with mean rate
@@ -316,6 +847,8 @@ class GovernedSQLConnection:
                 query_dimensions=query_dims if query_dims else None,
                 stratum_key=where_stratum,
                 effective_M=eff_m_param,
+                discount_correlation=self.discount_correlation,
+                budget_from_lifetime=True,
             )
 
         online_verdict = gate_res["verdict"]
@@ -359,10 +892,7 @@ class GovernedSQLConnection:
         preventing early-turn winners from sneaking through when subsequent queries run.
         """
         with self.lock:
-            session = self.ledger.get_or_create_session(session_id=self.session_id)
-            self.ledger._update_session_effective_m(session)
-            m_final = max(1, session.cumulative_hypotheses_M)
-            m_eff_final = session.cumulative_effective_M if session.cumulative_effective_M >= 1.0 else float(m_final)
+            m_final, m_eff_final = _final_budget(self.ledger, self.session_id, self.discount_correlation)
 
             verified: List[Dict[str, Any]] = []
             for entry in self.audit_log:
@@ -412,8 +942,9 @@ class GovernedSQLConnection:
         """Returns the current hypothesis testing budget status and discovery counts."""
         with self.lock:
             session = self.ledger.get_or_create_session(session_id=self.session_id)
-            m_raw = session.cumulative_hypotheses_M
-            m_eff = session.cumulative_effective_M if session.cumulative_effective_M >= 1.0 else float(max(1, m_raw))
+            m_raw = max(session.cumulative_hypotheses_M, session.lifetime_tests)
+            reset = session.cumulative_hypotheses_M < session.lifetime_tests
+            m_eff = session.cumulative_effective_M if (not reset and self.discount_correlation and session.cumulative_effective_M >= 1.0) else float(max(1, m_raw))
             n_online = sum(1 for e in self.audit_log if e.get("online_verdict") == "VERIFIED_SIGNAL")
             n_session = len(self.get_verified_discoveries(retrospective_session_consistent=True))
 
@@ -445,6 +976,7 @@ class GovernedDataFrameSandbox:
         min_cell_count: int = 40,
         session_id: str = "governed_df",
         ledger: Optional[NoiseGateSessionLedger] = None,
+        discount_correlation: bool = False,
     ):
         if target_col not in df.columns:
             raise ValueError(f"target_col '{target_col}' not found in DataFrame columns.")
@@ -460,8 +992,15 @@ class GovernedDataFrameSandbox:
         self.session_id = session_id
         self.lock = threading.RLock()
         self.audit_log: List[Dict[str, Any]] = []
+        self.discount_correlation = bool(discount_correlation)
 
         self.ledger = ledger if ledger is not None else NoiseGateSessionLedger()
+
+        # Refused here, as on the SQL path: a NULL target, or a binary value other than 0 and 1, would skew the counts
+        if self.df[self.target_col].isna().any():
+            raise ValueError(f"target_col '{target_col}' must hold no NULLs.")
+        if self.target_type == "binary" and not self.df[self.target_col].isin([0, 1]).all():
+            raise ValueError(f"binary target_col '{target_col}' must hold only 0 and 1.")
 
         # Compute target distribution baseline
         s_target = self.df[self.target_col].dropna()
@@ -481,9 +1020,7 @@ class GovernedDataFrameSandbox:
         self.dimensions = cols_to_use
         if cols_to_use:
             r_schema = compute_schema_correlation_matrix(self.df, columns=cols_to_use)
-            self.ledger.register_schema_correlation(
-                r_schema, session_id=self.session_id, target_name=self.target_col
-            )
+            _register_schema_once(self.ledger, self.session_id, r_schema, self.target_col)
 
     def test_slice(
         self,
@@ -549,6 +1086,8 @@ class GovernedDataFrameSandbox:
                     slice_description=slice_name,
                     query_dimensions=dims_used,
                     stratum_key=stratum_key,
+                    discount_correlation=self.discount_correlation,
+                    budget_from_lifetime=True,
                 )
             else:
                 # Continuous target
@@ -569,6 +1108,8 @@ class GovernedDataFrameSandbox:
                     slice_description=slice_name,
                     query_dimensions=dims_used,
                     stratum_key=stratum_key,
+                    discount_correlation=self.discount_correlation,
+                    budget_from_lifetime=True,
                 )
 
             online_verdict = gate_res["verdict"]
@@ -635,10 +1176,7 @@ class GovernedDataFrameSandbox:
             If True, re-verifies all candidate slices against the final session M_eff.
         """
         with self.lock:
-            session = self.ledger.get_or_create_session(session_id=self.session_id)
-            self.ledger._update_session_effective_m(session)
-            m_final = max(1, session.cumulative_hypotheses_M)
-            m_eff_final = session.cumulative_effective_M if session.cumulative_effective_M >= 1.0 else float(m_final)
+            m_final, m_eff_final = _final_budget(self.ledger, self.session_id, self.discount_correlation)
 
             verified: List[Dict[str, Any]] = []
             for entry in self.audit_log:
@@ -685,8 +1223,9 @@ class GovernedDataFrameSandbox:
         """Returns the current hypothesis testing budget status and discovery counts."""
         with self.lock:
             session = self.ledger.get_or_create_session(session_id=self.session_id)
-            m_raw = session.cumulative_hypotheses_M
-            m_eff = session.cumulative_effective_M if session.cumulative_effective_M >= 1.0 else float(max(1, m_raw))
+            m_raw = max(session.cumulative_hypotheses_M, session.lifetime_tests)
+            reset = session.cumulative_hypotheses_M < session.lifetime_tests
+            m_eff = session.cumulative_effective_M if (not reset and self.discount_correlation and session.cumulative_effective_M >= 1.0) else float(max(1, m_raw))
             n_online = sum(1 for e in self.audit_log if e.get("online_verdict") == "VERIFIED_SIGNAL")
             n_session = len(self.get_verified_discoveries(require_final_gate=True))
 

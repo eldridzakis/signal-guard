@@ -48,8 +48,10 @@ CAND = REPO / "Data/estimator_equal_safety_candidates.csv.gz"
 
 
 def session_candidates(wh, rec, sid):
+    """(candidate frame, number of SQL executions that raised). A raising query records nothing, as in the live tracker."""
     tr = UnredactedSQLSessionTracker(wh, arm="unassisted_analyst")
     turn = 0
+    n_failed = 0
     for msg in rec.get("transcript", []):
         if msg.get("role") != "assistant":
             continue
@@ -59,10 +61,10 @@ def session_candidates(wh, rec, sid):
             try:
                 tr.execute_query(sql, turn=turn)
             except Exception:
-                pass
+                n_failed += 1
     C, masks = tr.contrasts, tr.mask_matrix
     if not C:
-        return pd.DataFrame()
+        return pd.DataFrame(), n_failed
     y = wh.train_df[wh.target_col].values.astype(int)
     strata = wh.train_df[wh.primary_control].values
     n = len(C)
@@ -95,7 +97,7 @@ def session_candidates(wh, rec, sid):
     })
     df = df[df.floor_strat | df.floor_unstrat].reset_index(drop=True)
     if df.empty:
-        return df
+        return df, n_failed
     findings = [{"subgroup_filter": f, "dimension": d, "direction": "higher_default", "estimated_lift": 0.0,
                  "p_value": 0.0, "justification": "candidate"} for f, d in zip(df.sql_filter, df.dimension)]
     ev = evaluate_deep_session_on_holdout(wh, {"arm": "candidates", "reported_findings": findings, "m_evaluated": n,
@@ -104,7 +106,7 @@ def session_candidates(wh, rec, sid):
     df["replicated"] = [bool(by_f.get(f, {}).get("replicated", False)) for f in df.sql_filter]
     df["dgp_true"] = [bool(by_f.get(f, {}).get("is_dgp_true", False)) for f in df.sql_filter]
     df["signal_id"] = [by_f.get(f, {}).get("matched_signal_id") for f in df.sql_filter]
-    return df
+    return df, n_failed
 
 
 def pass1():
@@ -114,6 +116,7 @@ def pass1():
             r["_study"] = study; jobs.append(r)
     jobs.sort(key=lambda r: (r["task_name"], r["seed"]))
     parts, wh, key, t0 = [], None, None, time.time()
+    failed_by_session = {}
     for k, rec in enumerate(jobs, 1):
         kk = (rec["task_name"], rec["seed"])
         if kk != key:
@@ -121,14 +124,18 @@ def pass1():
                 wh.close()
             wh, key = build_deep_exploration_warehouse(*kk), kk
         sid = f"{rec['_study']}|{rec['model_requested']}|{rec['task_name']}|{rec['seed']}|{rec['arm']}"
-        parts.append(session_candidates(wh, rec, sid).assign(session=sid, study=rec["_study"], arm=rec["arm"],
-                                                              task_name=rec["task_name"]))
+        df_s, failed_by_session[sid] = session_candidates(wh, rec, sid)
+        parts.append(df_s.assign(session=sid, study=rec["_study"], arm=rec["arm"], task_name=rec["task_name"]))
         if k % 20 == 0 or k == len(jobs):
             print(f"[pass 1 {k}/{len(jobs)}] {time.time() - t0:.0f}s", flush=True)
     if wh is not None:
         wh.close()
+    n_failed = sum(failed_by_session.values())
+    print(f"SQL executions that raised (not recorded, as in the live tracker): {n_failed} "
+          f"in {sum(v > 0 for v in failed_by_session.values())} sessions", flush=True)
     sessions = pd.DataFrame([{"session": f"{r['_study']}|{r['model_requested']}|{r['task_name']}|{r['seed']}|{r['arm']}",
                               "study": r["_study"], "arm": r["arm"], "task_name": r["task_name"]} for r in jobs])
+    sessions["sql_failures"] = sessions["session"].map(failed_by_session)
     sessions.to_csv(CAND.with_name("estimator_equal_safety_sessions.csv"), index=False)
     pd.concat(parts, ignore_index=True).to_csv(CAND, index=False, compression="gzip")
 

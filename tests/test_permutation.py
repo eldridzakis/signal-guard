@@ -2,6 +2,7 @@
 
 import unittest
 import numpy as np
+import pandas as pd
 from signalguard.permutation import PermutationObject
 from signalguard.threshold import FeatureNoiseThreshold
 
@@ -56,6 +57,23 @@ class TestPermutation(unittest.TestCase):
         self.assertEqual(len(null_df), 20)
         self.assertTrue(hasattr(po, 'df_nulls'))
         self.assertTrue(hasattr(po, 'null_values'))
+
+    def test_from_dataframe_accepts_any_target_name(self):
+        rng = np.random.default_rng(0)
+        df = pd.DataFrame({'churned': rng.integers(0, 2, size=300), 'a': rng.integers(0, 3, size=300),
+                           'b': rng.integers(0, 2, size=300)})
+        po = PermutationObject.from_dataframe(df, 'churned')
+        null_df = po.calculate_null_distribution(permutations=5, seed=1, verbose=False)
+        self.assertEqual(list(null_df.columns), ['a', 'b'])
+        self.assertEqual(po.nrows, 300)
+
+    def test_from_dataframe_rejects_missing_values_and_name_clash(self):
+        df = pd.DataFrame({'y': [0, 1, 0, 1], 'a': [0, np.nan, 1, 0]})
+        with self.assertRaises(ValueError):
+            PermutationObject.from_dataframe(df, 'y')
+        clash = pd.DataFrame({'y': [0, 1, 0, 1], 'target': [1, 0, 1, 0]})
+        with self.assertRaises(ValueError):
+            PermutationObject.from_dataframe(clash, 'y')
 
 
 if __name__ == '__main__':
